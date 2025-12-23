@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathology Bill Report</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> 
+    <!-- Jquery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: sans-serif;
+            overscroll-behavior: none;
+            padding: 0; /* Ensure no extra padding */
+        }
+        .header-section {
+            padding: 5px;
+            padding: 5px;
+            width: 100%; /* Ensures full width */
+            margin: 0 !important;
+        }
+        .container-fluid .main-container-fluid{
+            width: 100% !important; /* Ensures full width */
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        #medium {
+            display: flex;
+            justify-content: end;
+        }
+        @media (min-width: 1200px){
+            #medium {
+                display: none;
+            }
+            #belowSmall {
+                display: none;
+            }
+            .small {
+                display: none;
+            }
+        }
+        @media (max-width: 1199.9px) and (min-width: 768px){
+            #x-large {
+                display: none;
+            }
+            #belowSmall {
+                display: none;
+            }
+            .small {
+                display: none;
+            }
+        }
+        @media (max-width: 767.9px) and (min-width: 576px) {
+            #belowSmall {
+                display: none;
+            }
+            #medium {
+                display: none;
+            }
+            .fromMedium {
+                display: none;
+            }
+            #x-large {
+                display: none;
+            }
+        }
+        @media (max-width:575.9px) {
+            #medium {
+                display: none;
+            }
+            .fromMedium {
+                display: none;
+            }
+            #x-large {
+                display: none;
+            }
+            .small {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid main-container-fluid p-0">
+        <div class="d-flex justify-content-between align-items-center bg-primary border-bottom header-section w-100">
+            <div class="d-flex gap-2" style="display: flex;align-items: center;">
+                <h5 class="text-light m-1"><b>Bill Details</b></h5>
+            </div>
+            <div>
+                <a href="{% url 'pathology_bill_edit' bill.bill_no %}" class="btn border-0 shadow-none" data-bs-toggle="tooltip" 
+                    data-bs-placement="bottom" 
+                    title="Edit">
+                        <i class="fa-solid fa-pen text-light"></i>
+                </a>
+                <a href="{% url 'pathologyBillDelete' bill.bill_no %}" class="btn border-0 shadow-none" data-bs-toggle="tooltip" 
+                    data-bs-placement="bottom" 
+                    title="Delete"
+                    onclick="return confirmDelete(event, this)">
+                        <i class="fa-solid fa-trash-can  text-light"></i>
+                </a>
+                <a href="{% url 'pathology_billing' %}" class="btn border-0 shadow-none" data-bs-toggle="tooltip" 
+                    data-bs-placement="bottom" 
+                    title="Close">
+                        <i class="fa-solid fa-xmark text-light"></i>
+                </a>  
+            </div>
+        </div>
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-4 col-xl-3 fromMedium">
+                    <table>
+                        <tr>
+                            <p><td><strong>Bill No&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.bill_no}}</td></p>
+                        </tr>
+                        <tr>
+                            <p><td><strong>Doctor Name&nbsp;&nbsp;</strong></td>
+                            {% if bill.doctor.last_name %}
+                                <td>{{bill.doctor.first_name}} {{bill.doctor.last_name}}({{bill.doctor.id}})</td></p>
+                            {% else %}
+                                <td>{{bill.doctor.first_name}}(bill.doctor.id)</td></p>
+                            {% endif %}
+                        </tr>
+                        <tr><p><td><strong>Blood Group&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.patient_details.blood_group}}</td></p>
+                        </tr>
+                        <tr><p><td><strong>Generated By&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.generated_by}}</td></p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Note&nbsp;&nbsp;</strong></td>
+                                {% if bill.note %}
+                                    <td>{{bill.note}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Previous Report Value&nbsp;&nbsp;</strong></td>
+                                {% if bill.previous_report_value %}
+                                    <td>{{bill.previous_report_value}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-4 col-xl-3 fromMedium">
+                    <table>
+                        <tr>
+                            <p>
+                                <td><strong>Case ID&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.case_id}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Age&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.age}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Mobile No&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.phone_number}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Address&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.address}}</td>
+                            </p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-4 col-xl-3 fromMedium">
+                    <table>
+                        <tr>
+                            <p>
+                                <td><strong>Patient Name&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.name}}({{bill.patient_details.id}})</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Gender&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.gender}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Email&nbsp;&nbsp;</strong></td>
+                                {% if bill.patient_details.email %}
+                                    <td>{{bill.patient_details.email}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-4 col-xl-3" id="x-large">
+                    <table>
+                        <tr>
+                            <p>
+                                <td><strong>Total&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.total}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Total Discount ({{bill.discount}}%)&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.discount_amount}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Total Tax&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.tax_amount}}</td></p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Net Amount&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.net_amount}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Total Deposit&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.total_amount}}</td></p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Balance Amount&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.due_amount}}</td>
+                            </p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="row" id="medium">
+                    <div class="col-md-4">
+                        <table>
+                            <tr>
+                                <p><td><strong>Total&nbsp;&nbsp;</strong></td>
+                                <td>156.00</td></p>
+                            </tr>
+                            <tr>
+                                <p><td><strong>Total Discount (0.00%)&nbsp;&nbsp;</strong></td>
+                                <td>0.00</td></p>
+                            </tr>
+                            <tr><p><td><strong>Total Tax&nbsp;&nbsp;</strong></td>
+                                <td>28.08</td></p>
+                            </tr>
+                            <tr><p><td><strong>Net Amount&nbsp;&nbsp;</strong></td>
+                                <td>184.08</td></p>
+                            </tr>
+                            <tr><p><td><strong>Total Deposit&nbsp;&nbsp;</strong></td>
+                                <td>184.08</td></p>
+                            </tr>
+                            <tr><p><td><strong>Balance Amount&nbsp;&nbsp;</strong></td>
+                                <td>0.00</td></p>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-12" id="belowSmall">
+                    <table>
+                        <tr>
+                            <p><td><strong>Bill No&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.bill_no}}</td></p>
+                        </tr>
+                        <tr>
+                            <p><td><strong>Doctor Name&nbsp;&nbsp;</strong></td>
+                            {% if bill.doctor.last_name %}
+                                <td>{{bill.doctor.first_name}} {{bill.doctor.last_name}}({{bill.doctor.id}})</td></p>
+                            {% else %}
+                                <td>{{bill.doctor.first_name}}(bill.doctor.id)</td></p>
+                            {% endif %}
+                        </tr>
+                        <tr><p><td><strong>Blood Group&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.patient_details.blood_group}}</td></p>
+                        </tr>
+                        <tr><p><td><strong>Generated By&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.generated_by}}</td></p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Note&nbsp;&nbsp;</strong></td>
+                                {% if bill.note %}
+                                    <td>{{bill.note}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Previous Report Value&nbsp;&nbsp;</strong></td>
+                                {% if bill.previous_report_value %}
+                                    <td>{{bill.previous_report_value}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <!-- Break-->
+                        <tr style="height: 25px;"><td colspan="2"></td></tr>
+                        <tr>
+                            <p>
+                                <td><strong>Case ID&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.case_id}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Age&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.age}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Mobile No&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.phone_number}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Address&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.address}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                        <!-- Break -->
+                        <tr style="height: 25px;"><td colspan="2"></td></tr>
+                            <p>
+                                <td><strong>Patient Name&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.name}}({{bill.patient_details.id}})</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Gender&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.gender}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Email&nbsp;&nbsp;</strong></td>
+                                {% if bill.patient_details.email %}
+                                    <td>{{bill.patient_details.email}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <!-- Break -->
+                        <tr style="height: 25px;"><td colspan="2"></td></tr>
+                        <tr>
+                            <p><td><strong>Total&nbsp;&nbsp;</strong></td>
+                            <td>156.00</td></p>
+                        </tr>
+                        <tr>
+                            <p><td><strong>Total Discount (0.00%)&nbsp;&nbsp;</strong></td>
+                            <td>0.00</td></p>
+                        </tr>
+                        <tr><p><td><strong>Total Tax&nbsp;&nbsp;</strong></td>
+                            <td>28.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Net Amount&nbsp;&nbsp;</strong></td>
+                            <td>184.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Total Deposit&nbsp;&nbsp;</strong></td>
+                            <td>184.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Balance Amount&nbsp;&nbsp;</strong></td>
+                            <td>0.00</td></p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-sm-6 small">
+                    <table>
+                        <tr>
+                            <p><td><strong>Bill No&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.bill_no}}</td></p>
+                        </tr>
+                        <tr>
+                            <p><td><strong>Doctor Name&nbsp;&nbsp;</strong></td>
+                            {% if bill.doctor.last_name %}
+                                <td>{{bill.doctor.first_name}} {{bill.doctor.last_name}}({{bill.doctor.id}})</td></p>
+                            {% else %}
+                                <td>{{bill.doctor.first_name}}(bill.doctor.id)</td></p>
+                            {% endif %}
+                        </tr>
+                        <tr><p><td><strong>Blood Group&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.patient_details.blood_group}}</td></p>
+                        </tr>
+                        <tr><p><td><strong>Generated By&nbsp;&nbsp;</strong></td>
+                            <td>{{bill.generated_by}}</td></p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Note&nbsp;&nbsp;</strong></td>
+                                {% if bill.note %}
+                                    <td>{{bill.note}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Previous Report Value&nbsp;&nbsp;</strong></td>
+                                {% if bill.previous_report_value %}
+                                    <td>{{bill.previous_report_value}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                        <!-- Break-->
+                        <tr style="height: 25px;"><td colspan="2"></td></tr>
+                            <p>
+                                <td><strong>Patient Name&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.name}}({{bill.patient_details.id}})</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Gender&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.gender}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Email&nbsp;&nbsp;</strong></td>
+                                {% if bill.patient_details.email %}
+                                    <td>{{bill.patient_details.email}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                            </p>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-sm-6 small">
+                    <table>
+                        <tr>
+                            <p>
+                                <td><strong>Case ID&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.case_id}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Age&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.age}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Mobile No&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.phone_number}}</td>
+                            </p>
+                        </tr>
+                        <tr>
+                            <p>
+                                <td><strong>Address&nbsp;&nbsp;</strong></td>
+                                <td>{{bill.patient_details.address}}</td>
+                            </p>
+                        </tr>
+                        <!-- Break -->
+                        <tr style="height: 50px;"><td colspan="2"></td></tr>
+                        <tr>
+                            <p><td><strong>Total&nbsp;&nbsp;</strong></td>
+                            <td>156.00</td></p>
+                        </tr>
+                        <tr>
+                            <p><td><strong>Total Discount (0.00%)&nbsp;&nbsp;</strong></td>
+                            <td>0.00</td></p>
+                        </tr>
+                        <tr><p><td><strong>Total Tax&nbsp;&nbsp;</strong></td>
+                            <td>28.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Net Amount&nbsp;&nbsp;</strong></td>
+                            <td>184.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Total Deposit&nbsp;&nbsp;</strong></td>
+                            <td>184.08</td></p>
+                        </tr>
+                        <tr><p><td><strong>Balance Amount&nbsp;&nbsp;</strong></td>
+                            <td>0.00</td></p>
+                        </tr>
+                    </table>
+                </div>
+            </div>     
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script> 
+    <script>
+        function confirmDelete(event, element) {
+            event.preventDefault(); // Prevent the default link action
+            // Manually hide the tooltip before showing the confirmation dialog
+            let tooltipTrigger = bootstrap.Tooltip.getInstance(element);
+            if (tooltipTrigger) {
+                tooltipTrigger.hide();
+                tooltipTrigger.dispose(); // Completely remove the tooltip instance
+            }
+            let isConfirmed = confirm("Are you sure you want to delete this bill?");
+            if (isConfirmed) {
+                window.location.href = element.href; // Navigate if confirmed
+            }
+            else {
+                // Allow Bootstrap to recreate tooltip on hover
+                setTimeout(() => {
+                    new bootstrap.Tooltip(element); // Reinitialize tooltip
+                }, 100); // Delay to ensure proper reinitialization
+            }
+        }
+    </script>
+</body>
+</html>

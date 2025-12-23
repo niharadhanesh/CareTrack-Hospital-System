@@ -1,0 +1,1773 @@
+{% extends template_name %}
+{% block content %} 
+<style>
+body {
+  zoom: 1; /* Ensures it stays at 100% */
+}
+html {
+  font-size: 16px;
+}
+@media (max-width: 1366px) {
+    .left-panel { width: 180px; }
+    .right-panel { flex: 1 1 550px; }
+}
+
+@media (max-width: 1280px) {
+    .left-panel { width: 160px; }
+    .right-panel { flex: 1 1 500px; }
+}
+
+
+  .layout-container {
+    display: flex;
+    gap: 1px;
+    padding: 0;
+    width: 100%;
+    min-height: 600px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.left-panel {
+    width: 200px;
+    max-width: 100%;
+    background: white;
+    min-width: 200px; 
+    flex-shrink: 0;
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+}
+
+.right-panel {
+    flex: 1 1 600px;
+        min-width: 300px;
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    overflow-x: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+
+}
+
+.menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    color: #333;
+    font-size: 16px;
+    transition: background-color 0.2s, color 0.2s; /* Smooth transition for hover */
+    border-bottom: 1px solid #ddd; /* Add a divider between items */
+
+}
+
+.menu-item.active {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+.header {
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.title {
+    font-size: 22px;
+    color: #333;
+    font-weight: 500;
+}
+
+.add-btn {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-btn::before {
+    content: "+ ";
+}
+
+.controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+
+
+.utility-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.utility-btn i {
+    font-size: 25px;
+}
+
+.utility-btn {
+    padding: 6px 8px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.utility-btn:hover {
+    background: #f8f9fa;
+}
+
+.cstm_table {
+    margin-top: 15px;
+    width: 100%;
+    border-collapse: collapse;
+    display: table;
+    white-space: nowrap;
+    min-width: 300px;
+
+}
+
+.cstm_table th,
+.cstm_table td {
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 16px;
+}
+.cstm_table td.action-column ,
+.cstm_tabletd.action-cell {
+font-size: 14px;
+}
+.cstm_table th.action-column, td.action-cell {
+    text-align: right; /* Ensures right alignment */
+    width: 120px; /* Adjust as needed */
+    min-width: 100px; /* Prevents it from shrinking */
+    white-space: nowrap; /* Keeps icons in one row */
+}
+.cstm_table thead th {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 16px;
+    background: #f4f4f4; /* Same as search background */
+    border-bottom: 2px solid #dee2e6; /* Thicker border for consistency */
+}
+
+.cstm_table th.category-name, 
+.cstm_tabletd.category-name {
+    text-align: left;
+    padding-left: 15px; 
+    font-size: 16px;/* Ensures text is aligned */
+}
+
+.cstm_table th.action-cell {
+    font-size: 17px;
+    color: #060000;
+    text-align: center;
+    width: 150px; /* Set a consistent width */
+    white-space: nowrap;
+}
+
+.cstm_table td.action-cell {
+    text-align: center;
+    padding-right: 10px;
+}
+.cstm_table tbody tr {
+    border-bottom: 1px solid #dee2e6; /* Ensures consistency in row lines */
+}
+
+
+.action-cell {
+    text-align: center;
+    width: auto;
+    padding-right: 10px;
+}
+
+.search{
+        margin: 0 2px;
+    }
+
+
+
+.action-btn:hover {
+    opacity: 1;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: #6c757d;
+    flex-wrap: wrap;
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-btn {
+    padding: 5px;
+    color: #6c6c6c;
+    text-decoration: none;
+    font-size: 20px; /* Adjust arrow size */
+    border: none !important; /* Force remove border */
+    outline: none !important; /* Remove focus outline */
+    background: none;
+    cursor: pointer;
+}
+
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-btn2 {
+    background: #3d3d3da1; /* Background for page number */
+    color: #f6f3f3;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 1024px) {
+    .layout-container {
+        flex-direction: column;
+    }
+
+    .left-panel {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+    }
+
+    .right-panel {
+        width: 100%;
+    }
+
+    .controls-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .utility-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .layout-container {
+        padding: 10px;
+    }
+
+    .left-panel {
+        margin: 0 auto;
+        width: 100%;
+        text-align: center;
+    }
+
+    .menu-item {
+        text-align: center;
+    }
+
+    .header {
+        flex-direction: column;
+        height: auto;
+        text-align: center;
+        border-bottom: none;
+        margin: 10px 0;
+    }
+
+    .title {
+        margin-bottom: 15px;
+    }
+
+    .add-btn {
+        width: 80%;
+        max-width: 300px;
+        margin: 10px auto;
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: none;
+    }
+
+    .search-box {
+        text-align: center;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .utility-buttons {
+        justify-content: center;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    .table-container {
+        margin-top: 20px;
+    }
+
+    .action-cell {
+        text-align: center;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .pagination {
+        justify-content: center;
+    }
+}
+
+/* Modal container */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100vw; /* Use viewport width */
+    height: 100vh; /* Use viewport height */
+    background-color: rgba(0, 0, 0, 0.5);
+    overflow-y: auto; /* Allow scrolling if content is too long */
+}
+
+/* Modal content positioning */
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 8px;
+    margin: 50px auto; /* Add margin from top and center horizontally */
+    position: relative; /* Enable proper stacking */
+    animation: modalFade 0.3s ease-in-out;
+}
+
+/* Animation for smooth appearance */
+@keyframes modalFade {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 500px) {
+    .modal-content {
+        width: 95%;
+        margin: 20px auto;
+    }
+}
+    .modal-header {
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    }
+
+    .close-btn {
+        color: #fdf9f9;
+        cursor: pointer;
+        font-size: 22px;
+    }
+
+    .modal-body {
+        padding: 20px;
+    }
+
+
+    .modal-body input,
+    .modal-body select {
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        font-size: 16px;
+        width: 100%;
+        margin-bottom: 15px; /* Add margin for spacing */
+    }
+
+    .modal-footer {
+        padding: 15px;
+        background: #f8f9fa;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .modal-footer button {
+        background: #007FFF;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        font-size: 16px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+
+    .modal-footer button:hover {
+        background: #045ebe;
+    }
+
+    .required {
+        color: red;
+    }
+
+@media (max-width: 500px) {
+    .modal {
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+    
+    .modal-content {
+        width: 95%;
+        max-width: none;
+        top: 0;
+        margin: 0 auto;
+        border-radius: 0;
+    }
+ 
+}
+
+
+
+.required {
+    color: red;
+}
+
+.modal-body select {
+    appearance: none;
+    background-color: #f8f9fa;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    width: 100%;
+    position: relative;
+}
+
+.modal-body select:focus {
+    border-color: #007FFF;
+}
+
+.modal-body select option {
+    padding: 10px;
+}
+
+/* Inline Inputs for From/To */
+.inline-inputs {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+
+}
+/* Add this to your existing CSS */
+
+@media (max-width: 768px) {
+    .card-header .row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-header .col-8,
+    .card-header .col-4 {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-header .col-8 {
+        order: 1; /* Move search input to the top */
+    }
+
+    .card-header .col-4 {
+        order: 2; /* Move icons below the search input */
+        display: flex;
+        justify-content: center; /* Center the icons horizontally */
+        margin-top: 10px; /* Add spacing between search input and icons */
+    }
+
+    .card-header .col-4 .btn {
+        margin: 5px; /* Add spacing between icons */
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+        margin-bottom: 10px; /* Add space between search input and icons */
+    }
+
+    .utility-buttons {
+        justify-content: center; /* Center the utility buttons */
+    }
+}
+   
+
+    .search-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+        margin-bottom: 10px; /* Add space between search input and icons */
+    }
+
+    .utility-buttons {
+        justify-content: flex-start; /* Align icons to the left */
+    }
+
+.inline-inputs input {
+    width: 50%;
+    height: 35px;
+}
+.action-cell {
+    text-align: center;  /* Center align buttons */
+    white-space: nowrap; /* Prevent wrapping */
+}
+
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px; /* Space between icons */
+    padding: 6px 10px;
+    font-size: 14px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+}
+.search{
+        margin: 0 2px;
+    }
+    .cstm_table thead th {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 16px;
+    background: #f4f4f4; /* Same as search background */
+    border-bottom: 2px solid #dee2e6; /* Thicker border for consistency */
+}
+
+
+
+
+
+/* Ensure the column has enough space */
+.cstm_table th:last-child,
+.cstm_table  td:last-child {
+    text-align: center;
+    width: 120px; /* Adjust width as needed */
+}
+
+.save-btn i {
+    background-color: rgb(245, 245, 247); /* Blue circle */
+    color: #007FFF;  /* White check icon */
+    border-radius: 50%; /* Make it round */
+    padding: 5px;
+    width: 24px;
+    height: 24px;
+ 
+}
+/* Table header styles */
+#parameterTable th {
+    background-color: #f4f4f4;
+    color: #333;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 15px 12px;
+    text-align: left;
+    border-bottom: 2px solid #dee2e6;
+    position: relative;
+}
+
+/* Table cell styles */
+#parameterTable td {
+    padding: 12px;
+    font-size: 16px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+/* Sort arrows container */
+.sort-arrows {
+    display: inline-block;
+    margin-left: 10px;
+}
+
+/* Print-specific styles */
+.sortable {
+    pointer-events: none;
+}
+.sort-arrows {
+    pointer-events: auto;
+}
+.delete-btn i {
+    color: red;
+    border: none;
+    background: white;
+}
+/* Modal form group styling */
+.form-group {
+    margin-bottom: 20px;
+    position: relative;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: bold;
+}
+
+/* Reference range container */
+.range-container {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.range-container .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* Form inputs styling */
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+/* Input focus effects */
+.form-group input:focus,
+.form-group select:focus {
+    border-color: #007FFF;
+    box-shadow: 0 0 0 3px rgba(0, 127, 255, 0.25);
+    outline: none;
+}
+
+/* Dropdown styling */
+.form-group select {
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 16px;
+    padding-right: 32px;
+}
+
+/* Required field indicator */
+.required {
+    color: #dc3545;
+    margin-left: 3px;
+}
+
+/* Error message styling */
+.error-message {
+    color: #dc3545;
+    font-size: 16px;
+    margin-top: 4px;
+    display: block;
+}
+
+.invalid-input {
+    border-color: #dc3545 !important;
+}
+
+.invalid-input:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.25) !important;
+}
+
+/* Modal styling */
+.modal-content {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background-color: #007FFF;
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-footer {
+    padding: 15px 20px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
+
+/* Save button styling */
+.save-btn {
+    background-color: #007FFF;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.save-btn:hover {
+    background-color: #0056b3;
+}
+
+.save-btn i {
+    font-size: 16px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Additional Utility Classes */
+
+
+  
+        .table-container {
+            overflow-x: auto;
+        }
+        .cstm_table table {
+            border-collapse: collapse;
+        }
+       
+        
+
+
+
+@keyframes highlightNew {
+    0% { background-color: #f0f7ff; }
+    100% { background-color: transparent; }
+}
+
+/* Center utility buttons in responsive view */
+@media (max-width: 768px) {
+    .col-4.text-end {
+        justify-content: center !important;
+        margin: 10px 0;
+        width: 100%;
+    }
+    
+    .card-header .row {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .card-header .col-8 {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .utility-buttons {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 10px;
+        padding: 10px 0;
+    }
+    
+    .btn {
+        margin: 0 5px;
+    }
+}
+
+</style>
+{% csrf_token %}  
+<div class="layout-container">
+    <div class="left-panel">
+        <a href="{% url 'radiology_category' %}">
+            <div class="menu-item">Radiology Category</div>
+        </a>
+        <a href="{% url 'radiology_unit' %}"> 
+            <div class="menu-item">Unit</div>
+        </a>              
+        <a href="{% url 'radiology_parameter' %}">
+            <div class="menu-item active">Radiology Parameter</div>
+        </a>
+    </div>
+
+    <div class="right-panel">
+        <div class="header">
+            <h2 class="title">Radiology Parameter List</h2>
+            <button class="add-btn" id="openParameterModal">
+                Add Radiology Parameter
+            </button>
+        </div>
+    
+        <div class="card-header utility-btn" style="border-bottom: none; background-color: white;">
+            <div class="row align-items-center search" style="background-color: #f4f4f4;">
+                <div class="col-8 d-flex">
+                    <input type="text" class="form-control mt-2" placeholder="Search parameters..." onkeyup="searchTable()">
+                    <button class="btn btn-outline-secondary" type="button" id="clearSearch" style="display: none;">×</button>
+                </div>
+                <div class="col-4 text-end d-flex justify-content-end mt-3 mt-md-0 ">
+                    <button class="btn me-2" onclick="exportToPDF()">
+                        <i class="fa fa-file-pdf icon-large text-dark"></i>
+                    </button>
+                    <button class="btn me-2" onclick="exportToExcel()">
+                        <i class="fa fa-file-excel icon-large text-dark"></i>
+                    </button>
+                    <button class="btn" onclick="printTable()">
+                        <i class="fa fa-print icon-large text-dark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>    
+        <div class="table-container tab">
+            <table id="parameterTable" class="cstm_table " style="border: none;border-bottom: 1px solid #dee2e6;">
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Range</th>
+                        <th>Unit</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for parameter in parameters %}
+                    <tr data-id="{{ parameter.id }}">
+                        <td>{{ parameter.parameter }}</td>
+                        <td>{{ parameter.reference_range }}</td>
+                        <td>{{ parameter.unit }}</td>
+                        <td>{{ parameter.description }}</td>
+                        <td class="action-cell">
+                            <div class="action-buttons">
+                                <button class="edit-btn" onclick="openEditModal('{{ parameter.id }}')" title="Edit parameter" style="border: none; background: none; padding: 0;">
+                                    <i class="fa fa-edit text-primary"></i>
+                                </button>
+                                <button class="delete-btn" onclick="deleteParameter('{{ parameter.id }}')" title="Delete parameter" style="border: none; background: none; padding: 0;">
+                                    <i class="fas fa-trash-alt text-danger ms-2"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+            <div class="footer">
+            <div id="recordInfo">page: 0 of 0</div>
+
+            <div class="pagination">
+                <button class="page-btn"  id="prevPage" onclick="goToPage(currentPage - 1)">                     
+                           <i class="bi bi-caret-left-fill"></i>
+                </button>
+                <span class="page-btn2" id="pageInfo">1</span>
+                <button class="page-btn" id="nextPage" onclick="goToPage(currentPage + 1)">       
+                                         <i class="bi bi-caret-right-fill"></i>
+                </button>
+            </div>
+            
+            
+        </div>
+    </div>
+</div>
+
+<!-- Add Parameter Modal -->
+<div class="modal" id="parameterModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div style="margin: 0px 10px;">Add Radiology Parameter</div>
+            <span class="close-btn" id="closeModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="parameterForm">
+                <div class="form-group">
+                    <label for="parameterName">Parameter Name<span class="required">*</span></label>
+                    <input type="text" id="parameterName" required>
+                </div>
+                
+                <div class="range-container">
+                    <div class="form-group">
+                        <label for="fromValue">Reference Range<span class="required">*</span></label>
+                        <input type="text" id="fromValue" placeholder="From" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="toValue">Reference Range<span class="required">*</span></label>
+                        <input type="text" id="toValue" placeholder="To" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="unitSelect">Unit<span class="required">*</span></label>
+                    <select id="unitSelect" required>
+                        <option value="">Select Unit</option>
+                        {% for unit in units %}
+                            <option value="{{ unit.id }}">{{ unit.unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <input type="text" id="description" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="save-btn" id="saveParameter">
+                <i class="fas fa-check"></i> Save
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Parameter Modal -->
+<div class="modal" id="editParameterModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div style="margin: 0px 10px;">Edit Radiology Parameter</div>
+            <span class="close-btn" onclick="closeEditModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="editParameterForm">
+                <input type="hidden" id="editParameterId">
+                <div class="form-group">
+                    <label for="editParameterName">Parameter Name <span class="required">*</span></label>
+                    <input type="text" id="editParameterName" required>
+                </div>
+                
+                <div class="range-container">
+                    <div class="form-group">
+                        <label for="editFromValue">Reference Range <span class="required">*</span></label>
+                        <input type="text" id="editFromValue" placeholder="From" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editToValue">Reference Range <span class="required">*</span></label>
+                        <input type="text" id="editToValue" placeholder="To" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editUnitSelect">Unit <span class="required">*</span></label>
+                    <select id="editUnitSelect" required>
+                        <option value="">Select Unit</option>
+                        {% for unit in units %}
+                            <option value="{{ unit.id }}">{{ unit.unit }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editDescription">Description</label>
+                    <input type="text" id="editDescription" required>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="save-btn" id="saveEditParameter">
+                <i class="fas fa-check"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div><script>
+const additionalStyles = `
+.error-message {
+    color: #dc3545;
+    font-size: 14px;
+    margin-top: 5px;
+    display: block;
+}
+
+.form-group {
+    position: relative;
+}
+
+.invalid-input {
+    border-color: #dc3545 !important;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-numbers {
+    display: flex;
+    gap: 4px;
+}
+
+.page-btn2.active {
+    background: #0d6efd;
+    color: white;
+}
+`;
+// Add the styles to the document
+const styleSheet = document.createElement('style');
+styleSheet.textContent = additionalStyles;
+document.head.appendChild(styleSheet);
+
+// Clear error messages function
+function clearErrorMessages() {
+    document.querySelectorAll('.error-message').forEach(el => el.remove());
+    document.querySelectorAll('.invalid-input').forEach(el => el.classList.remove('invalid-input'));
+}
+
+// Show error message function
+function showErrorMessage(inputElement, message) {
+    clearErrorMessages();
+    const errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.textContent = message;
+    inputElement.classList.add('invalid-input');
+    inputElement.parentNode.appendChild(errorDiv);
+}
+
+// Updated event listener for the add parameter form
+document.addEventListener("DOMContentLoaded", function() {
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    const modal = document.getElementById("parameterModal");
+    const editModal = document.getElementById("editParameterModal");
+
+    // Open the Modal
+    document.getElementById("openParameterModal").addEventListener("click", function() {
+        clearErrorMessages();
+        document.getElementById("parameterForm").reset();
+        modal.style.display = "block";
+    });
+
+
+
+
+    // Save Parameter
+    document.getElementById("saveParameter").addEventListener("click", function() {
+        clearErrorMessages();
+        
+        const parameterName = document.getElementById("parameterName");
+        const fromValue = document.getElementById("fromValue");
+        const toValue = document.getElementById("toValue");
+        const unitSelect = document.getElementById("unitSelect");
+        const description = document.getElementById("description");
+
+        // Validation
+        if (!parameterName.value.trim()) {
+            showErrorMessage(parameterName, "Parameter name is required");
+            return;
+        }
+
+        if (!fromValue.value.trim()) {
+            showErrorMessage(fromValue, "From value is required");
+            return;
+        }
+
+        if (!toValue.value.trim()) {
+            showErrorMessage(toValue, "To value is required");
+            return;
+        }
+
+        if (!unitSelect.value) {
+            showErrorMessage(unitSelect, "Unit is required");
+            return;
+        }
+
+        const data = {
+            parameter: parameterName.value,
+            from: fromValue.value,
+            to: toValue.value,
+            unit: unitSelect.value,
+            description: description.value
+        };
+
+        fetch("{% url 'radiology_parameter' %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                modal.style.display = "none";
+                location.reload();
+            } else {
+                if (data.field) {
+                    const inputElement = document.getElementById(data.field + "Name");
+                    showErrorMessage(inputElement, data.error);
+                } else {
+                    alert(data.error || "An error occurred while adding the parameter.");
+                }
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error adding parameter: " + error.message);
+        });
+    });
+
+    // Edit Parameter
+    window.openEditModal = function(parameterId) {
+        clearErrorMessages();
+        editModal.style.display = "block";
+        
+        fetch(`/radiology/parameter/${parameterId}/get/`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById("editParameterId").value = data.id;
+                document.getElementById("editParameterName").value = data.parameter;
+                
+                const [fromValue, toValue] = data.reference_range.split(" - ");
+                document.getElementById("editFromValue").value = fromValue;
+                document.getElementById("editToValue").value = toValue;
+                
+                document.getElementById("editUnitSelect").value = data.unit;
+                document.getElementById("editDescription").value = data.description;
+            } else {
+                alert(data.error || "Failed to fetch parameter data");
+                closeEditModal();
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error fetching parameter data: " + error.message);
+            closeEditModal();
+        });
+    };
+// Add this to your existing JavaScript code
+
+// Function to close edit modal
+window.closeEditModal = function() {
+    document.getElementById("editParameterModal").style.display = "none";
+    clearErrorMessages(); // Clear any error messages when closing
+};
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Add click event listener for edit modal close button
+    const editModalCloseBtn = document.querySelector("#editParameterModal .close-btn");
+    if (editModalCloseBtn) {
+        editModalCloseBtn.addEventListener("click", closeEditModal);
+    }
+
+    // Close modal when clicking outside the modal content
+    const editModal = document.getElementById("editParameterModal");
+    window.addEventListener("click", function(event) {
+        if (event.target === editModal) {
+            closeEditModal();
+        }
+    });
+
+    // Add escape key listener to close modal
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape" && editModal.style.display === "block") {
+            closeEditModal();
+        }
+    });
+});
+    document.getElementById("saveEditParameter").addEventListener("click", function(e) {
+        e.preventDefault();
+        clearErrorMessages();
+
+        const parameterId = document.getElementById("editParameterId").value;
+        const parameterName = document.getElementById("editParameterName");
+        const fromValue = document.getElementById("editFromValue");
+        const toValue = document.getElementById("editToValue");
+        const unitSelect = document.getElementById("editUnitSelect");
+        const description = document.getElementById("editDescription");
+
+        // Validation
+        if (!parameterName.value.trim()) {
+            showErrorMessage(parameterName, "Parameter name is required");
+            return;
+        }
+
+        if (!fromValue.value.trim()) {
+            showErrorMessage(fromValue, "From value is required");
+            return;
+        }
+
+        if (!toValue.value.trim()) {
+            showErrorMessage(toValue, "To value is required");
+            return;
+        }
+
+        if (!unitSelect.value) {
+            showErrorMessage(unitSelect, "Unit is required");
+            return;
+        }
+
+        const data = {
+            parameter: parameterName.value,
+            from_value: fromValue.value,
+            to_value: toValue.value,
+            unit: unitSelect.value,
+            description: description.value
+        };
+
+        fetch(`/radiology/parameter/${parameterId}/edit/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrftoken
+            },
+            body: JSON.stringify(data)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                editModal.style.display = "none";
+                location.reload();
+            } else {
+                if (data.field) {
+                    const inputElement = document.getElementById('edit' + data.field.charAt(0).toUpperCase() + data.field.slice(1) + 'Name');
+                    showErrorMessage(inputElement, data.error);
+                } else {
+                    alert(data.error || "Failed to update parameter");
+                }
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            alert("Error updating parameter: " + error.message);
+        });
+    });
+
+    // Initialize pagination
+    setupPagination();
+});
+document.getElementById("closeModal").addEventListener("click", function() {
+        document.getElementById("parameterModal").style.display = "none";
+    });
+
+    document.getElementById("openParameterModal").addEventListener("click", function() {
+        document.getElementById("parameterModal").style.display = "block";
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+    // For Add Parameter Modal
+    const parameterNameInput = document.getElementById("parameterName");
+    const fromValueInput = document.getElementById("fromValue");
+    const toValueInput = document.getElementById("toValue");
+    const unitSelectInput = document.getElementById("unitSelect");
+    const descriptionInput = document.getElementById("description");
+
+    if (parameterNameInput) {
+        parameterNameInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (fromValueInput) {
+        fromValueInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (toValueInput) {
+        toValueInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (unitSelectInput) {
+        unitSelectInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (descriptionInput) {
+        descriptionInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+
+    // For Edit Parameter Modal
+    const editParameterNameInput = document.getElementById("editParameterName");
+    const editFromValueInput = document.getElementById("editFromValue");
+    const editToValueInput = document.getElementById("editToValue");
+    const editUnitSelectInput = document.getElementById("editUnitSelect");
+    const editDescriptionInput = document.getElementById("editDescription");
+
+    if (editParameterNameInput) {
+        editParameterNameInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (editFromValueInput) {
+        editFromValueInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (editToValueInput) {
+        editToValueInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (editUnitSelectInput) {
+        editUnitSelectInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+    if (editDescriptionInput) {
+        editDescriptionInput.addEventListener("input", function() {
+            clearErrorMessages();
+        });
+    }
+});
+
+// Pagination setup
+function setupPagination() {
+    const table = document.getElementById('parameterTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const rowsPerPage = 10;
+    const pageCount = Math.ceil(rows.length / rowsPerPage);
+    let currentPage = 1;
+
+    function showPage(page) {
+        const start = (page - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+
+        rows.forEach((row, index) => {
+            row.style.display = (index >= start && index < end) ? '' : 'none';
+        });
+
+        // Update record info
+        document.getElementById('recordInfo').textContent = 
+            `Page ${page} of ${pageCount}`;
+
+        // Update page info
+        document.getElementById('pageInfo').textContent = page;
+
+        // Update button states
+        document.getElementById('prevPage').disabled = page === 1;
+        document.getElementById('nextPage').disabled = page === pageCount;    }
+
+    // Initialize pagination controls
+    document.getElementById('prevPage').onclick = () => {
+        if (currentPage > 1) {
+            currentPage--;
+            showPage(currentPage);
+        }
+    };
+
+    document.getElementById('nextPage').onclick = () => {
+        if (currentPage < pageCount) {
+            currentPage++;
+            showPage(currentPage);
+        }
+    };
+
+    // Show initial page
+    showPage(1);
+}
+function deleteParameter(parameterId) {
+    if (!confirm("Are you sure you want to delete this parameter?")) {
+        return;
+    }
+
+    const csrftoken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch(`/delete_parameter/${parameterId}/`, {
+        method: "DELETE",
+        headers: {
+            "X-CSRFToken": csrftoken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();  // This will reload the page
+        } else {
+            alert("Failed to delete parameter.");
+        }
+    })
+    .catch(error => console.error("Error:", error));
+}
+function searchTable() {
+    // Select the input element correctly
+    let input = document.querySelector(".form-control");
+    let filter = input.value.toLowerCase();
+    let table = document.querySelector("#parameterTable");
+    let rows = table.querySelectorAll("tbody tr");
+    let clearButton = document.getElementById("clearSearch");
+
+    // Debugging: Log the filter value
+    console.log("Filter value:", filter);
+
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+        // Debugging: Log the row text
+        console.log("Row text:", text);
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+
+    // Show or hide the clear button based on the filter value
+    if (filter) {
+        clearButton.style.display = "inline-block";
+    } else {
+        clearButton.style.display = "none";
+    }
+}
+
+// Ensure the clear button works
+let clearButton = document.getElementById("clearSearch");
+if (clearButton) {
+    clearButton.addEventListener("click", function () {
+        let searchInput = document.querySelector(".form-control");
+        searchInput.value = "";
+        searchTable();
+    });
+}
+
+// Attach the search function globally to ensure it works on keyup
+window.searchTable = searchTable;
+let currentPage = 1;
+const rowsPerPage = 10;
+const tableRows = document.querySelectorAll("#parameterTable tbody tr");
+
+function updatePagination() {
+    const totalPages = Math.ceil(tableRows.length / rowsPerPage);
+    document.getElementById("recordInfo").textContent = `Page ${currentPage} of ${totalPages}`;
+    document.getElementById("pageInfo").textContent = currentPage;
+
+    document.getElementById("prevPage").disabled = currentPage === 1;
+    document.getElementById("nextPage").disabled = currentPage === totalPages;
+}
+
+function goToPage(page) {
+    const totalPages = Math.ceil(tableRows.length / rowsPerPage);
+    if (page < 1 || page > totalPages) return;
+    currentPage = page;
+
+    tableRows.forEach((row, index) => {
+        row.style.display = index >= (currentPage - 1) * rowsPerPage && index < currentPage * rowsPerPage ? "" : "none";
+    });
+
+    updatePagination();
+}
+
+// Initialize Pagination
+document.addEventListener("DOMContentLoaded", function () {
+    goToPage(1);
+});
+
+
+document.addEventListener("DOMContentLoaded", updatePagination);
+function exportToExcel() {
+    let table = document.querySelector("#parameterTable");
+    if (!table) return;
+
+    let rows = Array.from(table.querySelectorAll("tr"));
+    
+    // Identify "Actions" column index from the header row
+    let headerCells = Array.from(rows[0].children);
+    let actionIndex = headerCells.findIndex(cell => cell.textContent.trim().toLowerCase() === "actions");
+
+    let filteredData = rows.map((row) => {
+        let cells = Array.from(row.children);
+        
+        // Remove the "Actions" column if found
+        if (actionIndex !== -1) {
+            cells.splice(actionIndex, 1);
+        }
+
+        return cells.map(cell => cell.textContent.trim());
+    });
+
+    let wb = XLSX.utils.book_new();
+    let ws = XLSX.utils.aoa_to_sheet(filteredData);
+    XLSX.utils.book_append_sheet(wb, ws, "Parameters");
+    XLSX.writeFile(wb, "radiology_parameters_list.xlsx");
+}
+// Modified PDF export function
+function exportToPDF() {
+    // Create new jsPDF instance using the window.jspdf namespace
+    const doc = new window.jspdf.jsPDF();
+    
+    // Add centered title
+    doc.setFontSize(16);
+    const title = "Radiology Parameter List";
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const titleWidth = doc.getTextWidth(title);
+    const titleX = (pageWidth - titleWidth) / 2;
+    doc.text(title, titleX, 15);
+    
+    const table = document.querySelector('#parameterTable');
+    
+    // Get headers except Actions column
+    const headers = Array.from(table.querySelectorAll('th'))
+        .filter(th => th.textContent.toLowerCase() !== 'actions')
+        .map(th => th.textContent.trim());
+    
+    // Get data rows except Actions column
+    const rows = Array.from(table.querySelectorAll('tbody tr')).map(row => {
+        return Array.from(row.querySelectorAll('td'))
+            .slice(0, -1) // Remove last column (Actions)
+            .map(td => td.textContent.trim());
+    });
+    
+    // Create table using autoTable
+    doc.autoTable({
+        head: [headers],
+        body: rows,
+        startY: 25,
+        theme: 'grid',
+        styles: {
+            fontSize: 10,
+            cellPadding: 3,
+            overflow: 'linebreak',
+            halign: 'left'
+        },
+        headStyles: {
+            fillColor: [41, 128, 185],
+            fontSize: 11,
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        margin: { top: 25, right: 15, bottom: 15, left: 15 },
+        columnStyles: {
+            0: { cellWidth: 50 },
+            1: { cellWidth: 40 },
+            2: { cellWidth: 30 },
+            3: { cellWidth: 'auto' }
+        }
+    });
+
+    // Save PDF
+    doc.save('radiology_parameter_list.pdf');
+}
+// Add these variables at the top of your script
+// Add these variables at the top of your script
+let currentSortColumn = null;
+let isAscending = true;
+
+function setupSorting() {
+    const headers = document.querySelectorAll('#parameterTable th:not(:last-child)');
+    headers.forEach((header, index) => {
+        const originalText = header.textContent.trim();
+        header.innerHTML = `
+            ${originalText}
+            <span class="sort-arrows">
+                <i class="fas fa-sort-down" style="font-size: 20px; color: #6c757d; margin-left: 10px; vertical-align: middle;"></i>
+            </span>
+        `;
+        header.style.cursor = 'pointer';
+        header.addEventListener('click', () => handleSort(index));
+    });
+}
+
+function parseRange(rangeStr) {
+    // Extract the first number from the range string
+    const match = rangeStr.match(/\d+(\.\d+)?/);
+    return match ? parseFloat(match[0]) : 0;
+}
+
+function handleSort(columnIndex) {
+    const table = document.getElementById('parameterTable');
+    const headers = table.querySelectorAll('th:not(:last-child)');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    // Update sort direction
+    if (currentSortColumn === columnIndex) {
+        isAscending = !isAscending;
+    } else {
+        isAscending = true;
+        currentSortColumn = columnIndex;
+    }
+
+    // Reset all headers to down arrow
+    headers.forEach(header => {
+        header.querySelector('.sort-arrows i').className = 'fas fa-sort-down';
+        header.querySelector('.sort-arrows i').style.color = '#6c757d';
+    });
+
+    // Update active sort icon
+    const currentHeader = headers[columnIndex];
+    const sortIcon = currentHeader.querySelector('.sort-arrows i');
+    sortIcon.className = isAscending ? 'fas fa-sort-up' : 'fas fa-sort-down';
+    sortIcon.style.color = '6c757d'; // Change color to highlight active sort
+
+    // Sort the rows
+    rows.sort((rowA, rowB) => {
+        const cellA = rowA.cells[columnIndex].textContent.trim();
+        const cellB = rowB.cells[columnIndex].textContent.trim();
+
+        let comparison = 0;
+        
+        if (columnIndex === 1) { // Range column
+            // Parse the range values and compare the first number
+            const valueA = parseRange(cellA);
+            const valueB = parseRange(cellB);
+            comparison = valueA - valueB;
+        } else {
+            // For non-range columns, use localeCompare with numeric option
+            comparison = cellA.localeCompare(cellB, undefined, {
+                numeric: true,
+                sensitivity: 'base'
+            });
+        }
+
+        return isAscending ? comparison : -comparison;
+    });
+
+    // Clear and rebuild table
+    tbody.innerHTML = '';
+    rows.forEach(row => tbody.appendChild(row));
+
+    // Update pagination after sorting
+    goToPage(1);
+}
+
+// Initialize sorting when the document loads
+document.addEventListener('DOMContentLoaded', setupSorting);
+function printTable() {
+    const table = document.getElementById("parameterTable");
+    const clonedTable = table.cloneNode(true);
+
+    // Remove action column and sorting arrows
+    clonedTable.querySelectorAll("th:last-child, td:last-child").forEach(cell => cell.remove());
+    clonedTable.querySelectorAll(".sort-arrows").forEach(arrow => arrow.remove());
+
+    // Create a hidden iframe for printing
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "absolute";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "none";
+    document.body.appendChild(iframe);
+
+    const iframeDocument = iframe.contentDocument || iframe.contentWindow.document;
+
+    // Write the table content to the iframe
+    iframeDocument.write(`
+        <html>
+        <head>
+            <title>Radiology Parameter List</title>
+            <style>
+                @page { 
+                    size: A3 landscape; /* Larger paper size for better fit */
+                    margin: 1.5cm;
+                }
+                body { 
+                    font-family: Arial, sans-serif;
+                    text-align: center;
+                }
+                h2 {
+                    font-size: 40px; /* Increased title size */
+                    font-weight: bold;
+                    margin-bottom: 30px;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                    font-size: 24px; /* Increased base font size */
+                }
+                th, td {
+                    border: 3px solid black; /* Thicker borders for visibility */
+                    padding: 25px; /* More padding for spacing */
+                    text-align: center;
+                }
+                th {
+                    background-color: #007bff;
+                    color: black;
+                    font-size: 26px; /* Increased header size */
+                    padding: 20px;
+                }
+                .cstm_table td {
+                    font-size: 26px; /* Increased cell font size */
+                    padding: 25px;
+                }
+                tr {
+                    height: 40px; /* More space between rows */
+                    page-break-inside: avoid;
+                }
+            </style>
+        </head>
+        <body>
+            <h2><strong>Radiology Parameter List</strong></h2>
+            ${clonedTable.outerHTML}
+        </body>
+        </html>
+    `);
+    iframeDocument.close();
+
+    // Trigger the print dialog
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+
+    // Remove the iframe after printing
+    document.body.removeChild(iframe);
+}
+
+
+// Initialize sorting
+document.addEventListener('DOMContentLoaded', setupSorting);
+document.addEventListener('DOMContentLoaded', setupSorting);
+</script>
+    
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+{% endblock content %}

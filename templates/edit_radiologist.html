@@ -1,0 +1,502 @@
+{% extends "dashboard_radiologist.html" %}
+{% block content %}
+
+
+
+<title> Admin edit </title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+<!-- responsive style -->
+<link href="/static/css/responsive.css" rel="stylesheet" />
+
+
+<style>
+
+
+        .login_section {
+            background-color: #f8f9fa;
+            padding: 50px 0;
+          }
+
+
+        .login-form-container {
+          background-color: #f8f9fa;
+          border-radius: 8px;
+          box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+          padding: 30px;
+          max-width: 600px;
+          margin: -80px auto 20px;
+          z-index: 10;
+          position: relative;
+          margin-top: 30px;
+          width: 533px;
+          
+          
+          
+        }
+    
+        .login-form-container h2 {
+          color: #178066;
+          font-weight: bold;
+          text-align: center;
+          margin-bottom: 20px;
+        }
+    
+        .form-control {
+          border: 1px solid #178066;
+          border-radius: 5px;
+          margin-bottom: 15px;
+        }
+    
+        .form-control:focus {
+          box-shadow: 0 0 5px rgba(23, 128, 102, 0.5);
+          border-color: #178066;
+        }
+    
+        .login-form-container .btn {
+          background-color: #178066;
+          color: #fff;
+          border: none;
+          border-radius: 5px;
+          padding: 10px;
+          width: 100%;
+          transition: background-color 0.3s ease;
+        }
+    
+        .login-form-container .btn:hover {
+          background-color: #145a4e;
+        }
+    
+        .login-form-container .forgot-password,
+        .login-form-container .sign-up {
+          text-align: center;
+          margin-top: 10px;
+        }
+    
+        .login-form-container .forgot-password a,
+        .login-form-container .sign-up a {
+          color: #178066;
+          text-decoration: none;
+          font-weight: 500;
+        }
+    
+        .login-form-container .forgot-password a:hover,
+        .login-form-container .sign-up a:hover {
+          text-decoration: underline;
+        }
+
+            /* Parent container */
+            .login_section {
+              background-color: white; /* Light gray background */
+              padding: 50px 0;
+            }
+            
+            .login-form-container {
+              background-color: #ffffff; /* White background for the form */
+              border-radius: 8px; /* Rounded corners */
+              box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+              padding: 30px;
+              max-width: 600px;
+              margin: 0 auto;
+              position: relative;
+            }
+            
+            .login-form-container h3 {
+              color: #178066; /* Dark gray heading */
+              font-weight: bold;
+              text-align: center;
+              margin-bottom: 20px;
+            }
+            
+            /* Form groups */
+            .form-group {
+              margin-bottom: 15px;
+            }
+            
+            .form-group label {
+              display: block; /* Ensure labels are on a separate line */
+              font-weight: 500; /* Semi-bold font */
+              color: black; /* Gray text */
+              margin-bottom: 5px;
+            }
+            
+            /* Inputs */
+            .form-control {
+              display: block;
+              width: 100%;
+              padding: 10px;
+              font-size: 16px;
+              line-height: 1.5;
+              color: black;
+              background-color: #fff;
+              background-clip: padding-box;
+              border: 1px solid #ced4da;
+              border-radius: 5px;
+              transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+            }
+            
+            /* Focus state for inputs */
+            .form-control:focus {
+              background-color: #fff;
+              border-color: #178066; /* Blue border */
+              outline: 0;
+              box-shadow: 0 0 5px rgba(0, 123, 255, 0.25); /* Subtle blue shadow */
+            }
+            
+            /* Buttons */
+            .btn {
+              display: inline-block;
+              font-weight: 400;
+              color: #ffffff;
+              text-align: center;
+              vertical-align: middle;
+              cursor: pointer;
+              background-color: #178066; /* Bootstrap-like green */
+              border: 1px solid transparent;
+              padding: 10px 15px;
+              font-size: 16px;
+              line-height: 1.5;
+              border-radius: 5px;
+              transition: background-color 0.3s ease, box-shadow 0.3s ease;
+            }
+            
+            .btn:hover {
+              background-color: #145a4e; /* Darker green */
+            }
+
+            .btn:disabled {
+              cursor: not-allowed; /* Change cursor to indicate the button is disabled */
+              background-color: #cccccc; /* Light gray background for disabled state */
+              color: #666666; /* Gray text for disabled state */
+              border-color: #cccccc; /* Matching border color */
+              opacity: 0.7; /* Make it look slightly faded */
+              box-shadow: none; /* Remove shadow for disabled button */
+            }
+            
+            /* Links (like "Forgot Password") */
+            .login-form-container .forgot-password a,
+            .login-form-container .sign-up a {
+              color: #178066;
+              text-decoration: none;
+              font-weight: 500;
+            }
+            
+            .login-form-container .forgot-password a:hover,
+            .login-form-container .sign-up a:hover {
+              text-decoration: underline;
+            }
+            
+            /* Responsive Design */
+            @media (max-width: 768px) {
+              .login-form-container {
+                padding: 20px;
+                max-width: 100%;
+              }
+            }
+
+            .custom-file-label:hover {
+              background-color: #e9ecef;
+              border-color: #adb5bd;
+          }
+          
+          /* Input file styles (hidden input) */
+          .custom-file-input {
+              display: none; /* Hide the actual input */
+          }
+          
+          /* Small text for current file */
+          .current-file {
+              display: block;
+              margin-top: 0.5rem;
+              font-size: 0.875rem;
+              color: #6c757d;
+          }
+          
+          /* Selected file name displayed in the label */
+          .selected-file-name {
+              font-weight: 600;
+              color: #212529;
+          }
+          .attachfile {
+            display: flex;
+            justify-content: space-between; 
+            align-items: center; 
+          }
+          
+          .resetbtn {
+            background-color: #dc3545;
+            color: #fff; 
+            border: none; 
+            padding: 8px 12px; 
+            font-size: 10px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            margin-left: auto; 
+          }
+          
+          .resetbtn:hover {
+            background-color: #c82333; 
+          }
+          
+          .resetbtn:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.6); 
+          }
+          
+          .resetbtn:active {
+            background-color: #bd2130; 
+            transform: scale(0.98); 
+          }
+          
+          @media (max-width: 768px) {
+            .resetbtn {
+              font-size: 8px;
+              padding: 6px 10px;
+            }
+          }
+          
+          @media (max-width: 576px) {
+            .resetbtn {
+              width: auto; 
+              text-align: center; 
+            }
+          }
+          
+          .custom-modal {
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5); 
+            justify-content: center;
+            align-items: center;
+            z-index: 1000; 
+          }
+          
+          .custom-modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+          }
+          
+          .modal-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+          }
+          
+          .custom-modal .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+          }
+          
+          .custom-modal .btn-danger {
+            background-color: #dc3545;
+            color: white;
+            margin-right:5px;
+          }
+          
+          .custom-modal .btn-danger:hover {
+            background-color: #c82333;
+          }
+          
+          .custom-modal .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+          }
+          
+          .custom-modal .btn-secondary:hover {
+            background-color: #5a6268;
+          }
+          
+                    
+            </style>
+            
+    
+    
+
+
+            <section class="login_section">
+              <div class="login-form-container">
+                <h2>Edit Profile</h2>
+                <form method="post" action="{% url 'edit_view_radiologist' %}" id="editAdminForm" enctype="multipart/form-data">
+                  {% csrf_token %}
+                  <div class="form-group">
+                    <label for="name"><i class="fa fa-id-badge"></i> First Name</label>
+                    <input type="text" id="name" name="first_name" class="form-control" placeholder="Enter your Name" value="{{ user.first_name }}" oninput="validateName(this)"/>
+                    <div id="nameError" class="invalid-feedback"></div>
+                  </div>
+                  <div class="form-group">
+                    <label for="name"><i class="fa fa-id-badge"></i> Last Name</label>
+                    <input type="text" id="name" name="last_name" class="form-control" placeholder="Enter your Name" value="{{ user.last_name }}" oninput="validateName(this)"/>
+                    <div id="nameError" class="invalid-feedback"></div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="email"><i class="fa fa-envelope"></i> Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="Enter your Email" value="{{ user.email }}" />
+                    <div class="invalid-feedback"></div> <!-- Error message container -->
+                </div>
+                <div class="form-group">
+                    <label for="username"><i class="fa fa-user"></i> Username</label>
+                    <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" value="{{ user.username }}" />
+                    <div class="invalid-feedback"></div> <!-- Error message container -->
+                </div>
+                <div class="form-group">
+                    <label for="phoneNumber"><i class="fa fa-phone"></i> Phone Number</label>
+                    <input type="text" id="phoneNumber" name="phone_number" class="form-control" placeholder="Enter your Phone Number" oninput="validateMobileNumber(this)" value="{{ user.phone_number }}" />
+                    <div class="invalid-feedback"></div> <!-- Error message container -->
+                </div>
+                <div class="form-group d-flex justify-content-between align-items-center attachfile">
+                  <label for="file"><i class="fas fa-file-upload"></i> Attach File</label>
+                  {% if user.file %}
+                  <span>
+                    <button type="button" class="resetbtn" onclick="openDeleteModal(event)">
+                      Remove
+                    </button>
+                  {% endif %}
+                  </span>
+                </div>
+                <div id="deleteModal" class="custom-modal">
+                  <div class="custom-modal-content">
+                    <p>Are you sure you want to remove this file?</p>
+                    <div class="modal-actions">
+                      <button type="button" class="btn btn-danger" onclick="deleteFile()">Yes</button>
+                      <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                    </div>
+                  </div>
+                </div>
+                                  {% if user.file %}
+                  <input type="hidden" id="deleteFileField" name="delete_file" value="false" />
+                  <div class="file-info">
+                    <p class="mb-0">
+                      Current File: 
+                      <a href="{{ user.file.url }}" target="_blank" class="text-decoration-underline">{{ user.file }}</a>
+                    </p>
+                  </div>
+                {% endif %}
+                
+                  <input type="file" id="file" class="form-control mt-2" name="file" accept=".pdf,application/pdf" />
+
+                                  <button type="submit" class="btn" disabled>Update</button>
+                </form>
+              </div>
+            </section>
+            
+            <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+            <script>
+              $(document).ready(function () {
+                // Trigger validation for fields on blur or input events
+                $("#email, #username, #phoneNumber").on("blur input", function () {
+                    validateField($(this));
+                });
+            
+                // Function to validate fields
+                function validateField(inputElement) {
+                    const field = inputElement.attr("id"); // Get the field name (email, username, phoneNumber)
+                    const value = inputElement.val(); // Get the field's value
+                    const csrfToken = $('input[name="csrfmiddlewaretoken"]').val(); // Get CSRF token
+            
+                    // Clear previous error messages
+                    inputElement.siblings(".invalid-feedback").text(""); // Clear error message
+                    inputElement.removeClass("is-invalid"); // Remove invalid class
+            
+                    // Skip validation for empty fields (optional, you can remove this check)
+                    if (!value.trim()) {
+                        checkFormValidity(); // Update button state
+                        return;
+                    }
+            
+                    // Send AJAX request for validation
+                    $.ajax({
+                        url: "{% url 'ajax_validate_edit_radiologist' %}", // URL for the validation view
+                        method: "POST",
+                        data: {
+                            csrfmiddlewaretoken: csrfToken,
+                            field: field,
+                            value: value
+                        },
+                        success: function (response) {
+                            if (!response.valid) {
+                                // Show error message in the appropriate div
+                                inputElement.addClass("is-invalid"); // Add Bootstrap invalid class
+                                inputElement.siblings(".invalid-feedback").text(response.message); // Show error message
+                            } else {
+                                inputElement.removeClass("is-invalid"); // Remove invalid class if valid
+                                inputElement.addClass("is-valid"); // Optionally add a "valid" class
+                            }
+                            checkFormValidity(); // Update button state after validation
+                        },
+                        error: function () {
+                            // Handle error case
+                            alert("An error occurred during validation.");
+                        }
+                    });
+                }
+            
+                // Function to check overall form validity
+                function checkFormValidity() {
+                    let isValid = true;
+            
+                    // Check if any input has the "is-invalid" class
+                    $(".form-control").each(function () {
+                        if ($(this).hasClass("is-invalid")) {
+                            isValid = false;
+                            return false; // Break the loop
+                        }
+                    });
+            
+                    // Enable or disable the submit button
+                    if (isValid) {
+                        $(".btn[type='submit']").prop("disabled", false);
+                    } else {
+                        $(".btn[type='submit']").prop("disabled", true);
+                    }
+                }
+            
+                // Initial check to disable the button on page load
+                checkFormValidity();
+            });
+
+            function validateMobileNumber(input) {
+              input.value = input.value.replace(/[^0-9]/g, ''); // This will remove non-digits
+            }
+            function validateName(input) {
+              input.value = input.value.replace(/[^\p{L}\s]/gu, '');
+            }
+        
+            function openDeleteModal(event) {
+              event.preventDefault();
+              const modal = document.getElementById('deleteModal');
+              modal.style.display = 'flex'; 
+            }
+            
+            function closeDeleteModal() {
+              const modal = document.getElementById('deleteModal');
+              modal.style.display = 'none'; 
+            }
+
+            function deleteFile() {
+              document.getElementById('deleteFileField').value = 'true';
+
+              const resetBtn = document.querySelector('.resetbtn');
+              const fileInfo = document.querySelector('.file-info');
+              if (resetBtn) resetBtn.style.display = 'none';
+              if (fileInfo) fileInfo.style.display = 'none';
+            
+              closeDeleteModal();
+                        
+            }
+
+        
+                    </script>
+          {% endblock content %}

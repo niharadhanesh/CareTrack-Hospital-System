@@ -1,0 +1,2401 @@
+{% extends template_name %}
+
+{% block content %}
+{% load static %}
+{% block style %}
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .container {
+    margin: 60px auto; /* Centers the container */
+    
+    padding: 20px 40px;
+    /* Dark gray border */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); /* Soft shadow */
+    max-width: 95%;
+    border: 1px solid #b0b0b0;
+    border-radius: 10px; /* Rounded corners */ /* Medium gray border */ /* Adjust to reduce side gaps */
+}
+/* Responsive adjustments for mobile screens */
+@media (max-width: 768px) {
+    .container {
+        margin: 20px auto; /* Reduce margin for better fit */
+        padding: 15px 20px; /* Reduce padding for smaller screens */
+        max-width: 100%; /* Use full width for mobile */
+    }}
+
+.content {
+    margin-left: 40px; /* Add margin to the left side of content for space between sidebar */
+}
+
+        .container {
+            margin-top: 40px;
+        }
+
+        h2 {
+            color: black;
+            font-size: 1.45rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-warning, .btn-danger {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+        }
+
+        .btn-warning:hover {
+            background-color: #e0a800;
+            border-color: #d39e00;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+
+        .modal-header {
+            background-color: #ffffff;
+            color: #495057;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .modal-body {
+            background-color: #fff;
+        }
+
+        .table th, .table td {
+            vertical-align: middle;
+            text-align: center;
+        }
+
+        .table thead {
+            background-color: #343a40;
+            color: white;
+            border-bottom: 3px solid #ddd;
+        }
+
+        .table-bordered {
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-custom {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+
+        .btn-custom:hover {
+            background-color: #0a58ca;
+            border-color: #084298;
+        }
+
+        .icon-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .icon-group i {
+            font-size: 1.3rem;
+            color: #B0B0B0;
+            cursor: pointer;
+        }
+        .table thead {
+        background-color: white; /* Dark background */
+        color: white;
+        border-bottom: 2px solid #ddd; /* White text */
+    }
+
+    .table tbody tr td {
+        background-color: rgb(255, 254, 254); /* Match header background */
+        color: rgb(8, 2, 2); /* White text */
+    }  
+    /* Remove Table Borders */
+.table-bordered {
+    border: none !important; /* Removes the border */
+}
+
+/* Optional: Remove Borders from Table Cells */
+.table th, .table td {
+    border: none !important; /* Ensures no cell borders */
+}
+@media (max-width: 768px) {
+    /* Make modal full-screen on small screens */
+    .modal-dialog {
+        max-width: 95% !important;
+        height: 95vh !important;
+        margin: 10px auto;
+    }
+
+    .modal-content {
+        height: auto;
+        max-height: 90vh;
+        overflow-y: auto; /* Allow scrolling when needed */
+        border-radius: 5px;
+    }
+
+    .modal-body {
+        padding: 10px;
+    }
+
+    .modal-header {
+        height: auto;
+        font-size: 16px;
+        padding: 10px;
+    }
+
+    .modal-footer {
+        flex-wrap: wrap;
+        padding: 10px;
+    }
+
+    /* Ensure form fields take full width */
+    .col-md-3,
+    .col-md-6 {
+        width: 100%;
+        margin-bottom: 10px; /* Add spacing between inputs */
+    }
+
+    /* Image preview adjustments */
+    .img-thumbnail {
+        width: 70px !important;
+        height: auto;
+    }
+
+    /* Ensure buttons are easily clickable */
+    .btn-sm {
+        width: 100%;
+        text-align: center;
+    }
+
+    /* Adjust save button position */
+    .d-flex.justify-content-end {
+        justify-content: center !important;
+    }
+}
+/* General Table Styles */
+.table th, .table td {
+    vertical-align: middle;
+    text-align: center;
+    white-space: nowrap; /* Prevents text from wrapping */
+}
+
+.table thead {
+    background-color:  #B0B0B0;
+    color: white;
+    border-bottom: 2px solid #ddd;
+    
+}
+
+.table tbody tr td {
+    background-color: rgb(255, 254, 254);
+    color: rgb(8, 2, 2);
+}
+
+/* Responsive Table: Add Horizontal Scroll */
+.table-responsive {
+    overflow-x: auto; /* Enables horizontal scrolling */
+    width: 100%;
+}
+
+/* Ensure border removal */
+.table-bordered {
+    border: none !important;
+}
+
+.table th, .table td {
+    border: none !important;
+}
+
+/* Adjust icon size */
+.icon-group {
+    display: flex;
+    gap:0;
+}
+
+.icon-group i {
+    font-size: 1.1rem;
+    color:#B0B0B0;
+    cursor: pointer;
+}
+
+/* Mobile Optimization */
+@media (max-width: 768px) {
+    .table-responsive {
+        display: block;
+        overflow-x: auto; /* Enables scrolling */
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling on iOS */
+    }
+
+    .table th, .table td {
+        font-size: 14px; /* Reduce text size for better fit */
+        padding: 8px; /* Adjust spacing */
+    }
+}
+
+.custom-pagination {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+    border-radius: 10px;
+    padding: 5px;
+}
+
+.custom-pagination .page-item {
+    margin: 0 5px;
+}
+
+.custom-pagination .page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background:none;
+    border: none;
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: 0.3s ease-in-out;
+}
+
+.custom-pagination .page-link:hover {
+    background: #e0e2e5;
+}
+
+.custom-pagination .active .page-link {
+    background:white;
+    color: #fff;
+    font-weight: bold;
+}
+
+.custom-pagination .disabled .page-link {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.prev-next-btn {
+    font-size: 18px;
+    padding: 0;
+}
+
+@media print {
+    table {
+        page-break-inside: auto;
+    }
+    tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+}
+
+
+table {
+    table-layout: auto;
+    width: 100%;
+}
+@media print {
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+    
+        padding: 5px;
+    }
+}
+
+
+
+
+.custom-input {
+    border: none;
+    border-bottom: 1px solid #B0B0B0;
+    outline: none;
+    background-color: transparent;
+}
+
+.custom-input:hover,
+.custom-input:focus {
+    border-bottom: 1px solid #B0B0B0 !important; /* Keeps the same border on hover/focus */
+    box-shadow: none !important; /* Removes the glow effect */
+}
+
+.custom-placeholder::placeholder {
+    font-size: 10px;  /* Reduce placeholder font size */
+    color: #999; /* Optional: Light gray color */
+}
+.page-box {
+    display: inline-block;
+    background-color: #888;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    padding: 6px 12px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .modal-body .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .modal-body .col-md-3,
+    .modal-body .col-md-4,
+    .modal-body .col-md-6 {
+        width: 100% !important; /* Full width in mobile */
+    }
+
+    .modal-body input,
+    .modal-body select {
+        width: 100% !important; /* Ensure full width */
+    }
+
+    .upload-box {
+        width: 100% !important; /* Adjust file upload box */
+        max-width: 100%;
+    }
+
+    .modal-footer {
+        justify-content: center !important; /* Center buttons in mobile */
+    }
+}
+/* Default Dropdown Styling */
+#pagination-dropdown {
+    border: 1px solid black !important; /* Black border */
+    border-radius: 4px; /* Slightly rounded corners */
+    background-color: white;
+    transition: none; /* Disable hover transitions */
+}
+
+/* Remove Hover Effect */
+#pagination-dropdown:hover {
+    border-color: black !important; /* Keep border black */
+    box-shadow: none !important; /* Remove hover glow */
+}
+
+/* Remove Focus Effect */
+#pagination-dropdown:focus {
+    border-color: black !important; /* Keep border black on focus */
+    box-shadow: none !important; /* No focus shadow */
+    outline: none !important;
+}
+.table thead th {
+    background-color:#f4f4f4; /* Light gray */
+    color: black; /* Text color */
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    
+    border-bottom: 1px solid #ddd; /* Adjust thickness if needed */
+}
+.table {
+    border-collapse: collapse; /* Ensures borders merge correctly */
+}
+
+.table thead th {
+    border-bottom: 1px solid #d3d3d3 !important;/* Makes the bottom border visible */
+    padding: 10px; 
+    font-size: 15px; /* Ensures spacing does not hide the border */
+}
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5) !important; /* Darken the background */
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+    </style>
+   
+{% endblock %}
+{% if messages %}
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    {% for message in messages %}
+    <div id="toast{{ forloop.counter }}" class="toast align-items-center 
+        {% if message.tags == 'success' %} text-bg-success 
+        {% elif message.tags == 'error' %} text-bg-danger 
+        {% elif message.tags == 'info' %} text-bg-primary 
+        {% else %} text-bg-warning {% endif %}
+        border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                {% if message.tags == 'success' %}
+                <i class="bi bi-check-circle-fill me-2"></i>  <!-- Success Icon -->
+                {% elif message.tags == 'error' %}
+                <i class="bi bi-x-circle-fill me-2"></i>  <!-- Error Icon -->
+                {% elif message.tags == 'info' %}
+                <i class="bi bi-info-circle-fill me-2"></i>  <!-- Info Icon -->
+                {% else %}
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>  <!-- Warning Icon -->
+                {% endif %}
+                <strong>{{ message }}</strong>
+            </div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var toasts = document.querySelectorAll(".toast");
+    toasts.forEach(function(toastElement) {
+        var toast = new bootstrap.Toast(toastElement, { delay: 3000 }); // Auto-hide after 3 sec
+        toast.show();
+    });
+});
+</script>
+{% endif %}
+
+<div class="container mt-4">
+    <!-- Heading and Add Button on the Same Line -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="m-0" style="font-size: 24px; font-weight: normal; color: #222; line-height: 1.2;">Birth Record</h2>
+
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRecordModal" 
+        style="background-color: #0b5ed7; color: white; width: 150px; font-size: 14px; padding: 8px 16px;">
+            + Add Birth Record
+        </button>
+    </div>
+
+    <!-- Light Brown Line Below Heading and Button -->
+    <div class="border-top" style="border-top: 3px solid #d2b48c; margin-top: 10px;"></div>
+
+
+
+
+
+<!-- Search Bar and Icons on the Same Line -->
+<div class="d-flex justify-content-between align-items-center p-2 rounded bg-white">
+   <!-- Search Input -->
+<input type="text" id="searchInput" onkeyup="filterTable()" 
+    class="form-control"
+    style="width: 70%; height: 45px; border-radius: 8px; border: 1px solid #ccc;"
+    placeholder="Search...">
+
+    
+        <div class="d-flex align-items-center gap-3">
+            <!-- Pagination Dropdown -->
+            <select id="pagination-dropdown" class="form-select form-select-sm" name="records_per_page" onchange="changeRecordsPerPage()">
+                <option value="all" {% if records_per_page == "all" %}selected{% endif %}>All</option>
+                <option value="50" {% if records_per_page == "50" %}selected{% endif %}>50</option>
+                <option value="100" {% if records_per_page == "100" %}selected{% endif %}>100</option>
+            </select>
+
+        <!-- Export and Print Buttons -->
+        <button class="btn btn-sm border-0" id="exportExcel">
+            <i class="fa fa-file-excel fa-lg" style="color: #000;"></i>
+        </button>
+        
+        </button>
+        <button class="btn btn-sm border-0" id="exportPdf" onclick="exportToPDF()">
+            <i class="fa fa-file-pdf fa-lg" style="color: #000;"></i>
+        </button>
+        <button class="btn btn-sm border-0" id="printTable" onclick="printTable()">
+            <i class="fa fa-print fa-lg" style="color: #000;"></i>
+        </button>
+    </div>
+</div>
+
+
+
+    <div class="table-responsive m-3 ">
+        <table id="birthRecordTable" class="table table-border responsive-table data-table">
+
+            <thead class=" border-bottom">
+                <tr class="bg- p-2">
+                    <th class="small text-nowrap" style="width: 100px;" onclick="sortTable(0, this)">
+                        Reference No <i class="sort-icon bi bi-caret-down-fill" data-column="0"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 90px;" onclick="sortTable(1, this)">
+                        Case ID <i class="sort-icon bi bi-caret-down-fill" data-column="1"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 130px;" onclick="sortTable(2, this)">
+                        Child Name <i class="sort-icon bi bi-caret-down-fill" data-column="2"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 80px;" onclick="sortTable(3, this)">
+                        Gender <i class="sort-icon bi bi-caret-down-fill" data-column="3"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 120px;" onclick="sortTable(4, this)">
+                        Birth Date <i class="sort-icon bi bi-caret-down-fill " data-column="4"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 130px;" onclick="sortTable(5, this)">
+                        Mother Name <i class="sort-icon bi bi-caret-down-fill" data-column="5"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 130px;" onclick="sortTable(6, this)">
+                        Father Name <i class="sort-icon bi bi-caret-down-fill" data-column="6"  style="color: #B0B0B0;"></i>
+                    </th>
+                    <th class="small text-nowrap" style="width: 80px" onclick="sortTable(7, this)">
+                        Report <i class="sort-icon bi bi-caret-down-fill" data-column="7"  style="color: #B0B0B0;"></i></th>
+                    <th class="small text-nowrap" style="width: 100px;">Action</th>
+                </tr>
+            </thead>
+           
+      
+    
+           
+    
+    <tbody id="birthRecordTable">
+        {% for record in records %}
+        <tr>
+            <td style="background-color: white; color: black; font-size: 14px;">{{ record.id }}</td>
+<td style="font-size: 14px ; ">{{ record.case_id }}</td>
+<td style="font-size: 14px;">{{ record.child_name }}</td>
+<td style="font-size: 14px;">{{ record.gender }}</td>
+<td style="font-size: 14px;">
+    {{ record.birth_date|date:"m/d/Y g:i A" }}
+</td>
+
+
+
+
+<td style="font-size: 14px;">{{ record.mother_name }}</td>
+<td style="font-size: 14px;">{{ record.father_name }}</td>
+<td style="font-size: 14px;">{{ record.report }}</td>
+
+            <td>
+                <div class="d-flex align-items-center gap-1">  <!-- Reduced gap using Bootstrap utilities -->
+                    <a href="{% url 'birth_record_detail' record.id %}" title="View"
+                    data-bs-toggle="modal" data-bs-target="#birthRecordModal{{ record.id }}">
+                     <i class="fas fa-bars text-dark fa-xs me-2"></i> 
+                 </a>
+                 
+                    
+                    <!-- Edit Icon -->
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#editRecordModal{{ record.id }}">
+                        <i class="fa-solid fa-pen-to-square me-2" style="color: #007bff;"></i>
+
+                    </a>
+                
+                    <!-- Delete Icon -->
+                    <a href="{% url 'delete_birth_record' record.id %}" title="Delete" onclick="return confirm('Are you sure you want to delete this record?');">
+                        <i class="fa-solid fa-trash-can me-2" style="color: #dc3545;"></i>
+
+                    </a>
+                </div>
+                
+                <!-- View Icon -->
+
+            </td>
+        </tr>
+    </div>
+ <!-- Edit Modal -->
+ <div class="modal fade" id="editRecordModal{{ record.id }}" tabindex="-1" aria-labelledby="editRecordModalLabel{{ record.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+
+
+        <div class="modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white py-1">
+                <h5 class="modal-title">Edit Birth Record</h5>
+                <button class="close text-light" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+
+
+
+            <!-- Modal Body -->
+            <div class="modal-body p-2">
+                {% if record.id %}
+                <form method="POST" enctype="multipart/form-data" action="{% url 'edit_birth_record' record.id %}">
+                    {% csrf_token %}
+
+                    <div class="container-fluid">
+                       
+                              
+                                    <div class="row g-2">
+                                        <!-- Child Name -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Child Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm" name="child_name" required value="{{ record.child_name }}">
+                                        </div>
+                                        <!-- Gender -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Gender <span class="text-danger">*</span></label>
+                                            <select class="form-control form-control-sm" name="gender" required value="{{ record.gender }}">
+                                                <option value="">Select</option>
+                                                <option value="Male" {% if record.gender == "Male" %}selected{% endif %}>Male</option>
+                                                <option value="Female" {% if record.gender == "Female" %}selected{% endif %}>Female</option>
+                                            </select>
+                                            </select>
+                                        </div>
+                                        <!-- Weight -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Weight <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm" name="weight" required value="{{ record.weight }}">
+                                        </div>
+                                    </div>
+            
+                                    <div class="row g-2 mt-2">
+                                        <!-- Birth Date -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label m-0 mt-2 p-0  text-start" >Birth Date <span class="text-danger">*</span></label>
+                                            <input type="text" id="birth_date" class="form-control form-control-sm p-1" name="birth_date"
+                                                   value="{{ record.birth_date|date:'m/d/Y g:i A' }}" required>
+                                        </div>
+                                        <!-- Phone -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Phone</label>
+                                            <input type="text" class="form-control form-control-sm" name="phone" value="{{ record.phone }}">
+                                            <small id="phoneError" class="text-danger d-none"></small>
+                                        </div>
+                                        <!-- Case ID -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Case ID</label>
+                                            <input type="text" class="form-control form-control-sm" name="case_id" value="{{ record.case_id }}">
+                                        </div>
+                                    </div>
+            
+                                    <div class="row g-2 mt-2">
+                                        <!-- Mother Name -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Mother Name <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control form-control-sm" name="mother_name" required value="{{ record.mother_name }}">
+                                        </div>
+                                        <!-- Father Name -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Father Name</label>
+                                            <input type="text" class="form-control form-control-sm" name="father_name" value="{{ record.father_name }}">
+                                        </div>
+                                        <!-- Address -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Address</label>
+                                            <input type="text" class="form-control form-control-sm" name="address" value="{{ record.address }}">
+                                        </div>
+                                    </div>
+            
+                                    <div class="row g-1 mt-1">
+                                        <!-- Child Photo Upload -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Child Photo</label>
+                                            <div class="image-drop-area" id="imageDropArea-edit-child">
+                                                <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                                <span id="imageDropText-edit-child" style="text-align: center; font-size: 15px; color: #666;">Drop a file here or click to select</span>
+                                                <input type="file" name="child_photo" id="imageInput-edit-child" class="file-input" accept="image/*" hidden>
+                                            </div>
+                                            <div id="viewCurrentImages-edit-child" style="display: flex; align-items: center; gap: 1px; margin-top: 2px; margin-bottom: 8px;">
+                                                <a href="#" id="viewImagesLink-edit-child" style="font-size: 12px;">View current Image</a>
+                                                <div id="selectedImagesDiv-edit-child" style="display: inline-block; font-size: 11px; padding: 1px; color: #000;"></div>
+                                            </div>
+                                        </div>
+                                    
+                                        <!-- Mother Photo Upload -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Mother Photo</label>
+                                            <div class="image-drop-area" id="imageDropArea-edit-mother">
+                                                <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                                <span id="imageDropText-edit-mother" style="text-align: center; font-size: 15px; color: #666;">Drop a file here or click to select</span>
+                                                <input type="file" name="mother_photo" id="imageInput-edit-mother" class="file-input" accept="image/*" hidden>
+                                            </div>
+                                            <div id="viewCurrentImages-edit-mother" style="display: flex; align-items: center; gap: 1px; margin-top: 1px; margin-bottom: 8px;">
+                                                <a href="#" id="viewImagesLink-edit-mother" style="font-size: 12px;">View current Image</a>
+                                                <div id="selectedImagesDiv-edit-mother" style="display: inline-block; font-size: 11px; padding: 0px;"></div>
+                                            </div>
+                                        </div>
+                                    
+                                        <!-- Father Photo Upload -->
+                                        <div class="col-md-4 d-flex flex-column">
+                                            <label class="form-label text-start">Father Photo</label>
+                                            <div class="image-drop-area" id="imageDropArea-edit-father">
+                                                <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                                <span id="imageDropText-edit-father" style="text-align: center; font-size: 15px; color: #666;">Drop a file here or click to select</span>
+                                                <input type="file" name="father_photo" id="imageInput-edit-father" class="file-input" accept="image/*" hidden>
+                                            </div>
+                                            <div id="viewCurrentImages-edit-father" style="display: flex; align-items: center; gap: 1px; margin-top: 1px; margin-bottom: 8px;">
+                                                <a href="#" id="viewImagesLink-edit-father" style="font-size: 11px;">View current Image</a>
+                                                <div id="selectedImagesDiv-edit-father" style="display: inline-block; font-size: 11px; padding: 1px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-1 mt-1 mb-0">
+                                        <!-- Report -->
+                                        <div class="col-md-6 d-flex flex-column">
+                                            <label class="form-label text-start">Report</label>
+                                            <input type="text" class="form-control form-control-sm" name="edit_report">
+                                        </div>
+                                        
+                                        <!-- Attach Document -->
+                                        <div class="col-md-6 d-flex flex-column mb-0">
+                                            <label class="form-label fw-bold">Attach Document</label>
+                                            <div class="file-drop-area d-flex align-items-center position-relative"
+                                                 id="fileDropArea-edit"
+                                                 style="width: 450px; height: 30px; padding: 5px; font-size: 13px;
+                                                        border: 1px solid #ccc; border-radius: 5px; 
+                                                        cursor: pointer; background: #fff; text-align: center; overflow: hidden;">
+                                        
+                                                <!-- Icon aligned left -->
+                                                <i class="fas fa-cloud-upload-alt file-icon"
+                                                   style="color: #999; font-size: 16px; position: absolute; left: 80px;"></i>
+                                        
+                                                <!-- Text centered -->
+                                                <span id="fileDropText-edit" class="file-drop-text w-100 text-center"
+                                                      style="font-size: 16px; color: #666;">
+                                                      Drop a file here or click to select
+                                                </span>
+                                        
+                                                <input type="file" name="attach_document_photo" id="documentInput-edit" class="file-input" 
+                                                       accept="image/*, .pdf, .docx, .txt" multiple 
+                                                       style="display: none;">
+                                            </div>
+                                        
+                                            <div id="viewCurrentDocuments-edit" 
+                                                 style="display: flex; align-items: center; gap: 5px; margin-top: 5px;">
+                                                <a href="#" id="viewDocumentsLink-edit" style="font-size: 12px;">View current Files</a>
+                                                <div id="selectedFilesDiv-edit" style="display: inline-block; font-size: 12px;"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+            
+                               <!-- Save Button -->
+            <!-- Save Button -->
+            <div class="modal-footer py-1 d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center" style="font-size: 16px; background-color: #0d6efd; border-color: #0d6efd;">
+                    <i class="bi bi-check-circle-fill me-1" style="color: white;"></i> <span style="color: white;">Save</span>
+                </button>
+            </div>
+            
+                            </form>
+
+                {% else %}
+                    <p class="text-danger">Error: Record not found</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- End of Edit Modal -->
+        {% empty %}
+        <tr><td colspan="9" class="text-center">No records found.</td></tr>
+        {% endfor %}
+
+
+
+
+
+
+
+
+
+
+        
+    </tbody>
+</table>
+ 
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="page-number">
+        Page {{ page_object.number }} of {{ page_object.paginator.num_pages }}
+    </div>
+
+    <div class="pagination-controls">
+        <nav aria-label="Page navigation">
+            <div class="pagination1 d-flex align-items-center">
+                {% if page_object.has_previous %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ page_object.previous_page_number }}&records_per_page={{ records_per_page }}" aria-label="Previous">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                    </div>
+                {% endif %}
+                
+                <div class="page-number1">
+                    <span class="page-box">{{ page_object.number }}</span>
+                </div>
+                
+                
+                
+                {% if page_object.has_next %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ page_object.next_page_number }}&records_per_page={{ records_per_page }}" aria-label="Next">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                    </div>
+                {% endif %}
+            </div>
+        </nav>        
+    </div>
+</div>
+<script>
+    document.querySelectorAll('.image-drop-area').forEach((imageDropArea) => {
+        const inputId = imageDropArea.id.replace("imageDropArea-", "");
+        const imageInput = document.getElementById(`imageInput-${inputId}`);
+        const imageDropText = document.getElementById(`imageDropText-${inputId}`);
+        const selectedImagesDiv = document.getElementById(`selectedImagesDiv-${inputId}`);
+        const viewImagesLink = document.getElementById(`viewImagesLink-${inputId}`);
+    
+        let selectedFiles = new DataTransfer();
+        let isViewingImages = false;
+    
+        imageDropArea.addEventListener('click', () => imageInput.click());
+    
+        imageDropArea.addEventListener('dragover', event => {
+            event.preventDefault();
+            imageDropArea.style.border = '2px dashed #007bff';
+        });
+    
+        imageDropArea.addEventListener('dragleave', () => imageDropArea.style.border = '');
+    
+        imageDropArea.addEventListener('drop', event => {
+            event.preventDefault();
+            selectedFiles = new DataTransfer(); // Reset selected files
+            Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+            imageInput.files = selectedFiles.files;
+            updateImageDisplay();
+        });
+    
+        imageInput.addEventListener('change', () => {
+            selectedFiles = new DataTransfer(); // Reset selected files
+            Array.from(imageInput.files).forEach(file => selectedFiles.items.add(file));
+            imageInput.files = selectedFiles.files;
+            updateImageDisplay();
+        });
+    
+        function updateImageDisplay() {
+            if (selectedFiles.files.length > 0) {
+                imageDropText.textContent = `${selectedFiles.files.length} image(s) selected`;
+                viewImagesLink.style.display = 'block';
+            } else {
+                imageDropText.textContent = 'Drop a file here or click to select';
+                viewImagesLink.style.display = 'none';
+            }
+    
+            if (isViewingImages) {
+                displaySelectedImages();
+            }
+        }
+    
+        function displaySelectedImages() {
+            selectedImagesDiv.innerHTML = '';
+            Array.from(selectedFiles.files).forEach((file, index) => {
+                const imageWrapper = document.createElement('div');
+                imageWrapper.classList.add('image-preview');
+    
+                const fileNameInput = document.createElement('input');
+                fileNameInput.type = 'text';
+                fileNameInput.value = file.name;
+                fileNameInput.disabled = true;
+                fileNameInput.classList.add('file-name-input');
+    
+                const fileLink = document.createElement('a');
+                fileLink.href = URL.createObjectURL(file);
+                fileLink.target = "_blank";
+                fileLink.classList.add('file-link');
+                fileLink.textContent = "Open";
+    
+                const removeBtn = document.createElement('span');
+                removeBtn.textContent = '×';
+                removeBtn.classList.add('remove-btn');
+                removeBtn.addEventListener('click', () => removeImage(index));
+    
+                imageWrapper.appendChild(fileNameInput);
+                imageWrapper.appendChild(fileLink);
+                imageWrapper.appendChild(removeBtn);
+                selectedImagesDiv.appendChild(imageWrapper);
+            });
+        }
+    
+        viewImagesLink.addEventListener('click', event => {
+            event.preventDefault();
+            isViewingImages = !isViewingImages;
+            if (isViewingImages) {
+                displaySelectedImages();
+                viewImagesLink.textContent = 'Hide current Image';
+            } else {
+                selectedImagesDiv.innerHTML = '';
+                viewImagesLink.textContent = 'View current Image';
+            }
+        });
+    
+        function removeImage(index) {
+            if (confirm("Are you sure you want to remove this image?")) {
+                selectedFiles.items.remove(index);
+                imageInput.files = selectedFiles.files;
+                updateImageDisplay();
+            }
+        }
+    
+        updateImageDisplay();
+    });
+    </script>
+
+<script>
+    flatpickr("#birth_date", {
+        enableTime: true,
+        dateFormat: "m/d/Y h:i K",  // K adds AM/PM format
+        time_24hr: false
+    });
+</script>
+
+<script>
+    function changeRecordsPerPage() {
+        let selectedValue = document.getElementById("pagination-dropdown").value;
+        window.location.href = "?page=1&records_per_page=" + selectedValue;
+    }
+</script>
+
+<script>
+    function refreshPagination() {
+    $.ajax({
+        url: window.location.href, // Reload the current URL
+        type: 'GET',
+        success: function(response) {
+            $('#pagination-container').html($(response).find('#pagination-container').html());
+        }
+    });
+}
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Select all view buttons
+    document.querySelectorAll(".view-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var modalId = btn.getAttribute("data-bs-target"); // Get the modal ID
+            var modal = new bootstrap.Modal(document.querySelector(modalId)); // Find the modal
+            modal.show(); // Show the modal
+        });
+    });
+});
+</script>
+
+
+
+<style>
+    .pagination1 {
+    display: flex;
+    align-items: center;
+    gap: 5px; /* Adjust spacing between items */
+}
+
+.page-item1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+
+    border-radius: 5px;
+    text-decoration: none;
+    color: black;
+}
+
+.btn-close {
+    background-color: transparent !important; /* Remove blue background */
+    box-shadow: none !important; /* Remove focus shadow */
+    outline: none !important; /* Remove focus outline */
+}
+
+.btn-close:hover {
+    background-color: transparent !important; /* Prevent hover effect */
+    opacity: 1 !important; /* Keep the icon fully visible */
+}
+
+
+.page-number1 {
+    font-weight: bold;
+}
+
+.form-control {
+    border: 1px solid  #d3d3d3 !important;
+    font-size: 13px !important; /* Bold gray border */
+}
+/* Increase font size of labels */
+.form-label {
+    font-size: 14px !important; /* Increase label font size */
+    font-weight: bold !important; /* Make labels bold */
+}
+
+
+
+
+
+
+.file-drop-area {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            background: #f8f9fa;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .file-drop-area:hover {
+            border-color: #007bff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-drop-text {
+            flex-grow: 1;
+            color: #6c757d;
+        }
+
+        .file-icon {
+            color: #999898;
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            background: #fff;
+            width: fit-content;
+            margin-top: 5px;
+        }
+
+        .remove-btn {
+            color: red;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        #viewCurrentDocuments {
+            display: none;
+            margin-top: 10px;
+        }
+        .image-drop-area {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+.file-icon {
+    font-size: 14px; /* Reduced icon size */
+    color: gray;
+    margin-right: 6px;
+}
+
+.file-name-input {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 8px; /* Reduced text size */
+    color: gray;
+}
+
+
+
+</style>
+
+
+
+<div class="modal fade" id="addRecordModal" tabindex="-1" aria-labelledby="addRecordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white py-1">
+                <h6 class="modal-title">Add Birth Record</h6>
+                <button class="close text-light" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form method="POST" enctype="multipart/form-data" action="{% url 'add_birth_record' %}">
+                    {% csrf_token %}
+
+                    <div class="container-fluid">
+                        <div class="row g-1 mt-1">
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Child Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="child_name" required>
+                            </div>
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Gender <span class="text-danger">*</span></label>
+                                <select class="form-control form-control-sm" name="gender" required>
+                                    <option value="">Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Weight <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="weight" required>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-1 mt-1">
+                            <!-- Birth Date -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Birth Date <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control form-control-sm" name="birth_date" required>
+                            </div>
+                            <!-- Phone -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Phone</label>
+                                <input type="text" class="form-control form-control-sm" name="phone">
+                                <small id="phoneError" class="text-danger d-none"></small>
+                            </div>
+                            <!-- Case ID -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Case ID</label>
+                                <input type="text" class="form-control form-control-sm" name="case_id">
+                            </div>
+                        </div>
+
+                        <div class="row g-1 mt-1">
+                            <!-- Mother Name -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Mother Name <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control form-control-sm" name="mother_name" required>
+                            </div>
+                            <!-- Father Name -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Father Name</label>
+                                <input type="text" class="form-control form-control-sm" name="father_name">
+                            </div>
+                            <!-- Address -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Address</label>
+                                <input type="text" class="form-control form-control-sm" name="address">
+                            </div>
+                        </div>
+
+                        <div class="row g-1 mt-1">
+                            <!-- Child Photo Upload -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Child Photo</label>
+                                <div class="image-drop-area" id="imageDropArea-child">
+                                    <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                    <span id="imageDropText-child" style="text-align: center; font-size: 15px; color: #666; ">Drop a file here or click to select</span>
+                                    <input type="file" name="child_photo" id="imageInput-child" class="file-input" accept="image/*" hidden>
+                                </div>
+                                <div id="viewCurrentImages-child" style="display: flex; align-items: center; gap: 1px; margin-top: 2px; margin-bottom: 8px;">
+                                    <a href="#" id="viewImagesLink-child"  style="font-size: 12px;">View current Image</a>
+                                    <div id="selectedImagesDiv-child"  style="display: inline-block; font-size: 11px; padding: 1px; color: #000;"></div>
+                                </div>
+                            </div>
+                        
+                            <!-- Mother Photo Upload -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Mother Photo</label>
+                                <div class="image-drop-area" id="imageDropArea-mother">
+                                    <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                    <span id="imageDropText-mother" style="text-align: center; font-size: 15px; color: #666;">Drop a file here or click to select</span>
+                                    <input type="file" name="mother_photo" id="imageInput-mother" class="file-input" accept="image/*" hidden>
+                                </div>
+                                <div id="viewCurrentImages-mother" style="display: flex; align-items: center; gap: 1px; margin-top: 1px; margin-bottom: 8px;">
+                                    <a href="#" id="viewImagesLink-mother"  style="font-size: 12px;">View current Image</a>
+                                    <div id="selectedImagesDiv-mother"  style="display: inline-block; font-size: 11px; padding: 0px;"></div>
+                                </div>
+                            </div>
+                        
+                            <!-- Father Photo Upload -->
+                            <div class="col-md-4 d-flex flex-column">
+                                <label class="form-label text-start">Father Photo</label>
+                                <div class="image-drop-area" id="imageDropArea-father" >
+                                    <i class="fas fa-cloud-upload-alt file-icon"></i>
+                                    <span id="imageDropText-father"style="text-align: center; font-size: 15px; color: #666;">Drop a file here or click to select</span>
+                                    <input type="file" name="father_photo" id="imageInput-father" class="file-input" accept="image/*" hidden>
+                                </div>
+                                <div id="viewCurrentImages-father"  style="display: flex; align-items: center; gap: 1px; margin-top: 1px; margin-bottom: 8px;">
+                                    <a href="#" id="viewImagesLink-father" style="font-size: 11px;">View current Image</a>
+                                    <div id="selectedImagesDiv-father"  style="display: inline-block; font-size: 11px; padding: 1px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+
+                        <div class="row g-1 mt-1 mb-0">
+                            <!-- Report -->
+                            <div class="col-md-6 d-flex flex-column">
+                                <label class="form-label text-start">Report</label>
+                                <input type="text" class="form-control form-control-sm" name="report">
+                            </div>
+                            <div class="col-md-6 d-flex flex-column mb-0">
+                                <label class="form-label fw-bold">Attach Document</label>
+                                <div class="file-drop-area d-flex align-items-center position-relative"
+                                     id="fileDropArea"
+                                     style="width: 450px; height: 30px; padding: 5px; font-size: 13px;
+                                            border: 1px solid #ccc; border-radius: 5px; 
+                                            cursor: pointer; background: #fff; text-align: center; overflow: hidden;">
+                            
+                                    <!-- Icon aligned left -->
+                                    <i class="fas fa-cloud-upload-alt file-icon"
+                                       style="color: #999; font-size: 16px; position: absolute; left: 80px;"></i>
+                            
+                                    <!-- Text centered -->
+                                    <span id="fileDropText" class="file-drop-text w-100 text-center"
+                                          style="font-size: 16px; color: #666;">
+                                          Drop a file here or click to select
+                                    </span>
+                            
+                                    <input type="file" name="attach_document_photo" id="documentInput" class="file-input" 
+                                           accept="image/*, .pdf, .docx, .txt" multiple 
+                                           style="display: none;">
+                                </div>
+                            
+                                <div id="viewCurrentDocuments" 
+                                     style="display: flex; align-items: center; gap: 5px; margin-top: 5px;">
+                                    <a href="#" id="viewDocumentsLink" style="font-size: 12px;">View current Files</a>
+                                    <div id="selectedFilesDiv" style="display: inline-block; font-size: 12px;"></div>
+                                </div>
+                            </div>
+                            
+
+                            
+                               
+                            </div>
+                            
+                            
+                        </div>
+                    </div>
+
+                   <!-- Save Button -->
+<!-- Save Button -->
+<div class="modal-footer py-1 d-flex justify-content-end ">
+    <button type="submit" class="btn btn-primary btn-sm d-flex align-items-center" style="font-size: 18px; background-color: #0d6efd; border-color: #0d6efd;">
+        <i class="bi bi-check-circle-fill me-1" style="color: white; font-size: 16px;"></i>
+    <span style="color: white; font-size: 14px;">Save</span>
+    </button>
+</div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for record in records %}
+<div class="modal fade" id="birthRecordModal{{ record.id }}" tabindex="-1" aria-labelledby="birthRecordModalLabel{{ record.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title" id="birthRecordModalLabel{{ record.id }}">Birth Record Details</h6>
+                <button class="close text-light" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <div class="row gx-1 gy-2 p-1">  <!-- Reduced column gap -->
+
+                        <!-- Child Details -->
+                        <div class="col-3 p-1">
+                            <h6 class="fw-bold">Child Name</h6>
+                           
+                            <p>{{ record.child_name }}</p>
+                            <p><strong>Child Photo</strong></p>
+
+                            {% if record.child_photo %}
+                                <img src="{{ record.child_photo.url }}" alt="Child Image" class="img-fluid rounded" style="width: 150px; height: 150px;">
+                            {% else %}
+                                <p>No Image Available</p>
+                            {% endif %}
+                            <p><strong>Case ID</strong></p>
+                            <p><strong>Weight</strong> </p>
+                            <p><strong>Phone</strong></p>
+                            
+                        </div>
+
+                        <!-- Mother Details -->
+                        <div class="col-3 p-1">
+                            <h6 class="fw-bold">Mother Name</h6>
+                            <p>{{ record.mother_name }}</p>
+                            <p><strong>Mother Photo</strong></p>
+                            {% if record.mother_photo %}
+                                <img src="{{ record.mother_photo.url }}" alt="Mother Image" class="img-fluid rounded" style="width: 150px; height: 150px;">
+                            {% else %}
+                                <p>No Image Available</p>
+                            {% endif %}
+                            <p style="margin-bottom: 5px;"><strong></strong> {{ record.case_id }}</p>
+                            <p style="margin-bottom: 5px;"><strong></strong> {{ record.weight }} kg</p>
+                            <p style="margin-bottom: 5px;"><strong></strong> {{ record.phone }}</p>
+                           
+                        </div>
+
+                        <!-- Father Details -->
+                        <div class="col-3 p-1">
+                            <h6 class="fw-bold">Father Name</h6>
+                            <p>{{ record.father_name|default:"Not Available" }}</p>
+                            <p><strong>Father Photo</strong></p>
+                            {% if record.father_photo %}
+                                <img src="{{ record.father_photo.url }}" alt="Father Image" class="img-fluid rounded" style="width: 150px; height: 150px;">
+                            {% else %}
+                                <p>No Image Available</p>
+                            {% endif %}
+                            <p><strong>Birth Date</strong></p>
+                            <p><strong>Gender</strong> </p>
+                         
+                            <p><strong>Report</strong> </p>
+                        </div>
+
+                        <!-- Additional Details -->
+                        <div class="col-3 p-1">
+                            <h6 class="fw-bold">Address</h6>
+                            
+                            <p><strong></strong> {{ record.address|default:"Not Provided" }}</p>
+                            <p><strong>Attach Document Photo</strong></p>
+                          
+                        
+                            {% if record.attach_document_photo %}
+                                <img src="{{ record.attach_document_photo.url }}" alt="Document Image" class="img-fluid rounded" style="width: 150px; height: 150px;">
+                            {% else %}
+                                <p>No Document Available</p>
+                            {% endif %}
+                            <p><strong></strong>  {% if record.created_at == record.updated_at %}
+                                {{ record.created_at|date:"m/d/Y h:i A" }}
+                            {% else %}
+                                {{ record.updated_at|date:"m/d/Y h:i A" }}
+                            {% endif %}</p>
+                            <p><strong></strong> {{ record.gender  }}</p>
+                            
+                            <p><strong></strong> {{ record.report }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById('documentInput-edit');
+        const fileDropArea = document.getElementById('fileDropArea-edit');
+        const fileDropText = document.getElementById('fileDropText-edit');
+        const viewCurrentDocuments = document.getElementById('viewCurrentDocuments-edit');
+        const selectedFilesDiv = document.getElementById('selectedFilesDiv-edit');
+        const viewDocumentsLink = document.getElementById('viewDocumentsLink-edit');
+
+        if (!fileInput || !fileDropArea || !fileDropText || !viewCurrentDocuments || !selectedFilesDiv || !viewDocumentsLink) {
+            console.error("One or more elements not found! Check IDs.");
+            return; // Stop execution if any element is missing
+        }
+
+        let selectedFiles = new DataTransfer();
+        let isViewingDocuments = false;
+
+        fileDropArea.addEventListener('click', () => fileInput.click());
+
+        fileDropArea.addEventListener('dragover', event => {
+            event.preventDefault();
+            fileDropArea.style.border = '2px dashed #007bff';
+        });
+
+        fileDropArea.addEventListener('dragleave', () => fileDropArea.style.border = '');
+
+        fileDropArea.addEventListener('drop', event => {
+            event.preventDefault();
+            selectedFiles = new DataTransfer(); // Reset selected files
+            Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+            fileInput.files = selectedFiles.files;
+            updateFileDisplay();
+        });
+
+        fileInput.addEventListener('change', () => {
+            selectedFiles = new DataTransfer(); // Reset selected files
+            Array.from(fileInput.files).forEach(file => selectedFiles.items.add(file));
+            fileInput.files = selectedFiles.files;
+            updateFileDisplay();
+        });
+
+        function updateFileDisplay() {
+            if (selectedFiles.files.length > 0) {
+                fileDropText.textContent = `${selectedFiles.files.length} file(s) selected`;
+                viewCurrentDocuments.style.display = 'block';
+            } else {
+                fileDropText.textContent = 'Drop a file here or click to select';
+                viewCurrentDocuments.style.display = 'none';
+            }
+
+            if (isViewingDocuments) {
+                displayFiles();
+            }
+        }
+
+        function displayFiles() {
+            selectedFilesDiv.innerHTML = '';
+            Array.from(selectedFiles.files).forEach((file, index) => {
+                const fileDiv = document.createElement('div');
+                fileDiv.classList.add('file-preview');
+
+                // Create a link to view the file
+                const fileLink = document.createElement('a');
+                fileLink.href = URL.createObjectURL(file);
+                fileLink.textContent = file.name;
+                fileLink.target = "_blank"; // Opens in a new tab
+                fileLink.style.marginRight = "10px";
+                fileLink.style.color = "gray"; // Bootstrap primary color
+
+                // Append the link inside the div
+                fileDiv.appendChild(fileLink);
+
+                // Remove button
+                const removeBtn = document.createElement('span');
+                removeBtn.textContent = ' ×';
+                removeBtn.classList.add('remove-btn');
+                removeBtn.style.color = "red";
+                removeBtn.style.cursor = "pointer";
+                removeBtn.addEventListener('click', () => removeFile(index));
+
+                fileDiv.appendChild(removeBtn);
+                selectedFilesDiv.appendChild(fileDiv);
+            });
+        }
+
+        viewDocumentsLink.addEventListener('click', event => {
+            event.preventDefault();
+            isViewingDocuments = !isViewingDocuments;
+            if (isViewingDocuments) {
+                displayFiles();
+                viewDocumentsLink.textContent = 'Hide current Files';
+            } else {
+                selectedFilesDiv.innerHTML = '';
+                viewDocumentsLink.textContent = 'View current Files';
+            }
+        });
+
+        function removeFile(index) {
+            if (confirm("Are you sure you want to remove this file?")) {
+                selectedFiles.items.remove(index);
+                fileInput.files = selectedFiles.files;
+                updateFileDisplay();
+            }
+        }
+
+        updateFileDisplay();
+    });
+</script>
+
+<script>
+    document.querySelectorAll('.image-drop-area').forEach((imageDropArea) => {
+    const inputId = imageDropArea.id.replace("imageDropArea-", "");
+    const imageInput = document.getElementById(`imageInput-${inputId}`);
+    const imageDropText = document.getElementById(`imageDropText-${inputId}`);
+    const selectedImagesDiv = document.getElementById(`selectedImagesDiv-${inputId}`);
+    const viewImagesLink = document.getElementById(`viewImagesLink-${inputId}`);
+
+    let selectedFiles = new DataTransfer();
+    let isViewingImages = false;
+
+    imageDropArea.addEventListener('click', () => imageInput.click());
+
+    imageDropArea.addEventListener('dragover', event => {
+        event.preventDefault();
+        imageDropArea.style.border = '2px dashed #007bff';
+    });
+
+    imageDropArea.addEventListener('dragleave', () => imageDropArea.style.border = '');
+
+    imageDropArea.addEventListener('drop', event => {
+        event.preventDefault();
+        Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+        imageInput.files = selectedFiles.files;
+        updateImageDisplay();
+    });
+
+    imageInput.addEventListener('change', () => {
+        Array.from(imageInput.files).forEach(file => selectedFiles.items.add(file));
+        imageInput.files = selectedFiles.files;
+        updateImageDisplay();
+    });
+
+    function updateImageDisplay() {
+        if (selectedFiles.files.length > 0) {
+            imageDropText.textContent = `${selectedFiles.files.length} image(s) selected`;
+            viewImagesLink.style.display = 'block';
+        } else {
+            imageDropText.textContent = 'Drop an image here or click to select';
+            viewImagesLink.style.display = 'none';
+        }
+
+        if (isViewingImages) {
+            displaySelectedImages();
+        }
+    }
+
+    function displaySelectedImages() {
+    selectedImagesDiv.innerHTML = '';
+    Array.from(selectedFiles.files).forEach((file, index) => {
+        const imageWrapper = document.createElement('div');
+        imageWrapper.classList.add('image-preview');
+        imageWrapper.style.position = "relative"; // Make it a relative container
+
+        // Input Box (Displays File Name)
+        const fileNameInput = document.createElement('input');
+        fileNameInput.type = 'text';
+        fileNameInput.value = file.name;
+        fileNameInput.disabled = true;
+        fileNameInput.style.border = "1px solid #ddd";
+        fileNameInput.style.borderRadius = "5px";
+        fileNameInput.style.padding = "5px";
+        fileNameInput.style.marginRight = "10px";
+        fileNameInput.style.width = "80%";
+
+        // Hidden Anchor Link on Top of Input Box
+        const fileLink = document.createElement('a');
+        fileLink.href = URL.createObjectURL(file);
+        fileLink.target = "_blank"; // Open image in new tab
+        fileLink.style.position = "absolute";
+        fileLink.style.top = "0";
+        fileLink.style.left = "0";
+        fileLink.style.width = "80%";
+        fileLink.style.height = "100%";
+        fileLink.style.zIndex = "1";
+        fileLink.style.color = "#007bff";  // Make sure it's clickable
+        fileLink.style.background = "transparent";
+        fileLink.style.color = "#007bff";  // Invisible but clickable
+
+        // Remove Button
+        const removeBtn = document.createElement('span');
+        removeBtn.textContent = '×';
+        removeBtn.classList.add('remove-btn');
+        removeBtn.style.cursor = "pointer";
+        removeBtn.style.color = "red";
+        removeBtn.style.marginLeft = "5px";
+        removeBtn.addEventListener('click', () => removeImage(index));
+
+        imageWrapper.appendChild(fileNameInput);
+        imageWrapper.appendChild(fileLink); // Invisible clickable area
+        imageWrapper.appendChild(removeBtn);
+        selectedImagesDiv.appendChild(imageWrapper);
+    });
+}
+
+    viewImagesLink.addEventListener('click', event => {
+        event.preventDefault();
+        isViewingImages = !isViewingImages;
+        if (isViewingImages) {
+            displaySelectedImages();
+            viewImagesLink.textContent = 'Hide current Image';
+        } else {
+            selectedImagesDiv.innerHTML = '';
+            viewImagesLink.textContent = 'View current Image';
+        }
+    });
+
+    function removeImage(index) {
+        if (confirm("Are you sure you want to remove this image?")) {
+            selectedFiles.items.remove(index);
+            imageInput.files = selectedFiles.files;
+            updateImageDisplay();
+        }
+    }
+
+    updateImageDisplay();
+});
+
+</script>
+<script>
+   
+   const fileInput = document.getElementById('documentInput');
+    const fileDropArea = document.getElementById('fileDropArea');
+    const fileDropText = document.getElementById('fileDropText');
+    const viewCurrentDocuments = document.getElementById('viewCurrentDocuments');
+    const selectedFilesDiv = document.getElementById('selectedFilesDiv');
+    const viewDocumentsLink = document.getElementById('viewDocumentsLink');
+
+    let selectedFiles = new DataTransfer();
+    let isViewingDocuments = false;
+
+    fileDropArea.addEventListener('click', () => fileInput.click());
+
+    fileDropArea.addEventListener('dragover', event => {
+        event.preventDefault();
+        fileDropArea.style.border = '2px dashed #007bff';
+    });
+
+    fileDropArea.addEventListener('dragleave', () => fileDropArea.style.border = '');
+
+    fileDropArea.addEventListener('drop', event => {
+        event.preventDefault();
+        Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+        fileInput.files = selectedFiles.files;
+        updateFileDisplay();
+    });
+
+    fileInput.addEventListener('change', () => {
+        Array.from(fileInput.files).forEach(file => selectedFiles.items.add(file));
+        fileInput.files = selectedFiles.files;
+        updateFileDisplay();
+    });
+
+    function updateFileDisplay() {
+        if (selectedFiles.files.length > 0) {
+            fileDropText.textContent = `${selectedFiles.files.length} file(s) selected`;
+            viewCurrentDocuments.style.display = 'block';
+        } else {
+            fileDropText.textContent = 'Drop a file here or click to select';
+            viewCurrentDocuments.style.display = 'none';
+        }
+
+        if (isViewingDocuments) {
+            displayFiles();
+        }
+    }
+
+   function displayFiles() {
+    selectedFilesDiv.innerHTML = '';
+    Array.from(selectedFiles.files).forEach((file, index) => {
+        const fileDiv = document.createElement('div');
+        fileDiv.classList.add('file-preview');
+
+        // Create a link to view the file
+        const fileLink = document.createElement('a');
+        fileLink.href = URL.createObjectURL(file);
+        fileLink.textContent = file.name;
+        fileLink.target = "_blank"; // Opens in a new tab
+        fileLink.style.marginRight = "10px";
+        fileLink.style.color = "gray"; // Bootstrap primary color
+        
+        
+        // Append the link inside the div
+        fileDiv.appendChild(fileLink);
+
+        // Remove button
+        const removeBtn = document.createElement('span');
+        removeBtn.textContent = ' ×';
+        removeBtn.classList.add('remove-btn');
+        removeBtn.style.color = "red";
+        removeBtn.style.cursor = "pointer";
+        removeBtn.addEventListener('click', () => removeFile(index));
+
+        fileDiv.appendChild(removeBtn);
+        selectedFilesDiv.appendChild(fileDiv);
+    });
+}
+
+
+    viewDocumentsLink.addEventListener('click', event => {
+        event.preventDefault();
+        isViewingDocuments = !isViewingDocuments;
+        if (isViewingDocuments) {
+            displayFiles();
+            viewDocumentsLink.textContent = 'Hide current Files';
+        } else {
+            selectedFilesDiv.innerHTML = '';
+            viewDocumentsLink.textContent = 'View current Files';
+        }
+    });
+
+    function removeFile(index) {
+        if (confirm("Are you sure you want to remove this file?")) {
+            selectedFiles.items.remove(index);
+            fileInput.files = selectedFiles.files;
+            updateFileDisplay();
+        }
+    }
+
+    updateFileDisplay();
+
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const mobileInput = document.getElementById("mobile");
+        const phoneError = document.getElementById("phoneError");
+
+        mobileInput.addEventListener("input", validatePhoneNumber);
+
+        function validatePhoneNumber() {
+            const phonePattern = /^[0-9]{10}$/; // Must be exactly 10 digits
+            if (!phonePattern.test(mobileInput.value)) {
+                phoneError.textContent = "Mobile number must be exactly 10 digits.";
+                phoneError.classList.remove("d-none"); // Show error
+            } else {
+                phoneError.textContent = "";
+                phoneError.classList.add("d-none"); // Hide error if valid
+            }
+        }
+    });
+</script>
+
+<style>
+.upload-box {
+    border: 1px solid #ddd;  /* Light gray border */
+    border-radius: 5px;  /* Rounded corners */
+    background-color: #f9f9f9; /* Light background to make it visible */
+    padding: 5px; /* Add some padding */
+    cursor: pointer;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease-in-out, border-color 0.3s ease-in-out;
+}
+
+/* Hover Effect */
+.upload-box:hover {
+    background: repeating-linear-gradient(
+        45deg,
+        #fff,
+        #fff 10px,
+        #ffe5b4 10px,
+        #ffe5b4 20px
+    ); /* White and light orange stripes */
+   /* Light orange border */
+}
+
+.modal-header {
+    padding: 3px 10px !important;  /* Reduce top and bottom padding */
+    font-size: 0.85rem;  /* Decrease font size */
+    min-height: 30px;  /* Set a minimum height */
+}
+.modal-title {
+    font-size: 0.9rem; /* Reduce title size */
+}
+.close {
+    font-size: 1rem;  /* Adjust close button size */
+    padding: 2px 5px;
+}
+/* Ensure equal spacing at the top and bottom */
+.modal-body {
+    padding-bottom: 30px; /* Increase bottom padding */
+}
+
+    .modal-dialog {
+        margin: auto;  /* Automatically centers vertically */
+        margin-top: 25px !important;  
+        margin-bottom: 50px !important;
+        max-width: 100%; /* Increase modal width */
+        width: 80%; /* Ensures the modal takes more space */
+    }
+    
+    /* Reduce modal height and ensure scrolling if needed */
+    .modal-content {
+        max-height: 98vh; /* Ensures the modal is not too tall */
+        overflow-y: auto; /* Enables scrolling inside modal */
+    }
+    
+    /* Adjust modal body padding */
+    .modal-body {
+        padding: 10px;
+    }
+    
+    /* Make modal heading bold */
+    .modal-title {
+        font-weight: bold;
+        font-size: 1rem; /* Adjust size if needed */
+    }
+    
+    /* Make form labels bold */
+    .form-label {
+        font-weight: bold;
+        font-size: 0.85rem;
+        margin-bottom: 2px;
+    }
+    
+    /* Form input and select styles */
+    .form-control-sm {
+        padding: 2px 5px;
+        font-size: 0.8rem;
+        height: 28px;
+    }
+    
+    /* Small button styling */
+    .btn-sm {
+        padding: 3px 8px;
+        font-size: 0.85rem;
+    }
+    
+    /* Bold Save button text */
+    .btn-sm span {
+        font-weight: bold;
+        font-size: 0.6rem;
+    }
+    
+    /* Make close button larger and more readable */
+    .modal-header .close {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+    
+    </style>
+
+
+
+
+<script>
+function printBirthRecord(id) {
+    var printContents = document.getElementById('birthRecordModal' + id).innerHTML;
+    var originalContents = document.body.innerHTML;
+    
+    document.body.innerHTML = printContents;
+    window.print();
+    document.body.innerHTML = originalContents;
+    location.reload();
+}
+</script>
+
+
+
+
+
+
+
+<!-- Bootstrap JS (Ensure it's included only once) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var modal = new bootstrap.Modal(document.getElementById('editRecordModal{{ record.id }}'));
+    });
+</script>
+
+
+
+
+
+<style>
+ 
+    .modal-dialog {
+    max-width: 85%; /* Keeps the wider width */
+    height: 90vh; /* Set modal height to 90% of the viewport */
+    display: flex;
+    align-items: center;
+}
+
+.modal-content {
+    height: 90vh; /* Matches the dialog height */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* Prevents scrolling */
+}
+
+.modal-body {
+    flex-grow: 1; /* Allows the body to take up available space */
+    padding: 10px; /* Slightly increased padding */
+    overflow: hidden; /* Hides scrollbar */
+}
+
+.modal-header {
+    background-color: #007bff;
+    color: white;
+    padding: 12px 10px;
+    height: 50px; /* Increased height */
+}
+
+.modal-footer {
+    padding: 8px 10px;
+}
+.close {
+    background: none; /* Removes background */
+    border: none; /* Removes any border */
+    font-size: 1.5rem; /* Adjust size */
+    color: white; /* Ensures text color matches */
+    opacity: 1; /* Ensures full visibility */
+}
+
+.close:hover {
+    opacity: 0.7; /* Adds a slight hover effect */
+}
+.modal-content {
+    border-radius: 0; /* Removes rounded corners */
+}
+
+.modal-header,
+.modal-footer {
+    border-radius: 0; /* Ensures header and footer have no rounded corners */
+}
+/* Ensures modal backdrop is not black */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5) !important; /* Semi-transparent */
+}
+
+/* Ensures modal itself has a white background */
+.modal-content {
+    background-color: #ffffff !important; /* White background */
+    border-radius: 0;
+    color: black; /* Removes rounded corners */
+}
+
+/* Header and Footer Background */
+.modal-header {
+    background-color: #007bff !important; /* Blue header */
+}
+
+.modal-footer {
+    background-color: #f8f9fa !important; /* Light gray footer */
+}
+.modal-dialog {
+    max-width: 85%; /* Set modal width */
+    height: 90vh; /* Set modal height */
+    display: flex;
+    align-items: center;
+}
+
+.modal-content {
+    height: auto;
+    border-radius: 0; /* Remove border-radius */
+}
+
+.modal-header {
+    background-color: #007bff; /* Blue header */
+    color: white;
+    padding: 12px 10px;
+    height: 50px;
+    border-radius: 0;
+    font-weight: bold;
+}
+
+.modal-body {
+    flex-grow: 1;
+    padding: 15px;
+}
+
+.modal-footer {
+    padding: 8px 10px;
+}
+
+/* Image size */
+.img-fluid {
+    width: 100px; /* Set uniform width */
+    height: 100px; /* Set uniform height */
+    object-fit: cover; /* Ensure aspect ratio */
+    display: block;
+    margin: 0 auto 10px;
+    border: 1px solid #ccc; /* Optional border for better visibility */
+}
+
+/* Column layout */
+.row {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+}
+
+/* Section styling */
+.col-md-4 {
+    text-align: center;
+}
+
+/* Headings */
+h6 {
+    font-weight: bold;
+    margin-top: 10px;
+    text-align: center;
+}
+
+/* Text */
+p {
+    text-align: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Close Button */
+.btn-close {
+    color: white !important;
+    opacity: 1;
+}
+
+.btn-close:hover {
+    opacity: 0.7;
+}
+
+/* Remove unwanted scrolling */
+.modal-body {
+    overflow: hidden;
+}
+
+/* Hide Bootstrap modal backdrop */
+.modal-backdrop {
+    background-color: transparent !important;
+}
+/* Mobile Optimization */
+@media (max-width: 768px) {
+    .modal-dialog {
+        max-width: 95% !important; /* Adjust width for small screens */
+        height: auto;
+    }
+
+    .modal-content {
+        max-height: 90vh;
+    }
+
+    .modal-body {
+        overflow-y: auto;
+        max-height: 60vh; /* Limits height on small screens */
+    }
+
+    .img-fluid {
+        width: 80px; /* Slightly smaller images */
+        height: 80px;
+    }
+
+    h6 {
+        font-size: 14px; /* Reduce font size */
+    }
+
+    p {
+        font-size: 12px; /* Adjust text size */
+    }
+}
+</style>
+<script>
+    function changeRecordsPerPage() {
+        let selectedValue = document.getElementById("pagination-dropdown").value;
+        let url = new URL(window.location.href);
+        
+        url.searchParams.set("records_per_page", selectedValue);
+        url.searchParams.set("page", "1"); // Reset to first page
+        
+        window.location.href = url.toString(); // Reload with updated parameters
+    }
+</script>
+
+
+<script>
+    
+    function printTable() {
+    const table = document.getElementById('birthRecordTable');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const clonedTable = table.cloneNode(true);
+
+    // Remove the Action column (last column)
+    const headers = clonedTable.querySelectorAll("th");
+    headers.forEach((th, index) => {
+        if (th.innerText.toLowerCase().includes("action")) {
+            clonedTable.querySelectorAll("tr").forEach(row => {
+                if (row.cells.length > index) {
+                    row.deleteCell(index);
+                }
+            });
+        }
+    });
+
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`
+        <html>
+        <head>
+            <title>Birth Records</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                h2 { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                th { background-color: white; font-weight: bold; }
+                @media print {
+                    body { margin: 0; padding: 0; }
+                    table { width: 100%; }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>Birth Records</h2>
+            ${clonedTable.outerHTML}
+            <script>
+                window.onload = function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); }
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+    newWindow.document.close();
+}
+document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("exportExcel").addEventListener("click", exportToExcel);
+});
+
+function exportToExcel() {
+    const table = document.getElementById('birthRecordTable');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const workbook = XLSX.utils.book_new();
+
+    // Extract table data (excluding the last column)
+    const data = [...table.rows].map(row =>
+        [...row.cells].slice(0, -1).map(cell => cell.innerText)
+    );
+
+    // Create worksheet
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+    // Auto adjust column widths
+    const colWidths = data[0].map((_, i) =>
+        Math.max(...data.map(row => row[i]?.toString().length || 0)) + 2
+    );
+    worksheet["!cols"] = colWidths.map(width => ({ wch: width }));
+
+    // Add sheet to workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Birth Records");
+
+    // Download the file
+    XLSX.writeFile(workbook, "birth_records.xlsx");
+}
+
+
+function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Title Styling
+    const title = "Birth Records";
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+    
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const textWidth = doc.getTextWidth(title);
+    const xPosition = (pageWidth - textWidth) / 2;
+    
+    doc.text(title, xPosition, 15);
+
+    // Get Table Data
+    const table = document.getElementById("birthRecordTable");
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const rows = Array.from(table.rows);
+    const headers = [];
+    const data = [];
+    const columnCount = rows[0].cells.length - 1; // Exclude last column (Action)
+
+    // Get Headers
+    rows[0].querySelectorAll("th").forEach((th, index) => {
+        if (index < columnCount) headers.push(th.innerText.trim());
+    });
+
+    // Get Data
+    rows.slice(1).forEach(row => {
+        const rowData = [];
+        row.querySelectorAll("td").forEach((td, index) => {
+            if (index < columnCount) rowData.push(td.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Apply Styling to the Table
+    doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 25,  // Adjusted start position
+        margin: { left: 10, right: 10 },
+        styles: {
+            fontSize: 11,   // Increased font size
+            cellPadding: 4, // Added spacing
+            halign: 'center',
+            valign: 'middle',
+            lineWidth: 0.2,
+            lineColor: [0, 0, 0]
+        },
+        headStyles: {
+            fillColor: [52, 152, 219], // Modern Blue Header
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        alternateRowStyles: {
+            fillColor: [240, 240, 240] // Light gray alternating row color
+        },
+        theme: 'grid'
+    });
+
+    // Save the PDF
+    doc.save("birth_records.pdf");
+}
+
+</script>
+
+
+<script>
+    $("#addRecordForm").submit(function(e) {
+    e.preventDefault(); // Stop form from submitting normally
+
+    $.ajax({
+        url: "/add-birth-record/",
+        type: "POST",
+        data: $(this).serialize(),
+        success: function(response) {
+            $("#recordTable").load(location.href + " #recordTable"); // 🔄 Refresh table only
+        }
+    });
+});
+
+</script>
+
+<script>
+   
+   function filterTable() {
+    let input = document.getElementById("searchInput").value.toLowerCase();
+    let table = document.getElementById("birthRecordTable");
+    let tbody = table.getElementsByTagName("tbody")[0]; // Get the tbody
+    let rows = tbody.getElementsByTagName("tr"); // Get all table rows inside tbody
+
+    for (let i = 0; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName("td");
+        let match = false;
+
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(input)) {
+                match = true;
+                break;
+            }
+        }
+        rows[i].style.display = match ? "" : "none";
+    }
+}
+
+
+function sortTable(columnIndex) {
+    let table = document.getElementById("birthRecordTable"); // Fixed ID reference
+    let rows = Array.from(table.getElementsByTagName("tr")).slice(1);
+    let isAscending = table.dataset.sortOrder !== "asc";
+
+    rows.sort((a, b) => {
+        let cellA = a.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+        let cellB = b.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+
+        if (!isNaN(cellA) && !isNaN(cellB)) {
+            return isAscending ? cellA - cellB : cellB - cellA;
+        }
+        return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+    });
+
+    rows.forEach(row => table.appendChild(row));
+    table.dataset.sortOrder = isAscending ? "asc" : "desc";
+}
+
+</script>
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+    const phoneInput = document.querySelector("input[name='phone']");
+    const phoneError = document.getElementById("phoneError");
+
+    phoneInput.addEventListener("input", function () {
+        // Remove any non-numeric characters (allow only digits)
+        phoneInput.value = phoneInput.value.replace(/\D/g, "");
+
+        // Validate phone number length (must be exactly 10 digits)
+        if (phoneInput.value.length !== 10) {
+            phoneError.textContent = "Mobile number must be exactly 10 digits.";
+            phoneError.classList.remove("d-none");
+        } else {
+            phoneError.textContent = "";
+            phoneError.classList.add("d-none");
+        }
+    });
+});
+
+ 
+</script>
+<script>
+    
+    document.addEventListener("DOMContentLoaded", function () {
+        const phoneInput = document.querySelector("input[name='phone']");
+        const emailInput = document.getElementById("email");
+        const phoneError = document.getElementById("phoneError");
+        const emailError = document.getElementById("emailError");
+        const form = document.querySelector("form"); // Ensure form validation on submit
+
+        // Phone validation function
+        function validatePhoneNumber() {
+            const phonePattern = /^[0-9]{10}$/; // Phone must be exactly 10 digits
+            if (!phonePattern.test(phoneInput.value)) {
+                phoneError.classList.remove("d-none");
+                phoneError.textContent = "Mobile number must be exactly 10 digits.";
+                return false;
+            } else {
+                phoneError.classList.add("d-none");
+                return true;
+            }
+        }
+
+        // Email validation function
+        function validateEmail() {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // Simple email regex pattern
+            if (!emailPattern.test(emailInput.value)) {
+                emailError.classList.remove("d-none");
+                emailError.textContent = "Please enter a valid email address.";
+                return false;
+            } else {
+                emailError.classList.add("d-none");
+                return true;
+            }
+        }
+
+        // Event Listeners
+        phoneInput.addEventListener("input", validatePhoneNumber);
+        emailInput.addEventListener("input", validateEmail);
+
+        // Prevent form submission if validation fails
+        form.addEventListener("submit", function (e) {
+            if (!validatePhoneNumber() || !validateEmail()) {
+                e.preventDefault(); // Stop form submission
+                alert("Please correct the errors before submitting.");
+            }
+        });
+    });
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dropzone/5.9.3/min/dropzone.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.13/jspdf.plugin.autotable.min.js"></script>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}
+
+

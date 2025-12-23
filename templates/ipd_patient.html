@@ -1,0 +1,2845 @@
+{% extends base_template %}
+
+{% block content %}
+    <head>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/tom-select/dist/css/tom-select.bootstrap5.min.css" rel="stylesheet">
+
+
+
+    </head>
+    <style>
+
+        @media screen and (max-width: 768px) {
+            .modal-content {
+                width: 95%;
+                padding: 1px;
+            }
+            td,td{
+              font-size:0.7rem;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+            
+            .close-btn {
+                font-size: 25px;
+            }
+            
+            .details-table td {
+                font-size: 0.9rem;
+                padding: 6px;
+            }
+          }
+          
+          @media screen and (max-width: 480px) {
+            .modal-content {
+                width: 95%;
+                padding: 10px;
+            }
+            
+            .modal-header h2 {
+                font-size: 1.2rem;
+            }
+            
+            .close-btn {
+                font-size: 20px;
+            }
+            
+            .details-table td {
+                font-size: 0.8rem;
+                padding: 5px;
+            }
+          }
+          
+  
+
+        /* Container and Header Styles */
+        .container {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgb(234, 231, 231);
+        padding: 10px;
+        box-sizing: border-box;
+        background-color: white;
+        border-radius: 5px;
+        overflow: hidden;
+    }
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: white;
+        border-bottom: 1px solid #ddd;
+    }
+    .header h1 {
+        margin: 0;
+        font-size: 1.5em;
+        color: #333;
+    }
+    .header .buttons {
+        display: flex;
+        gap: 7px;
+    }
+    .header .buttons button {
+        padding: 5px 10px;
+        font-size: 0.8em;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background-color: #007bff;
+        color: white;
+    }
+
+
+    /* Modal Header */
+    .modal-header h2 {
+        font-size: 1.5em;
+        color: #333;
+    }
+    .close-btn {
+        background-color: transparent;
+        border: none;
+        font-size: 1.5em;
+        cursor: pointer;
+    }
+
+
+    @media (max-width: 680px) {
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .header .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .header .buttons button {
+            width: auto;
+            max-width: 150px;
+        }
+        .search-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+    }
+
+
+
+.search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+/* Style the search input fields */
+.search-row input[type="text"] {
+    width: 70%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    margin-right: 10px;
+}
+.search-row input[type="text"]:focus {
+    border: 5px solid #b2c6f9d7; /* Blue border on focus */
+    outline: none; /* Removes default outline */
+}
+
+/* Style the search buttons (PDF, Word, Excel) */
+.search-row .file-icons {
+    display: flex;
+    justify-content: flex-end;
+    
+}
+.download-icons i {
+    font-size: 25px; 
+    width: 40px;     
+    height: 40px;  
+    display: inline-block;
+    text-align: center;    
+    line-height: 50px;     
+}
+
+.search-row .file-icons i {
+    font-size: 20px;
+    margin-left: 15px;
+    cursor: pointer;
+    color: #555;
+}
+
+/* Add hover effect for the file icons */
+.search-row .file-icons i:hover {
+    color: #b4b9bd;
+}
+
+/* Optional: Add some spacing and padding around the search row */
+.search-row {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+
+
+    .action-icon {
+        cursor: pointer;
+        margin: 0 5px;
+    }
+
+    
+
+
+      /* Table Styling */
+      #patientsTable {
+        width: 100% ;
+        border-collapse: collapse;
+        font-size: 14px;
+        
+    }
+    #dischargedPatientsTable {
+        width: 100% ;
+        border-collapse: collapse;
+        font-size: 14px;
+        
+    }
+
+    #patientsTable th, #patientsTable td {
+        padding: 8px;
+        text-align: left;
+        
+        white-space: nowrap;
+        
+    }
+    #dischargedPatientsTable th, #dischargedPatientsTable td {
+        padding: 8px;
+        text-align: left;
+        
+        white-space: nowrap;
+        
+    }
+
+    #patientsTable th {
+        background-color: #f7f7f7;
+    }
+    #dischargedPatientsTable th {
+        background-color: #f7f7f7;
+    }
+
+    /* Smaller font sizes and padding for medium screens */
+    @media (max-width: 768px) {
+        #patientsTable th, #patientsTable td {
+            font-size: 12px;
+            padding: 8px;
+            white-space: nowrap;
+        }
+
+        #patientsTable {
+            width: 100%;
+        }
+        #dischargedPatientsTable th, #dischargedPatientsTable td {
+            font-size: 12px;
+            padding: px;
+            white-space: nowrap;
+        }
+
+        #dischargedPatientsTable {
+            width: 100%;
+        }
+    }
+
+    /* Even smaller font sizes for very small screens */
+    @media (max-width: 480px) {
+        #patientsTable th, #patientsTable td {
+            font-size: 10px;
+            padding: 6px;
+            white-space: nowrap;
+        }
+        #dischargedPatientsTable th, #dischargedPatientsTable td {
+            font-size: 10px;
+            padding: 6px;
+            white-space: nowrap;
+        }
+    }
+
+
+
+
+/* Reduce font size on small devices (width < 400px) */
+@media (max-width: 500px) {
+    .form-group label {
+        font-size: 12px; /* Smaller font size for small screens */
+    }
+}
+
+.download-icons button{
+    border:none;
+    background-color:transparent;
+}
+
+
+
+
+.ageinput{
+    display: inline-block;
+    width: 30%;
+    text-align:center;
+}
+
+
+.error-message-box {
+    display: flex; /* Flexbox for left-right layout */
+    align-items: center; /* Vertically center the items */
+    justify-content: flex-start; /* Align items to the start */
+    padding: 10px;
+    margin: 10px 0;
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: white;
+    border: 1px solid red;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    z-index: 10500;
+    max-width: 80%;
+    width: auto;
+    border-radius: 8px;
+}
+
+.error-icon-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-right: 15px; /* Space between icon and error list */
+}
+
+.error-icon {
+    font-size: 24px;
+    color: red;
+}
+
+.error-list-container {
+    flex-grow: 1; /* Allow error list to take up available space */
+}
+
+.error-list {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    color: red;
+    font-size: 14px;
+}
+
+.close-error-box {
+    position: absolute;
+    top: 5px;
+    right: 10px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    color: red;
+}
+
+.close-error-box:hover {
+    color: darkred;
+}
+
+.modal{
+    font-size:0.9rem;
+}
+
+
+.input-group .btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: red;
+    cursor: pointer;
+    padding: 5px;
+}
+
+.error-message {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
+    display: block;
+}
+.error-messages {
+    color: red;
+    font-size: 14px;
+    margin-top: 5px;
+    display: block;
+}
+
+
+.pagination-controls .pagination .page-link {
+    font-size: 12px !important;
+}
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item {
+    border-radius: 5px;
+    background-color: #eeeeee;
+}
+
+.page-item.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+
+.page-item a:focus {
+    outline: none;
+}
+
+.page-item i {
+    font-size: 18px;
+}
+
+.modal-footer{
+    display: flex;
+    justify-content: right;
+    padding: 0px 20px 0px 20px;
+    background-color:#f8f8f8;
+}
+
+.modal-footer button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.modal-footer button:hover {
+    background-color: #0056b3;
+}
+
+@media (max-width: 576px) {
+    .ts-wrapper {
+        min-height: 30px;
+        max-height: 35px;
+        font-size: 0.85rem;
+        padding: 2px 6px;
+    }
+
+    #optionsDropdown {
+        min-height: 30px;
+        max-height: 35px;
+    }
+}
+
+  
+
+#addPatientModal .modal-body .row {
+    margin-bottom: -1.2rem;
+    padding-bottom: 0px;
+  }
+  #addPatientModal .modal-body label.form-label {
+    margin-bottom: -0.1rem; 
+  }
+  #addIpdPatientModal .modal-body .row {
+    margin-bottom: -1.0rem;
+    padding-bottom: 0px;
+  }
+  #addIpdPatientModal .modal-body label.form-label {
+    margin-bottom: -0.1rem; 
+  }
+
+
+  
+                    
+
+#document {
+width: 100%;
+}
+
+#fileDropArea {
+    text-align: center;
+  }
+
+
+
+#document i {
+font-size: 16px;
+color: #999898;
+}
+
+.file-drop-area p {
+margin: 0;
+font-size: 14px;
+}
+
+#patient_photo {
+display: none;
+}
+
+#preview {
+width: 40px;
+height: 40px;
+object-fit: cover;
+border-radius: 5px;
+cursor: pointer;
+display: none;
+}
+
+.file-drop-area:hover {
+background-color: #f9f9f9;
+}
+
+.file-drop-area.dragover {
+background-color: #f1f1f1;
+}
+
+
+
+#trashButton {
+display: none;
+margin-left: 10px;
+}
+
+#imageModal .modal-content {
+background-color: #fff;
+border-radius: 20px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+overflow: hidden;
+padding: 10px;
+}
+
+#imageModal .modal-body {
+padding: 0;
+position: relative;
+}
+
+#imageModal img {
+width: 100%;
+height: auto;
+object-fit: contain;
+border-radius: 10px;
+max-height: 80vh;
+}
+
+/* Close Button */
+#imageModal .btn-close {
+background-color: #fff;
+border-radius: 50%;
+padding: 5px;
+box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+transition: background-color 0.3s ease;
+}
+
+#imageModal .btn-close:hover {
+background-color: #f8d7da;
+}
+
+@media (max-width: 768px) {
+#imageModal .modal-dialog {
+max-width: 90%;
+}
+
+#imageModal img {
+max-height: 70vh;
+}
+}
+
+@media (max-width: 576px) {
+#imageModal .modal-dialog {
+max-width: 95%;
+}
+
+#imageModal img {
+max-height: 60vh;
+}
+
+#imageModal .btn-close {
+padding: 3px;
+}
+}
+
+.error-messages {
+    min-height: 16px;  
+    color: red;
+    font-size: 14px;
+    display: block;
+}
+
+th{
+    color:black;
+}
+th i{
+    color:#848484;
+}
+
+
+
+
+</style>
+
+<br>
+<div class="container" id="patient-container">
+    <div class="header">
+        <h1>IPD Patients</h1>
+        <div class="buttons">
+            <button class="addIpdPatientModal" data-bs-toggle="modal" data-bs-target="#addIpdPatientModal">  
+                <i class="fas fa-plus"></i> Add Patients</button>
+            <button class="dischargedPatients" id="toggle-discharged" onclick="toggleContainer('dischargedPatients-container')"><i class="fas fa-bars"></i> Discharged Patients</button>
+        </div>
+    </div>
+    <div class="search-row">
+        <input type="text" class="form-control" placeholder="Search..." value="{{ query }}" id="ipdSearchBar">
+        <div class="dropdown">
+            <form id="pagination-form1" method="GET">
+                <select id="rowNumbers1" name="row_numbers1" class="me-2" onchange="this.form.submit()">
+                  <option value="50" {% if row_numbers1 == '50' %}selected{% endif %}>50</option>
+                  <option value="100" {% if row_numbers1 == '100' %}selected{% endif %}>100</option>
+                  <option value="all" {% if row_numbers1 == 'all' %}selected{% endif %}>All</option>                </select>
+            </form>
+        </div>
+        <div class="download-icons">
+            <div class="download-icons">
+                <button id="downloadPatientPDF"><i class="fa fa-file-pdf icon-large"></i></button>
+                <button id="downloadPatientExcel"><i class="fa fa-file-excel icon-large"></i></button>
+                <button id="printPatientTable"><i class="fa fa-print icon-large"></i></button>
+            </div>
+        </div>
+    </div>
+    
+
+    <div class="table-responsive">
+        <table id="patientsTable">
+            <thead>
+                <tr>
+                    <th data-column="id">
+                      IPD No
+                      <i id="ipdIdSort" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'id', this)"></i></th>
+                    <th data-column="case">
+                      Case ID
+                      <i id="ipdCaseSort" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'case', this)"></i>
+                    </th>
+                    <th data-column="name">
+                      Name
+                      <i id="ipd-visitTo" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'name', this)"></i>
+                    </th>
+                    <th data-column="gender">
+                      Gender
+                      <i id="ipd-staff" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'gender', this)"></i>
+                    </th>
+                    <th data-column="phone">
+                      Phone
+                      <i id="ipd-phone" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'phone', this)"></i>
+                    </th>
+                    <th data-column="doctor">
+                     Consultant<br> Doctor
+                      <i id="ipd-date" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'doctor', this)"></i>
+                    </th>
+                    <th data-column="bed">
+                      Bed
+                      <i id="ipd-inTime" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'bed', this)"></i>
+                    </th>
+                    <th data-column="previousMedicalIssue">
+                        Previous<br> Medical Issue
+                        <i id="ipd-outTime" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'previousMedicalIssue', this)"></i>
+                    </th>
+                    <th data-column="creditLimit">
+                        Credit<br> Limit
+                        <i id="ipd-outTime" class="fa fa-caret-down" onclick="toggleSortOrder('patientsTable', 'creditLimit', this)"></i>
+                    </th>
+  
+
+  
+
+                    <th>Action</th>
+                  </tr>
+            </thead>
+            <tbody id="ipdTableBody">
+                {% for patient in patients %}
+                <tr data-original-index="{{ forloop.counter0 }}">
+                    <td><a href="{% url 'ipd_patients_overview' patient.id %}">IPDN{{patient.id}}</td></a>
+                    <td>0{{patient.id}}</td>
+                    <td>{{patient.patient.name|capfirst }}<br>({{patient.patient.id}})</td>
+                    <td>{{patient.patient.gender }}</td>
+                    <td>{{patient.patient.phone_number }}</td>
+                    <td>{{patient.consultant_doctor.first_name|capfirst}} {{patient.consultant_doctor.last_name|capfirst}}</td>
+                    <td>{{patient.bed_number}}-{{patient.bed_group.name}}<br>{{patient.bed_group.floor}}</td>
+                    <td>{{patient.previous_medical_issue|default:"N/A"}}</td>
+                    <td>{{patient.credit_limit|default:0.00|floatformat:2}}</td>
+                    <td>
+                        <a href="{% url 'ipd_patients_overview' patient.id %}"><i class="fas fa-bars action-icon" style="color: #555;"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="10" style="text-align: center;">No Records</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-controls">
+        <div class="pagination-info">
+            Page {{ patients.number }} of {{ patients.paginator.num_pages }}
+        </div>
+    
+        <div>
+            <ul class="pagination">
+                {% if patients.has_previous %}
+                <div class="page-item">
+                    <a class="page-link" href="?page1={{ patients.previous_page_number }}&row_numbers1={{row_numbers1}}&active_table=patient-container">
+                        <i class="bi bi-caret-left-fill"></i>
+                    </a>
+                </div>
+                {% else %}
+                <div class="page-item disabled">
+                    <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                </div>
+                {% endif %}
+                
+                <div class="page-number">
+                    <span style="margin: 0px 10px;">{{ patients.number }}</span>
+                </div>
+                
+                {% if patients.has_next %}
+                <div class="page-item">
+                    <a class="page-link" href="?page1={{ patients.next_page_number }}&row_numbers1={{row_numbers1}}&active_table=patient-container">
+                        <i class="bi bi-caret-right-fill"></i>
+                    </a>
+                </div>
+                {% else %}
+                <div class="page-item disabled">
+                    <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                </div>
+                {% endif %}
+                    </ul>
+        </div>
+    </div>
+    </div>
+    
+
+<div class="container" id="dischargedPatients-container" style="display: none;">
+    <div class="header">
+        <h1>Discharged Patients</h1>
+        <div class="buttons">
+            <button id="toggle-patient" class="phone-call-log" onclick="toggleContainer('patient-container')"><i class="fas fa-arrow-left"></i> Back</button>
+        </div>
+    </div>
+    <div class="search-row">
+        <input type="text" class="form-control" placeholder="Search..." value="{{ query }}" id="dischargedSearchBar">
+        <div class="dropdown">
+            <form id="pagination-form" method="GET">
+                <select id="rowNumbers" name="row_numbers" class="me-2" onchange="this.form.submit()">
+                  <option value="50" {% if row_numbers == '50' %}selected{% endif %}>50</option>
+                  <option value="100" {% if row_numbers == '100' %}selected{% endif %}>100</option>
+                  <option value="all" {% if row_numbers == 'all' %}selected{% endif %}>All</option>
+                </select>
+            </form>
+        </div>
+        <div class="download-icons">
+            <button id="downloadDischargedPatientPDF"><i class="fa fa-file-pdf icon-large"></i></button>
+            <button id="downloadDischargedPatientExcel"><i class="fa fa-file-excel icon-large"></i></button>
+            <button id="printDischargedPatientTable"><i class="fa fa-print icon-large"></i></button>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="dischargedPatientsTable">
+            <thead>
+                <tr>
+                    <th data-column="name">
+                        Name
+                        <i id="ipdIdSort" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'name', this)"></i>
+                    </th>
+                    <th  data-column="patientId">
+                        Patient<br> ID
+                        <i id="DischargedPatient-sort-icon-phone" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'patientId', this)"></i>
+                    </th>
+                    <th data-column="case">
+                        Case ID
+                        <i id="DischargedPatient-sort-icon-date" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'case', this)"></i>
+                    </th>
+                    <th data-column="gender">
+                        Gender
+                        <i id="DischargedPatient-sort-icon-followUpDate" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'gender', this)"></i>
+                    </th>
+                    <th data-column="phone">
+                        Phone
+                        <i id="DischargedPatient-sort-icon-callType" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'phone', this)"></i>
+                    </th>
+                    <th data-column="doctor">
+                        Consultant<br> Doctor
+                        <i id="DischargedPatient-sort-icon-callType" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'doctor', this)"></i>
+                    </th>
+                    <th data-column="admissionDate">
+                        Admission<br> Date
+                        <i id="DischargedPatient-sort-icon-callType" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'admissionDate', this)"></i>
+                    </th>
+                    <th data-column="dischargedDate">
+                        Discharged<br> Date
+                        <i id="DischargedPatient-sort-icon-callType" class="fa fa-caret-down" onclick="toggleSortOrder('dischargedPatientsTable', 'dischargedDate', this)"></i>
+                    </th>
+                    <th>
+                        Tax
+                    </th>
+                    <th>
+                        Net<br> Amount
+                    </th>
+
+                    <th>
+                        Total
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="dischargedTableBody">
+                {% for patient in discharged_patients %}
+                <tr data-original-index="{{ forloop.counter0 }}">
+                    <td>{{patient.patient.name|capfirst }}</a>
+                    <td>{{patient.patient.custom_patient_id }}</td>
+                    <td>0{{patient.ipd.id}}</td>
+                    <td>{{patient.patient.gender }}</td>
+                    <td>{{patient.patient.phone_number }}</td>
+                    <td>{{patient.ipd.consultant_doctor.first_name|capfirst}} {{patient.ipd.consultant_doctor.last_name|capfirst}}</td>
+                    <td>{{patient.ipd.admission_date|date:"d/m/Y"}}<br>{{patient.ipd.admission_date|date:"h:i A"}}</td>
+                    <td>{{patient.discharged_date|date:"d/m/Y"}}<br>{{patient.discharged_date|date:"h:i A"}}</td>
+                    <td>{{patient.tax|default:0.00|floatformat:2}}</td>
+                    <td>{{patient.net_amount|default:0.00|floatformat:2}}</td>
+                    <td>{{patient.total_amount|default:0.00|floatformat:2}}</td>
+            </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="11" style="text-align: center;">No Records</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="pagination-controls">
+        <div class="pagination-info">
+            Page {{ discharged_patients.number }} of {{ discharged_patients.paginator.num_pages }}
+        </div>
+    
+        <div>
+            <ul class="pagination">
+                {% if discharged_patients.has_previous %}
+                <div class="page-item">
+                    <a class="page-link" href="?page={{ discharged_patients.previous_page_number }}&row_numbers={{row_numbers}}&active_table=dischargedPatients-container">
+                        <i class="bi bi-caret-left-fill"></i>
+                    </a>
+                </div>
+                {% else %}
+                <div class="page-item disabled">
+                    <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                </div>
+                {% endif %}
+                
+                <div class="page-number">
+                    <span style="margin: 0px 10px;">{{ discharged_patients.number }}</span>
+                </div>
+                
+                {% if discharged_patients.has_next %}
+                <div class="page-item">
+                    <a class="page-link" href="?page={{ discharged_patients.next_page_number }}&row_numbers={{row_numbers}}&active_table=dischargedPatients-container">
+                        <i class="bi bi-caret-right-fill"></i>
+                    </a>
+                </div>
+                {% else %}
+                <div class="page-item disabled">
+                    <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                </div>
+                {% endif %}
+                    </ul>
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+    
+    .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding: 0 20px;
+        font-size: 0.9rem;
+    }
+
+    .pagination-info {
+        color: #333;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        list-style: none;
+        padding: 10px;
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .page-item {
+        margin: 0 5px;
+        border-radius: 5px;
+        background-color: #f8f9fa;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .page-link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+        text-decoration: none;
+        color: #4d4d4d;
+        border-radius: 5px;
+        border: none;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+    .page-link:hover {
+        background-color: transparent;
+        color: #3d3d3d;
+    }
+
+    .page-item.active .page-link {
+        background-color: #4d4d4d;
+        color: white;
+    }
+
+    .page-item.disabled .page-link {
+        cursor: not-allowed;
+        opacity: 0.5;
+        background: transparent;
+    }
+
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+
+    .page-item i {
+        font-size: 18px;
+    }
+    .page-item a.page-link:focus {
+        outline: none !important;
+    }
+    .form-label{
+        font-size:16px;
+        font-weight:bold;
+    }
+
+
+  .dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.ts-dropdown {
+    z-index: 3050 !important; /* Ensure it's above the footer */
+    position: absolute !important; /* Prevent it from being hidden */
+}
+.btn-cl
+ {
+    color: #ffffff;
+    float:inline-end;
+    font-size: 26px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color:  #0d6efd;
+    align-items: center;
+    border: none;
+}
+
+.btn-cl :hover,
+.btn-cl :focus {
+    color: rgb(195, 195, 195);
+    text-decoration: none;
+}
+.btntrash{
+    background:transparent;
+}
+
+#fileDropArea {
+    height: 16px; /* Fixed height */
+    display: flex;
+    align-items: center; /* Vertically centers content */
+    justify-content: center; /* Centers content horizontally */
+}
+
+
+#patient_photo {
+    height: 100%;
+}
+
+label{
+    color:#000000;
+}
+
+
+body.modal-open {
+    overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+    .modal-dialog {
+        max-width: 100vw !important;
+        margin: 0 auto !important;
+    }
+    .modal-content {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    #addPatientModal{
+        width: 90%;
+        margin-left:5%;
+    }
+}
+td{
+    color:black;
+}
+
+#document label {
+    font-size: 16px; /* Default size */
+  }
+  
+  @media (max-width: 768px) {
+    #document label {
+      font-size: 14px; /* Adjust for tablets */
+    }
+  }
+  
+  @media (max-width: 480px) {
+    #document label {
+      font-size: 12px; /* Adjust for mobile screens */
+    }
+  }
+    
+</style>
+
+{% if messages %}
+<div id="message_hide" style="display:none;">
+    {% for message in messages %}
+        <p style="display:none;">{{ message }}</p>
+    {% endfor %}
+</div>
+{% endif %}
+
+
+<div class="modal fade" id="addIpdPatientModal" tabindex="-1" aria-labelledby="addIpdPatientModalLabel" aria-hidden="true" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg" style="max-width: 100%; margin: 0;width:100%">
+        <div class="modal-content" style="height: 100vh; display: flex; flex-direction: column;">
+            <div class="modal-header d-flex align-items-center justify-content-between bg-primary text-white" style="height: 50px;">
+                <div class="row w-100 align-items-center">
+                    <div class="col-md-6 mt-2 mb-2">
+                        <select id="optionsDropdown" class="form-select w-100 fs-6" name="optionsDropdown">
+                            <option value="" selected disabled>Search....</option>
+                        </select>
+                    </div>
+                    <div class="col-auto mt-2 mb-2">
+                        <button class="btn btn-sm text-dark bg-light btn-sm d-flex align-items-center" id="addPatientModalOpen" style="background-color:white;">+ New Patient</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-cl mt-2 mb-2" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="overflow-y: auto; flex-grow: 1;">
+                <div class="row">
+                    <div class="col-md-7 col-sm-12">
+                        
+
+                        <div id="patientProfile" class="mt-3"></div>
+      
+
+                        <form method="POST" action="{% url 'add_ipd_patients' %}" id="ipdForm">
+                            {% csrf_token %}
+                            <input type="hidden" id="selectedPatientId" name="patient_id">   
+                            <div class="row mb-1">
+                                <div class="col-md-6 col-sm-12">
+                                    <label for="symptoms_type" class="form-label">Symptoms</label>
+                                    <select id="symtype" name="symptoms_type" class="form-select" multiple>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 col-sm-12">
+                                    <label for="symptoms_title" class="form-label">Symptoms Title</label>
+                                    <select id="symtitle" name="symptoms_title" class="form-select" multiple>
+                                  </select>
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-12 col-sm-12">
+                                    <label for="symptoms_description" class="form-label">Symptoms Description</label>
+                                    <textarea id="symptoms_description" name="symptoms_description" class="form-control" rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-12 col-sm-12">
+                                    <label label for="note" class="form-label">Note</label>
+                                    <textarea id="note" name="note" class="form-control" rows="2"></textarea>
+                                </div>
+                            </div>
+                            <div class="row mb-1">
+                                <div class="col-md-12 col-sm-12">
+                                    <label for="previous_medical_issue" class="form-label">Previous Medical Issue</label>
+                                    <textarea id="previous_medical_issue" name="previous_medical_issue" class="form-control" rows="2"></textarea>
+                                </div>
+                            </div>
+                    </div>
+            
+                    <div class="col-md-5 col-sm-12" style="background-color:#f8f8f8">
+                        <div class="row mt-1">
+                            <div class="col-md-6 col-sm-12">
+                                <label for="admission_date" class="form-label">Admission Date<span class="text-danger">*</span></label>
+                                <input type="datetime-local" id="admissionDate" name="admission_date" class="form-control" onclick="setCurrentDateTime(this)" style="color: transparent;" onfocus="this.style.color='inherit'">
+                                 <span id="admissionDate_error" class="error-messages"></span>
+                          </div>
+                            <div class="col-md-6 col-sm-12">
+                                <label for="case" class="form-label">Case</label>
+                                <input type="text" id="case" name="case" class="form-control">
+                                <span id="case_error" class="error-messages"></span>
+                            </div>
+                        </div>
+            
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                                <label for="casualty" class="form-label">Casualty<span class="text-danger">*</span></label>
+                                <select id="casualty" name="casualty" class="form-select">
+                                  <option value="" selected disabled>Select</option>
+                                  <option value=True>Yes</option>
+                                  <option value=False>No</option>
+                                </select>
+                                <span id="casualty_error" class="error-messages"></span>
+
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                              <label for="old_patient" class="form-label">Old patient<span class="text-danger">*</span></label>
+                              <select id="old_patient" name="old_patient" class="form-select">
+                                <option value="" selected disabled>Select</option>
+                                <option value=True>Yes</option>
+                                <option value=False>No</option>
+                             </select>
+                            <span id="old_patient_error" class="error-messages"></span>
+
+                          </div>
+
+                        </div>
+            
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                                <label for="credit_limit" class="form-label">Credit Limit<span class="text-danger">*</span></label>
+                                <input type="text" id="credit_limit" name="credit_limit" class="form-control">
+                                <span id="credit_limit_error" class="error-messages"></span>
+                            </div>
+            
+                            <div class="col-md-6 col-sm-12">
+                                <label for="reference" class="form-label">References</label>
+                                <input type="text" id="reference" name="reference" class="form-control">
+                                <span class="error-messages"></span>
+                            </div>
+                        </div>
+            
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12">
+                                <label for="conseltent_doctor" class="form-label">Consultant doctor<span class="text-danger">*</span></label>
+                                <select id="conseltentDoctor" name="conseltent_doctor" class="form-select">
+                                    <option value="" selected disabled>Select</option>
+                                </select>
+                                <span id="conseltentDoctor_error" class="error-messages"></span>
+                            </div>
+                            <div class="col-md-6 col-sm-12">
+                                <label for="tpa" class="form-label">TPA</label>
+                                <input type="text" id="tpa" name="tpa" class="form-control" readonly>
+                                <span class="error-messages"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                          <!-- Bed Group Dropdown -->
+                          <div class="col-md-6 col-sm-12">
+                              <label for="bed_group" class="form-label">Bed Group</label>
+                              <select id="bed_group" name="bed_group" class="form-select">
+                                <option value="" selected disabled>Select</option>
+                                {% for bed_group in bed_groups %}
+                                <option value="{{ bed_group.id }}">{{ bed_group.name }} - {{ bed_group.floor.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <span id="bed_group_error" class="error-messages"></span>
+                         </div>
+                      
+                          <!-- Bed Number Dropdown -->
+                          <div class="col-md-6 col-sm-12">
+                              <label for="bed_number" class="form-label">Bed Number<span class="text-danger">*</span></label>
+                              <select id="bed_number" name="bed_number" class="form-select">
+                                <option value="" selected disabled>Select</option>
+                            </select>
+                            <span id="bed_number_error" class="error-messages"></span>
+                         </div>
+                        </div>
+
+                        <div class="row mb-1">
+                            <div class="col-md-6 col-sm-12">
+                                <label for="live_consultation" class="form-label">Live Consultation<span class="text-danger">*</span></label>
+                                <select id="live_consultation" name="live_consultation" class="form-select">
+                                    <option value="" selected disabled>Select</option>
+                                    <option value="False">No</option>
+                                    <option value="True">Yes</option>
+                                </select>
+                                <span id="live_consultation_error" class="error-messages"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="submit">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Save</span>
+                </button>
+            </div>
+                    </form>
+        </div>
+    </div>
+</div>
+    
+
+
+<div class="modal fade" id="addPatientModal" tabindex="-1" aria-labelledby="addPatientModalLabel" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-lg modal-dialog-centered" style="max-width: 80%; max-height: 60vh;">
+        <div class="modal-content" style="height: 80vh; display: flex; flex-direction: column;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addPatientModalLabel">Add Patient</h5>
+                <button type="button" class="btn-cl" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" style="flex-grow: 1; overflow-y: auto; font-size: 0.5rem;">
+                <form method="POST" action="{% url 'add_new_patients' %}" enctype="multipart/form-data" id="addPatientForm">
+                    {% csrf_token %}
+                    
+                    <div class="row col-md-12 col-sm-12">
+                        <div class="col-md-6 col-sm-12">
+                            <label for="name" class="form-label">Name <span class="text-danger">*</span></label>
+                            <input type="text" id="name" name="name" class="form-control form-control-sm" oninput="validateName(this)">
+                            <span id="name_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-6 col-sm-12">
+                            <label for="guardian_name" class="form-label">Guardian Name</label>
+                            <input type="text" id="guardian_name" name="guardian_name" class="form-control form-control-sm" oninput="validateName(this)">
+                            <span id="guardian_name_error" class="error-message"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row col-md-12 col-sm-12 ">
+                        <div class="col-md-4 col-sm-12">
+                            <label for="gender" class="form-label">Gender<span class="text-danger">*</span></label>
+                            <select id="gender" name="gender" class="form-select form-select-sm">
+                                <option value="" selected disabled>-- Select --</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span id="gender_error" class="error-message"></span>
+
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="dob" class="form-label">Date of Birth<span class="text-danger">*</span></label>
+                            <input type="date" id="dob" name="dob" class="form-control form-control-sm" onchange="calculateAge()">
+                            <span id="dob_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="age" class="form-label">Age</label>
+                            <div class="d-flex gap-2">
+                                <input type="text" id="years" name="years" class="form-control form-control-sm" readonly placeholder="Years">
+                                <input type="text" id="months" name="months" class="form-control form-control-sm" readonly placeholder="Months">
+                                <input type="text" id="days" name="days" class="form-control form-control-sm" readonly placeholder="Days">
+                            </div>
+                            <span class="error-message"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row col-md-12 col-sm-12">
+                        <div class="col-md-3 col-sm-12">
+                          <label for="blood_group" class="form-label">Blood Group<span class="text-danger">*</span></label>
+                          <select id="blood_group" name="blood_group" class="form-select form-select-sm">
+                            <option value="" selected disabled>-- Select --</option>
+                            <option value="A+">A+</option>
+                            <option value="B+">B+</option>
+                            <option value="O+">O+</option>
+                            <option value="AB+">AB+</option>
+                            <option value="A-">A-</option>
+                            <option value="B-">B-</option>
+                            <option value="O-">O-</option>
+                            <option value="AB-">AB-</option>
+                          </select>
+                          <span id="blood_group_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-3 col-sm-12">
+                          <label for="marital_status" class="form-label">Marital Status<span class="text-danger">*</span></label>
+                          <select id="marital_status" name="marital_status" class="form-select form-select-sm">
+                            <option value="" selected disabled>-- Select --</option>
+                            <option value="Single">Single</option>
+                            <option value="Married">Married</option>
+                          </select>
+                          <span id="marital_status_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-6 col-sm-12">
+                            <div class="form-group" id="document">
+                              <label for="patient_photo" class="form-label" style="font-size: 16px;">Patient Photo</label>
+                              <div
+                                id="fileDropArea"
+                                class="form-control form-control-sm d-flex align-items-center justify-content-between"
+                                style="position: relative; cursor: pointer;">
+                                <div class="d-flex align-items-center">
+                                  <!-- Image Preview -->
+                                  <img
+                                    id="preview"
+                                    src=""
+                                    alt="Image Preview"
+                                    style="display: none; width: 15px; height: 15px; object-fit: cover; border-radius: 5px; margin:0;padding: 0;"
+                                    onclick="openImageModals(event)"
+                                  />
+                                  <!-- Default Text / File Name -->
+                                  <span id="dropText">
+                                    <i class="fas fa-cloud-upload-alt margin-auto"></i>
+                                    Drop files here or click to select files
+                                  </span>
+                                </div>
+                                <!-- Remove Button -->
+                                <button
+                                  type="button"
+                                  id="trashButton"
+                                  class="btn btntrash btn-sm"
+                                  style="display: none;"
+                                  onclick="showConfirmModal(event)"
+                                >
+                                <i class="fa-solid fa-xmark" style="color:red;"></i>
+                                </button>
+                                <!-- Hidden File Input Covers Entire Area -->
+                                <input
+                                  type="file"
+                                  id="patient_photo"
+                                  name="patient_photo"
+                                  class="form-control form-control-sm"
+                                  accept="image/*"
+                                  style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;"
+                                >
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                    <div class="row col-md-12 col-sm-12">
+                        <div class="col-md-4 col-sm-12">
+                            <label for="phone" class="form-label">Phone<span class="text-danger">*</span></label>
+                            <input type="tel" id="phoneNumber" name="phone" class="form-control form-control-sm" oninput="validateMobileNumber(this)">
+                            <span id="phoneNumber_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="email" class="form-label">Email<span class="text-danger">*</span></label>
+                            <input type="email" id="email" name="email" class="form-control form-control-sm">
+                            <span id="email_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="address" class="form-label">Address<span class="text-danger">*</span></label>
+                            <input type="text" id="address" name="address" class="form-control form-control-sm">
+                            <span id="address_error" class="error-message"></span>
+
+                        </div>
+                    </div>
+                    
+                    <div class="row col-md-12 col-sm-12">
+                        <div class="col-md-6 col-sm-12">
+                            <label for="known_allergies" class="form-label">Known Allergies</label>
+                            <input type="text" id="known_allergies" name="known_allergies" class="form-control form-control-sm">
+                            <span class="error-message"></span>
+                        </div>
+                        <div class="col-md-6 col-sm-12">
+                            <label for="remarks" class="form-label">Remarks</label>
+                            <input type="text" id="remarks" name="remarks" class="form-control form-control-sm">
+                            <span class="error-message"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="row col-md-12">
+                        <div class="col-md-4 col-sm-12">
+                            <label for="tpa" class="form-label">TPA<span class="text-danger">*</span></label>
+                                <select id="tpas" name="tpa" class="form-select form-select-sm">
+                                    <option value="" selected disabled>-- Select --</option>
+                                    {% for t in tpas %}
+                                    <option value="{{ t.id }}">{{ t.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            <span id="tpas_error" class="error-message"></span>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="tpa_id" class="form-label">TPA ID<span class="text-danger">*</span></label>
+                            <input type="text" id="tpa_id" name="tpa_id" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <label for="tpa_validity" class="form-label">TPA Validity<span class="text-danger">*</span></label>
+                            <input type="date" id="tpa_validity" name="tpa_validity" class="form-control form-control-sm">
+                            <span id="tpa_validity_error" class="error-message"></span>
+                        </div>
+                    </div>
+                    <div class="row col-md-12 col-sm-12">
+                        <div class="col-md-6 col-sm-12">
+                            <label for="national_id" class="form-label">National id<span class="text-danger">*</span></label>
+                            <input type="text" id="national_id" name="national_id" class="form-control  form-control-sm">
+                            <span id="national_id_error" class="error-message"></span>
+
+                        </div>
+                        <div class="col-md-6 col-sm-12">
+                            <label for="alternative_number" class="form-label">Alternative Number</label>
+                            <input type="text" id="alternative_number" name="alternative_number" class="form-control form-control-sm">
+                            <span class="error-message"></span>
+                        </div>
+                    </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="submit">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Save</span>
+                </button>
+            </div>
+        </form>
+        </div>
+        
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+<!-- Bootstrap 5 Error Modal (Nested Modal) -->
+<div class="modal fade" id="errorModal" tabindex="-1" aria-labelledby="errorModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-light">
+                <h5 class="modal-title" id="errorModalLabel">
+                    <i class="fas fa-exclamation-triangle"></i> Error
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul id="error-list" class="list-unstyled mb-0"></ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-0 position-relative">
+                <button type="button" class="btn-close position-absolute top-0 end-0 m-2" data-bs-dismiss="modal" aria-label="Close"></button>
+                <img id="modalImage" src="" alt="Full Image" class="img-fluid rounded" />
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let storedFile = null;
+    let fileInput = document.getElementById("patient_photo");
+    const dropText = document.getElementById("dropText");
+    const preview = document.getElementById("preview");
+    const trashButton = document.getElementById("trashButton");
+    const fileDropArea = document.getElementById("fileDropArea");
+    const modalImage = document.getElementById("modalImage");
+
+    function handleFiles(files) {
+        const file = files[0];
+        if (file && file.type.startsWith("image/")) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = "block";
+                trashButton.style.display = "inline-block";
+                if (modalImage) {
+                    modalImage.src = e.target.result;
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+
+    // Store file before opening picker
+    fileInput.addEventListener("click", function () {
+        if (fileInput.files && fileInput.files.length > 0) {
+            storedFile = fileInput.files[0];
+        }
+    });
+
+    fileInput.addEventListener("change", function () {
+        if (fileInput.files.length === 0 && storedFile) {
+            const dt = new DataTransfer();
+            dt.items.add(storedFile);
+            fileInput.files = dt.files;
+            return;
+        }
+        if (fileInput.files && fileInput.files[0]) {
+            storedFile = fileInput.files[0];
+            handleFiles(fileInput.files);
+            dropText.textContent = storedFile.name;
+        } else {
+            dropText.textContent = "Drop files here or click to select files";
+        }
+    });
+
+    fileDropArea.addEventListener("click", function () {
+        fileInput.click();
+    });
+
+    fileDropArea.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        fileDropArea.style.backgroundColor = "#f1f1f1";
+    });
+
+    fileDropArea.addEventListener("dragleave", function (e) {
+        e.preventDefault();
+        fileDropArea.style.backgroundColor = "transparent";
+    });
+
+    fileDropArea.addEventListener("drop", function (e) {
+        e.preventDefault();
+        fileDropArea.style.backgroundColor = "transparent";
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            fileInput.files = e.dataTransfer.files;
+            handleFiles(e.dataTransfer.files);
+            dropText.textContent = e.dataTransfer.files[0].name;
+            e.dataTransfer.clearData();
+        }
+    });
+
+    function openImageModal(e) {
+        e.stopPropagation();
+        const imageModalElement = document.getElementById("imageModal");
+        if (imageModalElement) {
+            const imageModal = new bootstrap.Modal(imageModalElement, {
+                keyboard: true,
+                backdrop: 'static'
+            });
+            imageModal.show();
+        }
+    }
+    preview.addEventListener("click", openImageModal);
+
+    function showConfirmModal(e) {
+        e.stopPropagation();
+        const confirmation = confirm("Are you sure you want to remove this file?");
+        if (confirmation) {
+            confirmRemoveFile();
+        }
+    }
+    trashButton.addEventListener("click", showConfirmModal);
+
+    function confirmRemoveFile() {
+        fileInput.value = "";
+        preview.src = "";
+        preview.style.display = "none";
+        if (modalImage) {
+            modalImage.src = "";
+        }
+        dropText.innerHTML =
+            '<i class="fas fa-cloud-upload-alt margin-auto"></i> Drop files here or click to select files';
+        trashButton.style.display = "none";
+        storedFile = null;
+    }
+});
+</script>    
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+        function toggleContainer(containerId) {
+            const patientContainer = document.getElementById("patient-container");
+            const dischargedPatientContainer = document.getElementById("dischargedPatients-container");
+    
+            if (containerId === "dischargedPatients-container") {
+                patientContainer.style.display = "none";
+                dischargedPatientContainer.style.display = "block";
+            } else {
+                patientContainer.style.display = "block";
+                dischargedPatientContainer.style.display = "none";
+            }
+    
+            localStorage.setItem("activeDuringReload", containerId);
+    
+            let url = new URL(window.location.href);
+            url.searchParams.set("active_table", containerId);
+            window.history.pushState({}, '', url);
+        }
+    
+        function initializeActiveTable() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const activeTable = urlParams.get("active_table") || localStorage.getItem("activeDuringReload") || "patient-container";
+            toggleContainer(activeTable);
+        }
+    
+        initializeActiveTable(); 
+    
+        document.getElementById("toggle-patient").addEventListener("click", function () {
+            toggleContainer("patient-container");
+        });
+    
+        document.getElementById("toggle-discharged").addEventListener("click", function () {
+            toggleContainer("dischargedPatients-container");
+        });
+    
+        function changePage(value) {
+            let url = new URL(window.location.href);
+            url.searchParams.set("rows", value);  
+    
+            let activeTable = document.getElementById("dischargedPatients-container").style.display === "block"
+                ? "dischargedPatients-container"
+                : "patient-container";
+    
+            url.searchParams.set("active_table", activeTable);  
+            window.history.pushState({}, '', url); 
+    
+            fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById("table-container").innerHTML = data.table_body_html;
+                    document.querySelector(".pagination-controls").innerHTML = data.pagination_html;
+    
+                    toggleContainer(data.active_table);
+                });
+        }
+    
+        document.getElementById("pagination-select").addEventListener("change", function () {
+            changePage(this.value);
+        });
+    
+        document.addEventListener("click", function (event) {
+            if (event.target.classList.contains("pagination-button")) {
+                let page = event.target.dataset.page;
+                let url = new URL(window.location.href);
+                url.searchParams.set("page", page);
+    
+                let activeTable = document.getElementById("dischargedPatients-container").style.display === "block"
+                    ? "dischargedPatients-container"
+                    : "patient-container";
+                url.searchParams.set("active_table", activeTable);
+    
+                fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+                    .then(response => response.json())
+                    .then(data => {
+                        document.getElementById("table-container").innerHTML = data.table_body_html;
+                        document.querySelector(".pagination-controls").innerHTML = data.pagination_html;
+                        toggleContainer(data.active_table);
+                    });
+            }
+        });
+    });  
+    
+    function exportTableToPDF(tableId, title, filename, excludeColumns = []) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+    
+        if (typeof doc.autoTable !== "function" && typeof window.jspdf.autoTable !== "function") {
+            alert("Error: autoTable plugin is missing.");
+            return;
+        }
+    
+        doc.setFontSize(16);
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const textWidth = doc.getTextWidth(title); 
+        const textX = (pageWidth - textWidth) / 2; 
+    
+        doc.text(title, textX, 10);             
+        const table = document.getElementById(tableId);
+        if (!table) {
+            alert(`Error: Table with ID "${tableId}" not found!`);
+            return;
+        }
+    
+        const headers = Array.from(table.querySelectorAll("thead th"))
+            .map((th, index) => (excludeColumns.includes(index) ? null : th.textContent.trim()))
+            .filter(text => text !== null);
+    
+        const tbody = table.querySelector("tbody");
+        const tableData = Array.from(tbody.querySelectorAll("tr")).map(row =>
+            Array.from(row.querySelectorAll("td"))
+                .map((td, index) => (excludeColumns.includes(index) ? null : td.textContent.trim()))
+                .filter(text => text !== null)
+        );
+    
+        doc.autoTable({
+            head: [headers],  
+            body: tableData,
+            startY: 25,
+            styles: {
+                fontSize: 10,
+                textColor: [0, 0, 0],
+                lineColor: [0, 0, 0],
+                lineWidth: 0.4,
+            },
+            margin: { left: 10, right: 10 },
+        });
+    
+        doc.save(filename);
+    }
+    
+    document.getElementById("downloadPatientPDF").addEventListener("click", function () {
+        const table = document.getElementById("patientsTable");
+        if (table) {
+            exportTableToPDF("patientsTable", "IPD Patients", "IPD_Patients_list.pdf", [table.rows[0].cells.length - 1]); 
+        } 
+    });
+    
+    document.getElementById("downloadDischargedPatientPDF").addEventListener("click", function () {
+        exportTableToPDF("dischargedPatientsTable", "Discharged Patients", "Discharged_Patients_list.pdf");
+    });
+
+
+    function exportTableToExcel(tableId, filename, excludeColumns = []) {
+        const table = document.getElementById(tableId);
+        if (!table) {
+            alert(`Error: Table with ID "${tableId}" not found!`);
+            return;
+        }
+    
+        const headers = Array.from(table.querySelectorAll("thead th"))
+            .map((th, index) => (excludeColumns.includes(index) ? null : th.textContent.trim()))
+            .filter(text => text !== null);
+    
+        const tbody = table.querySelector("tbody");
+        const tableData = Array.from(tbody.querySelectorAll("tr")).map(row =>
+            Array.from(row.querySelectorAll("td"))
+                .map((td, index) => (excludeColumns.includes(index) ? null : td.textContent.trim()))
+                .filter(text => text !== null)
+        );
+    
+        const ws = XLSX.utils.aoa_to_sheet([headers, ...tableData]);
+        const range = XLSX.utils.decode_range(ws['!ref']); 
+        const colWidths = [];
+    
+        for (let col = range.s.c; col <= range.e.c; col++) {
+            let maxWidth = 0;
+            for (let row = range.s.r; row <= range.e.r; row++) {
+                const cell = ws[XLSX.utils.encode_cell({ r: row, c: col })];
+                if (cell && cell.v) {
+                    maxWidth = Math.max(maxWidth, cell.v.length);
+                }
+            }
+            colWidths[col] = { wpx: maxWidth * 7 }; 
+        }
+    
+        ws['!cols'] = colWidths;
+    
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+        XLSX.writeFile(wb, filename);
+    }
+    
+    document.getElementById("downloadPatientExcel").addEventListener("click", function () {
+        const table = document.getElementById("patientsTable");
+        if (table) {
+            exportTableToExcel("patientsTable", "IPD_Patients_list.xlsx", [table.rows[0].cells.length - 1]);
+        }
+    });
+    
+    document.getElementById("downloadDischargedPatientExcel").addEventListener("click", function () {
+        exportTableToExcel("dischargedPatientsTable", "Discharged_Patients_list.xlsx");
+    });
+
+
+
+    function printTable(tableId) {
+        const table = document.getElementById(tableId);
+        const clonedTable = table.cloneNode(true);
+        if (tableId === "patientsTable") {
+            headerText = "IPD Patients";
+            Array.from(clonedTable.rows).forEach((row) => {
+                row.deleteCell(row.cells.length - 1); 
+            });
+        } else if (tableId === "dischargedPatientsTable") {
+            headerText = "Discharged Patients";
+        } else {
+            headerText = "Print Table";
+        }
+    
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        document.body.appendChild(iframe);
+    
+        const doc = iframe.contentWindow.document;
+    
+        doc.write(`
+            <html>
+            <head>
+                <title>${headerText}</title>
+                <style>
+                    * {
+                        color: #000 !important; /* Force all text to black */
+                        text-decoration: none !important; /* Remove link underlines */
+                    }
+                    body {
+                        font-family: Arial, sans-serif;
+                    }
+                    h2 {
+                        text-align: center;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 20px;
+                    }
+                    th, td {
+                        border: 1px solid black;
+                        padding: 8px;
+                        text-align: left;
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>${headerText}</h2>
+                ${clonedTable.outerHTML}
+            </body>
+            </html>
+        `);
+    
+        doc.close();
+    
+        iframe.contentWindow.focus();
+        iframe.contentWindow.print();
+    
+        iframe.onload = () => {
+            setTimeout(() => {
+                document.body.removeChild(iframe);
+            }, 1000);
+        };
+    }
+    
+    document.getElementById("printPatientTable").addEventListener("click", function () {
+        const table = document.getElementById("patientsTable");
+        if (table) {
+            printTable("patientsTable");
+        }
+    });
+    
+    document.getElementById("printDischargedPatientTable").addEventListener("click", function () {
+        const table = document.getElementById("dischargedPatientsTable");
+        if (table) {
+            printTable("dischargedPatientsTable");
+        }
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+        function setupLiveSearch(searchBarId, tableBodyId, searchColumns) {
+            const searchBar = document.getElementById(searchBarId);
+            const tableBody = document.getElementById(tableBodyId);
+            const rows = tableBody.getElementsByTagName("tr");
+    
+            searchBar.addEventListener("keyup", function () {
+                const searchQuery = searchBar.value.trim().toLowerCase();
+                if (!searchQuery) {
+                    for (let row of rows) {
+                        row.style.display = "";
+                    }
+                    return;
+                }
+    
+                const regex = new RegExp(`\\b${searchQuery}`, "i");
+    
+                for (let row of rows) {
+                    let found = false;
+                    for (let colIndex of searchColumns) {
+                        const cellText = row.cells[colIndex]?.textContent.toLowerCase() || "";
+                        if (regex.test(cellText)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    row.style.display = found ? "" : "none";
+                }
+            });
+        }
+    
+        setupLiveSearch("ipdSearchBar", "ipdTableBody", [0, 2]); 
+        setupLiveSearch("dischargedSearchBar", "dischargedTableBody", [0, 1]); 
+    }); 
+    
+let sortOrders = {}; 
+
+function toggleSortOrder(tableId, column, iconElement) {
+    const table = document.getElementById(tableId);
+    const tbody = table.querySelector("tbody");
+    const rows = Array.from(tbody.querySelectorAll("tr"));
+
+    const columnIndex = Array.from(table.querySelectorAll("th")).findIndex(th => th.dataset.column === column);
+
+    if (!sortOrders[column]) {
+        sortOrders[column] = 'default';
+    }
+
+    if (sortOrders[column] === 'default') {
+        rows.sort((a, b) => {
+            let aVal = a.cells[columnIndex].innerText.trim();
+            let bVal = b.cells[columnIndex].innerText.trim();
+            return aVal.localeCompare(bVal, undefined, { numeric: true });
+        });
+        sortOrders[column] = 'asc';
+        iconElement.classList.remove("fa-caret-down");
+        iconElement.classList.add("fa-caret-up");
+
+    } else {
+        rows.sort((a, b) => a.dataset.originalIndex - b.dataset.originalIndex);
+        sortOrders[column] = 'default';
+        iconElement.classList.remove("fa-caret-up");
+        iconElement.classList.add("fa-caret-down");
+    }
+
+    tbody.innerHTML = "";
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+
+document.addEventListener("DOMContentLoaded", function () {
+    const bedGroupSelect = document.getElementById("bed_group");
+    const bedNumberSelect = document.getElementById("bed_number");
+    const bedsData = {
+        {% for bed in beds %}
+            "{{ bed.bed_group.id }}": {{ bed.id|safe }},
+        {% endfor %}
+    };
+
+    bedGroupSelect.addEventListener("change", function () {
+        const selectedGroup = this.value;
+        bedNumberSelect.innerHTML = '<option value="" selected disabled>Select</option>'; 
+
+        {% for bed in beds %}
+            if ("{{ bed.bed_group.id }}" === selectedGroup) {
+                const option = new Option("{{ bed.name }}", "{{ bed.id }}");
+                bedNumberSelect.appendChild(option);
+            }
+        {% endfor %}
+    });
+
+var ipdModalElement = document.getElementById("ipdPatientModal"); 
+ipdModalElement.addEventListener("hidden.bs.modal", function () {
+var form = ipdModalElement.querySelector("form");
+if (form) {
+form.reset();
+form.querySelectorAll(".error-message").forEach(error => (error.textContent = "")); 
+}
+
+});
+});
+
+function showErrorModal() {
+var errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+errorModal.show();
+}
+
+document.getElementById("addPatientModalOpen").addEventListener("click", function () {
+var secondModal = new bootstrap.Modal(document.getElementById("addPatientModal"));
+secondModal.show();
+});
+
+function calculateAge(){
+    var dob = document.getElementById('dob').value;
+    if (!dob) return;
+  
+    var dobDate = new Date(dob);
+    var today = new Date();
+  
+    var ageYears = today.getFullYear() - dobDate.getFullYear();
+    var ageMonths = today.getMonth() - dobDate.getMonth();
+    var ageDays = today.getDate() - dobDate.getDate();
+  
+    if (ageMonths < 0) {
+      ageYears--;
+      ageMonths += 12;
+    } 
+  
+    if (ageDays < 0) {
+      var lastMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+      ageMonths--;
+      ageDays += lastMonth.getDate();
+    }  
+  
+    document.getElementById('years').value = ageYears;
+    document.getElementById('months').value = ageMonths;
+    document.getElementById('days').value = ageDays;
+  }
+  
+
+document.addEventListener("DOMContentLoaded", function () {
+    let symptomDropdown = document.getElementById("symptom");
+    let symptomsTitleDropdown = document.getElementById("symptoms_title");
+    let symptomsDescriptionTextarea = document.getElementById("symptoms_description");
+
+    // Event listener for Symptoms Type change
+    symptomDropdown.addEventListener("change", function () {
+        let symtype_id = this.value; // Get selected symptom type ID
+
+        // Make AJAX request using Fetch API
+        fetch(`/get-symptom-titles/?symtype_id=${symtype_id}`)
+            .then(response => response.json()) // Convert response to JSON
+            .then(data => {
+                symptomsTitleDropdown.innerHTML = ""; // Clear existing options
+                symptomsDescriptionTextarea.value = ""; // Clear description
+
+                // Populate Symptoms Title dropdown
+                data.forEach(symptom => {
+                    let option = document.createElement("option");
+                    option.value = symptom.id;
+                    option.textContent = symptom.sym_head;
+                    symptomsTitleDropdown.appendChild(option);
+                });
+
+                // Auto-select first title and update description
+                if (data.length > 0) {
+                    symptomsTitleDropdown.value = data[0].id;
+                    updateDescription(data[0].id);
+                }
+            })
+            .catch(error => console.error("Error fetching symptom titles:", error));
+    });
+
+    // Event listener for Symptoms Title change
+    symptomsTitleDropdown.addEventListener("change", function () {
+        let sym_head_id = this.value; // Get selected title ID
+        updateDescription(sym_head_id);
+    });
+
+    // Function to update Symptoms Description
+    function updateDescription(sym_head_id) {
+        fetch(`/get-symptom-description/?sym_head_id=${sym_head_id}`)
+            .then(response => response.json()) 
+            .then(data => {
+                symptomsDescriptionTextarea.value = data.description || "No description available.";
+            })
+            .catch(error => console.error("Error fetching symptom description:", error));
+    }
+});
+
+function setCurrentDateTime(input) {
+    if (!input.value) {
+        const now = new Date();
+        const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+            .toISOString()
+            .slice(0, 16); 
+        input.value = localDateTime;
+    }
+    input.style.color = "inherit"; 
+}
+
+  function validateName(input) {
+    input.value = input.value.replace(/[^\p{L}\s]/gu, '');
+  }
+  function validateMobileNumber(input) {
+    input.value = input.value.replace(/[^0-9]/g, '');
+  
+    if (input.value.length > 10) {
+      input.value = input.value.slice(0, 10);
+    }
+  }
+  
+  function validateForm(event) {
+    const input = document.getElementById('phoneNumber');
+    const messageElement = document.getElementById('phoneNumber_error');
+  
+    if (input.value.length !== 10) {
+      event.preventDefault(); 
+      messageElement.textContent = 'Mobile number must be exactly 10 digits';
+      messageElement.style.color = 'red';
+    } else {
+      messageElement.textContent = ''; 
+    }
+  }
+
+  function parseAge(ageStr) {
+    const parts = ageStr.split("-"); // Split by '-'
+    const years = parseInt(parts[0]) || 0;
+    const months = parseInt(parts[1]) || 0;
+    const days = parseInt(parts[2]) || 0;
+    return { years, months, days };
+}
+
+function formatAge(age) {
+    if (!age) return "N/A";
+    const { years, months, days } = parseAge(age);
+    return `${years} years ${months} months ${days} days`;
+}
+
+
+    </script>
+        <script src="https://cdn.jsdelivr.net/npm/tom-select/dist/js/tom-select.complete.min.js"></script>
+        <script>
+            let patientTs; 
+            document.addEventListener("DOMContentLoaded", function () {
+                let selectInstance; 
+            
+                function initializeTomSelect() {
+                    selectInstance = new TomSelect("#tpas", {
+                        create: false,
+                        maxItems: 1,
+                        controlInput: false,
+                        dropdownParent: "body",
+                        placeholder: " Select ",
+                        allowEmptyOption: true,
+                    });
+                }
+            
+                initializeTomSelect();
+            
+                let modalElement = document.getElementById("addPatientModal");
+            
+                if (modalElement) {
+                    modalElement.addEventListener("hidden.bs.modal", function () {
+            
+                        if (selectInstance) {
+                            selectInstance.clear();
+                            selectInstance.setValue(""); 
+                        }
+            
+                        document.activeElement.blur();
+                    });
+                }
+            });
+                        
+
+            document.addEventListener("DOMContentLoaded", function () {
+                // ------------------ Patient Dropdown & Profile Update ------------------
+                const selectElement = document.querySelector("#optionsDropdown");
+                const profileContainer = document.querySelector("#patientProfile");
+                const selectedPatientId = document.getElementById("selectedPatientId");
+              
+                if (selectElement && profileContainer) {
+                  patientTs = new TomSelect(selectElement, {
+                    valueField: "id",
+                    labelField: "text",
+                    searchField: "text",
+                    preload: true,
+                    create: false,
+                    openOnFocus: false, 
+                    load: function (query, callback) {
+                      const url = query.length
+                        ? `/search-patients/?q=${encodeURIComponent(query)}`
+                        : "/search-patients/";
+                      fetch(url)
+                        .then(response => response.json())
+                        .then(data => callback(data.results))
+                        .catch(error => {
+                          console.error("Error fetching patient data:", error);
+                          callback();
+                        });
+                    },
+                  });
+                
+              
+                  // Preload patient options
+                  fetch("/search-patients/")
+                    .then(response => response.json())
+                    .then(data => {
+                      if (patientTs) patientTs.addOptions(data.results);
+                    })
+                    .catch(error => console.error("Error preloading patient options:", error));
+              
+                  if (patientTs && patientTs.control) {
+                    patientTs.control.addEventListener("click", function () {
+                      if (!patientTs.isOpen) {
+                        patientTs.open();
+                      }
+                    });
+                  }
+                }
+              
+                if (selectElement) {
+                    selectElement.addEventListener("change", function () {
+                      const patientId = selectElement.value;
+                      // Update hidden input with selected patient ID
+                      if (selectedPatientId) {
+                        selectedPatientId.value = patientId;
+                      }
+                    if (patientId) {
+                    fetch(`/get_patient_profile/${patientId}/`)
+                      .then((response) => response.json())
+                      .then((data) => {
+                        profileContainer.innerHTML = `
+<div class="row">
+  <!-- Left side: Name and details (9 columns) -->
+  <div class="col-md-9 col-sm-8">
+    <h3>
+      ${
+        data.name
+          ? data.name.charAt(0).toUpperCase() + data.name.slice(1)
+          : "N/A"
+      }
+      (${data.id || "N/A"})
+    </h3>
+
+    <!-- Guardian Name -->
+    <p>
+      <i class="fas fa-user-shield"></i>
+      ${
+        data.guardian_name
+          ? data.guardian_name.charAt(0).toUpperCase() +
+            data.guardian_name.slice(1)
+          : "N/A"
+      }
+    </p>
+
+    <!-- Gender, Blood Group, Marital Status -->
+    <p>
+      <i class="fas fa-venus-mars"></i> ${data.gender || "N/A"}
+      &nbsp;&nbsp;
+      <i class="fas fa-tint"></i> ${data.blood_group || "N/A"}
+      &nbsp;&nbsp;
+      <i class="fa fa-ring"></i> ${data.marital_status || "N/A"}
+    </p>
+
+    <!-- Age -->
+    <p>
+      <i class="fas fa-birthday-cake"></i> ${formatAge(data.age) || "N/A"}
+    </p>
+
+    <!-- Phone Number -->
+    <p>
+      <i class="fas fa-phone-alt"></i> ${data.phone_number || "N/A"}
+    </p>
+
+    <!-- Email -->
+    <p>
+      <i class="fas fa-envelope"></i> ${data.email || "N/A"}
+    </p>
+
+    <!-- Address -->
+    <p>
+      <i class="fas fa-home"></i> ${data.address || "N/A"}
+    </p>
+
+    <!-- Known Allergies -->
+    <p>
+      <strong>Known Allergies:</strong> ${data.known_allergies || "None"}
+    </p>
+
+    <!-- TPA -->
+    <p>
+      <strong>TPA:</strong> ${data.tpa || "N/A"}
+    </p>
+
+    <!-- TPA ID -->
+    <p>
+      <strong>TPA ID:</strong> ${data.tpa_id || "N/A"}
+    </p>
+
+    <!-- TPA Validity -->
+    <p>
+      <strong>TPA Validity:</strong> ${data.tpa_validity || "N/A"}
+    </p>
+  </div>
+
+  <!-- Right side: Patient Photo (3 columns) -->
+  <div class="col-md-3 col-sm-4">
+    <img
+      src="${data.photo ? data.photo : "/static/images/default-user.jpg"}"
+      alt="Patient Photo"
+      style="width: 100%; height: auto; object-fit: cover; border-radius: 10px; border: 2px solid #ddd;"
+    />
+  </div>
+</div>
+
+<hr />
+                      `;
+                        const tpaField = document.getElementById("tpa");
+          if (tpaField) {
+            tpaField.value = data.tpa || "";
+          }
+          
+                      })
+                      .catch((error) => console.error("Error fetching patient profile:", error));
+                  }
+                });
+              }
+
+              //ipd form
+
+              document.getElementById("ipdForm").addEventListener("submit", function (event) {
+                event.preventDefault(); 
+                
+                let errors = [];
+                let errorList = document.getElementById("error-list");
+                errorList.innerHTML = ""; // Clear previous errors
+                
+                // Clear previous field errors
+                document.querySelectorAll(".error-messages").forEach(error => error.textContent = "");
+                
+                let requiredFields = [
+                    { id: "admissionDate", errorId: "admissionDate_error", message: "Admission date is required." },
+                    { id: "conseltentDoctor", errorId: "conseltentDoctor_error", message: "Consultant doctor is required." },
+                    { id: "bed_number", errorId: "bed_number_error", message: "Bed number is required." },
+                    { id: "credit_limit", errorId: "credit_limit_error", message: "Credit limit is required." },
+                    { id: "casualty", errorId: "casualty_error", message: "Please Select." },
+                    { id: "old_patient", errorId: "old_patient_error", message: "Please Select." },
+                    { id: "live_consultation", errorId: "live_consultation_error", message: "Please Select." }
+                ];
+
+                  // Add event listeners to clear errors on input
+                  requiredFields.forEach(field => {
+                    let input = document.getElementById(field.id);
+                    let errorSpan = document.getElementById(field.errorId);
+            
+                    if (input.type === "datetime-local") {
+                        input.addEventListener("change", () => errorSpan.textContent = "");
+                        input.addEventListener("input", () => errorSpan.textContent = ""); 
+                        input.addEventListener("focus", () => {
+                            if (!input.value) {  
+                                input.value = new Date().toISOString().slice(0, 16);
+                                input.dispatchEvent(new Event("input")); 
+                            }
+                        });
+                        
+                    } else if (input.tagName === "SELECT") {
+                        input.addEventListener("change", () => errorSpan.textContent = "");
+                    } else {
+                        input.addEventListener("input", () => errorSpan.textContent = "");
+                    }
+                });                
+                requiredFields.forEach(field => {
+                    let input = document.getElementById(field.id);
+                    let errorSpan = document.getElementById(field.errorId);
+                    if (input.tagName === "SELECT" && input.value === "") {
+                        errorSpan.textContent = field.message;
+                        errors.push(field.message);
+                    } else if (!input.value.trim()) { 
+                        errorSpan.textContent = field.message;
+                        errors.push(field.message);
+                    }            
+                });
+                
+                let patientId = document.getElementById("selectedPatientId").value;
+                
+                if (!patientId.trim()) {
+                    let li = document.createElement("li");
+                    li.textContent = "Patient selection is required.";
+                    li.style.color = "red";
+                    errorList.appendChild(li);
+            
+                    let errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+                    errorModal.show();
+                    return;
+                }
+                
+                fetch(`/check-ipd/?patient_id=${patientId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.is_admitted) {
+                        let li = document.createElement("li");
+                        li.textContent = "This patient is already admitted in IPD.";
+                        li.style.color = "red";
+                        errorList.appendChild(li);
+            
+                        let errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+                        errorModal.show();
+                    } else {
+                        if (errors.length === 0) {
+                            let formData = new FormData(document.getElementById("ipdForm"));
+            
+                            fetch(document.getElementById("ipdForm").action, {
+                                method: "POST",
+                                body: formData,
+                                headers: { "X-Requested-With": "XMLHttpRequest" }
+                            })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    location.reload(); 
+                                } else {
+                                    alert("Error: " + data.error);
+                                }
+                            })
+                            .catch(error => {
+                                console.error("Error:", error);
+                                alert("An error occurred while processing the request.");
+                            });
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error("Error checking patient status:", error);
+                    let li = document.createElement("li");
+                    li.textContent = "Error checking patient admission status.";
+                    li.style.color = "red";
+                    errorList.appendChild(li);
+            
+                    let errorModal = new bootstrap.Modal(document.getElementById("errorModal"));
+                    errorModal.show();
+                });
+            });
+document.getElementById("addPatientForm").addEventListener("submit", function (event) {
+    event.preventDefault();
+  
+    let isValid = true;
+    let errorList = document.getElementById("error-list");
+    if (errorList) {
+      errorList.innerHTML = ""; 
+    }
+  
+    let requiredFields = [
+      { id: "name", message: "Full Name is required." },
+      { id: "guardian_name", message: "Guardian Name is required." },
+      { id: "dob", message: "Date of Birth is required." },
+      { id: "phoneNumber", message: "Phone Number is required." },
+      { id: "national_id", message: "National ID is required." },
+      { id: "address", message: "Address is required." },
+      { id: "blood_group", message: "Blood Group is required." },
+      { id: "gender", message: "Gender is required." },
+      { id: "email", message: "Email is required." },
+      { id: "tpas", message: "TPA is required." },
+      { id: "tpa_validity", message: "TPA validity is required." },
+      { id: "marital_status", message: "Marital status is required." }
+    ];
+  
+    requiredFields.forEach(function (field) {
+      let input = document.getElementById(field.id);
+      let errorSpan = document.getElementById(field.id + "_error");
+      if (!input.value.trim()) {
+        isValid = false;
+        if (errorSpan) {
+          errorSpan.textContent = field.message;
+        }
+      } else {
+        if (errorSpan) {
+          errorSpan.textContent = "";
+        }
+      }
+    });
+  
+    // Phone Number Validation
+    let phoneNumber = document.getElementById("phoneNumber");
+    let phoneError = document.getElementById("phoneNumber_error");
+    if (phoneNumber && phoneNumber.value.trim()) {
+      if (phoneNumber.value.trim().length !== 10 || isNaN(phoneNumber.value.trim())) {
+        isValid = false;
+        if (phoneError) {
+          phoneError.textContent = "Invalid phone number. It must be exactly 10 digits.";
+        }
+      } else {
+        if (phoneError) {
+          phoneError.textContent = "";
+        }
+      }
+    }
+  
+    // Email Validation
+    let email = document.getElementById("email");
+    let emailError = document.getElementById("email_error");
+    if (email && email.value.trim()) {
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      if (!emailPattern.test(email.value.trim())) {
+        isValid = false;
+        if (emailError) {
+          emailError.textContent = "Invalid email address.";
+        }
+      } else {
+        if (emailError) {
+          emailError.textContent = "";
+        }
+      }
+    }
+  
+    // If validations pass, perform AJAX submission
+    if (isValid) {
+      let form = document.getElementById("addPatientForm");
+      let formData = new FormData(form);
+  
+      fetch(form.action, {
+        method: "POST",
+        body: formData,
+        credentials: "same-origin" // Include cookies for CSRF protection
+      })
+        .then(function (response) {
+          if (!response.ok) {
+            throw new Error("Network response was not ok");
+          }
+          return response.json();
+        })
+// AJAX success handler after adding a new patient
+.then(function (data) {
+    if (data.success) {
+      console.log("Patient added:", data.patient);
+  
+      // Define the new patient ID and option text
+      const newPatientId = data.patient.id.toString();
+      const optionText = `${data.patient.name} (${data.patient.id})`;
+  
+      patientTs.addOption({
+        id: newPatientId,
+        text: optionText
+      });
+      patientTs.setValue(newPatientId);
+      selectElement.dispatchEvent(new Event("change", { bubbles: true }));
+  
+      // Close the Add Patient Modal using Bootstrap's modal API
+      let addPatientModalEl = document.getElementById("addPatientModal");
+      let modalInstance = bootstrap.Modal.getInstance(addPatientModalEl) || new bootstrap.Modal(addPatientModalEl);
+      modalInstance.hide();
+  
+      addPatientModalEl.addEventListener("hidden.bs.modal", function reapplyValue() {
+        patientTs.setValue(newPatientId);
+        selectElement.dispatchEvent(new Event("change", { bubbles: true }));
+        addPatientModalEl.removeEventListener("hidden.bs.modal", reapplyValue);
+      });
+    } else {
+      console.error("Server error:", data.message);
+    }
+  })
+  .catch(function (error) {
+    console.error("Error during AJAX submission:", error);
+  });
+      }
+  });
+    
+                
+                // Event listener to keep the parent modal open when the second modal is closed
+                let addPatientModalEl = document.getElementById("addPatientModal");
+                addPatientModalEl.addEventListener("hidden.bs.modal", function () {
+                  let addIpdPatientModal = document.getElementById("addIpdPatientModal");
+                  if (addIpdPatientModal && addIpdPatientModal.classList.contains("show")) {
+                    document.body.classList.add("modal-open");
+                  }
+                });
+              });
+              
+            document.querySelectorAll("input, select, textarea").forEach(input => {
+            input.addEventListener("input", function() {
+            let errorSpan = document.getElementById(this.id + "_error");
+            if (errorSpan) {
+                errorSpan.textContent = "";
+            }
+            });
+
+// Clear errors immediately when modal opens
+document.getElementById('addIpdPatientModal')?.addEventListener('show.bs.modal', () => {
+    document.querySelectorAll('#ipdForm .error-messages').forEach(error => {
+        error.textContent = '';
+    });
+});
+                              
+            
+            
+              // ------------------ Modal Clear Events ------------------
+              const addIpdPatientModal = document.getElementById("addIpdPatientModal");
+              if (addIpdPatientModal) {
+                addIpdPatientModal.addEventListener("hidden.bs.modal", function () {
+                  // Clear profile info inside the modal
+                  const modalProfileContainer = addIpdPatientModal.querySelector("#patientProfile");
+                  if (modalProfileContainer) modalProfileContainer.innerHTML = "";
+                  // Reset any native select element
+                  const modalSelect = addIpdPatientModal.querySelector("select");
+                  if (modalSelect) modalSelect.value = "";
+                  // Clear TomSelect patient dropdown if it exists
+                  if (patientTs) patientTs.clear();
+                  // Reset TPA input field inside the modal
+                  // Clear symptom dropdowns if attached to TomSelect
+                  const symTypeElem = addIpdPatientModal.querySelector("#symtype");
+                  if (symTypeElem && symTypeElem.tomselect) symTypeElem.tomselect.clear();
+                  const symTitleElem = addIpdPatientModal.querySelector("#symtitle");
+                  if (symTitleElem && symTitleElem.tomselect) symTitleElem.tomselect.clear();
+                  const optionsDropdownElem = addIpdPatientModal.querySelector("optionsDropdown")
+                  if (optionsDropdownElem) {
+                    if (optionsDropdownElem.tomselect) {
+                        optionsDropdownElem.tomselect.clear();
+                    }
+                }
+                  const modalPatientId = addIpdPatientModal.querySelector("#selectedPatientId");
+                  if (modalPatientId) modalPatientId.value = "";
+                  addIpdPatientModal.querySelectorAll(".error-messages").forEach(el => {
+                    el.textContent = "";
+                });
+                const modalForm = addIpdPatientModal.querySelector("form");
+                if (modalForm) modalForm.reset();
+                });
+              }
+            
+              const addPatientModal = document.getElementById("addPatientModal");
+              const removeButton = document.getElementById("trashButton");
+              if (addPatientModal) {
+                addPatientModal.addEventListener("hidden.bs.modal", function () {
+                  const form = addPatientModal.querySelector("form");
+                  if (form) form.reset();
+                  addPatientModal.querySelectorAll('input[type="file"]').forEach(fileInput => fileInput.value = "");
+                  addPatientModal.querySelectorAll("#preview").forEach(preview => {
+                    preview.src = "";
+                    preview.style.display = "none";
+                  });
+                  addPatientModal.querySelectorAll(".error-message").forEach(el => {
+                    el.textContent = "";
+                    if (removeButton) removeButton.style.display = "none";
+                  });
+                  if (patientTs) patientTs.clear();
+  setTimeout(() => {
+    const dropText = addPatientModal.querySelector('#dropText');
+    if (dropText) {
+      dropText.innerHTML = '<i class="fas fa-cloud-upload-alt margin-auto"></i> Drop files here or click to select files';
+    }
+  }, 100);
+});
+}              
+            
+              // ------------------ Consultant Doctor Dropdown ------------------
+              const doctorSelect = document.querySelector("#conseltentDoctor");
+              let doctorTs;
+              if (doctorSelect) {
+                doctorTs = new TomSelect(doctorSelect, {
+                  valueField: "id",
+                  labelField: "text",
+                  searchField: "text",
+                  create: false,
+                  preload: true,
+                  load: function (query, callback) {
+                    const url = query.length
+                      ? `/search-specialists/?q=${encodeURIComponent(query)}`
+                      : "/search-specialists/";
+                    fetch(url)
+                      .then((response) => response.json())
+                      .then((data) => callback(data.results))
+                      .catch((error) => {
+                        console.error("Error fetching specialists:", error);
+                        callback();
+                      });
+                  }
+                });
+                fetch("/search-specialists/")
+                  .then((response) => response.json())
+                  .then((data) => {
+                    if (doctorTs) doctorTs.addOptions(data.results);
+                  })
+                  .catch((error) => console.error("Error preloading specialists:", error));
+              }
+            
+              // ------------------ Symptom Dropdowns (Vanilla JS) ------------------
+              let selectedSymptoms = [];
+              let symTypeSelect, symTitleSelect;
+              if (document.querySelector("#symtype")) {
+                symTypeSelect = new TomSelect("#symtype", {
+                  valueField: "id",
+                  labelField: "symtype",
+                  searchField: "symtype",
+                  preload: true,
+                  maxItems: Infinity,
+                  hideSelected: false,
+                  closeAfterSelect: false,
+                  plugins: ["remove_button", "checkbox_options", "dropdown_input"],
+                  load: function (query, callback) {
+                    fetch("/get-symptom-types/")
+                      .then((response) => response.json())
+                      .then((data) => callback(data))
+                      .catch((error) => callback([]));
+                  },
+                  onDropdownOpen: function () {
+                    setTimeout(() => {
+                      document.querySelectorAll(".symptom-checkbox").forEach(function (checkbox) {
+                        const value = checkbox.getAttribute("data-value");
+                        checkbox.checked = selectedSymptoms.includes(value);
+                      });
+                    }, 100);
+                  },
+                  onChange: function (values) {
+                    // Clear previous symptom title options and description
+                    const symtitleElem = document.querySelector("#symtitle");
+                    if (symtitleElem) symtitleElem.innerHTML = "";
+                    const symptomsDescriptionTextarea = document.getElementById("symptoms_description");
+                    if (symptomsDescriptionTextarea) symptomsDescriptionTextarea.value = "";
+                    if (values && values.length > 0) {
+                      fetch(`/get-symptom-titles/?symtype_ids=${values.join(",")}`)
+                        .then((response) => response.json())
+                        .then((data) => {
+                          const currentSelections = symTitleSelect.getValue();
+                          symTitleSelect.clear();
+                          symTitleSelect.clearOptions();
+                          symTitleSelect.addOptions(data);
+                          symTitleSelect.setValue(currentSelections);
+                          symTitleSelect.refreshOptions();
+                        })
+                        .catch((error) => console.error("Error fetching symptom titles:", error));
+                    }
+                  }
+                });
+              }
+            
+              if (document.querySelector("#symtitle")) {
+                symTitleSelect = new TomSelect("#symtitle", {
+                  plugins: ["remove_button", "checkbox_options", "dropdown_input"],
+                  valueField: "id",
+                  labelField: "sym_head",
+                  searchField: "sym_head",
+                  create: false,
+                  maxItems: Infinity,
+                  hideSelected: false,
+                  closeAfterSelect: false,
+                  load: function (query, callback) {
+                    let symtypeValues = [];
+                    if (symTypeSelect && typeof symTypeSelect.getValue === "function") {
+                      symtypeValues = symTypeSelect.getValue();
+                    } else {
+                      const elem = document.querySelector("#symtype");
+                      if (elem) {
+                        symtypeValues = Array.from(elem.selectedOptions).map(opt => opt.value);
+                      }
+                    }
+                    fetch(`/get-symptom-titles/?symtype_ids=${symtypeValues.join(",")}`)
+                      .then((response) => response.json())
+                      .then((data) => callback(data))
+                      .catch((error) => callback([]));
+                  },
+                  onDropdownOpen: function () {
+                    setTimeout(() => {
+                      document.querySelectorAll(".symptom-checkbox").forEach(function (checkbox) {
+                        const value = checkbox.getAttribute("data-value");
+                        checkbox.checked = selectedSymptoms.includes(value);
+                      });
+                    }, 100);
+                  },
+                  onChange: function (values) {
+                    selectedSymptoms = values;
+                    updateSymptomDescriptions(values);
+                  }
+                });
+              }
+            
+              function updateSymptomDescriptions(selectedValues) {
+                const descriptionField = document.getElementById("symptoms_description");
+                if (descriptionField) {
+                  descriptionField.value = "";
+                  if (selectedValues.length > 0) {
+                    let symtypeValues = [];
+                    if (symTypeSelect && typeof symTypeSelect.getValue === "function") {
+                      symtypeValues = symTypeSelect.getValue();
+                    } else {
+                      const elem = document.querySelector("#symtype");
+                      if (elem) {
+                        symtypeValues = Array.from(elem.selectedOptions).map(opt => opt.value);
+                      }
+                    }
+                    fetch(`/get-symptom-titles/?symtype_ids=${symtypeValues.join(",")}`)
+                      .then((response) => response.json())
+                      .then((data) => {
+                        const filtered = data.filter(symptom =>
+                          selectedValues.includes(symptom.id.toString())
+                        );
+                        const descriptions = filtered.map(symptom => symptom.description).join("\n");
+                        descriptionField.value = descriptions;
+                      })
+                      .catch((error) => console.error("Error updating symptom descriptions:", error));
+                  }
+                }
+              }
+            
+              // Clear symptom dropdowns when addIpdPatientModal closes
+              if (addIpdPatientModal) {
+                addIpdPatientModal.addEventListener("hidden.bs.modal", function () {
+                  if (symTypeSelect) symTypeSelect.clear();
+                  if (symTitleSelect) symTitleSelect.clear();
+                  const symptomsDescriptionTextarea = document.getElementById("symptoms_description");
+                  if (symptomsDescriptionTextarea) symptomsDescriptionTextarea.value = "";
+                });
+              }
+            });
+            </script>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    const addIpdPatientModal = document.getElementById("addIpdPatientModal");
+                    const closeButtons = addIpdPatientModal.querySelectorAll(".btn-close");
+                    const selectedPatientId = document.getElementById("selectedPatientId");
+                
+                    // Function to clear error messages and reset hidden input
+                    function clearModalData() {
+                        addIpdPatientModal.querySelectorAll(".error-messages").forEach(el => {
+                            el.textContent = ""; 
+                        });
+                
+                        if (selectedPatientId) {
+                            selectedPatientId.value = "";
+                        }
+                    }
+                
+                    // Attach click event to each close button
+                    closeButtons.forEach(button => {
+                        button.addEventListener("click", clearModalData);
+                    });
+                });
+
+                document.addEventListener("DOMContentLoaded", function () {
+                    function attachClearErrorListeners(formId) {
+                      const form = document.getElementById(formId);
+                      if (!form) {
+                        console.error(`Form with id ${formId} not found.`);
+                        return;
+                      }
+                      const fields = form.querySelectorAll("input, select, textarea");
+                      
+                      fields.forEach(field => {
+                        const eventType = field.tagName.toLowerCase() === "select" ? "change" : "input";
+                        field.addEventListener(eventType, function () {
+                          const errorSpan = document.getElementById(field.id + "_error");
+                          if (errorSpan) {
+                            errorSpan.textContent = "";
+                          }
+                        });
+                      });
+                    }
+                  
+                    attachClearErrorListeners("ipdForm");
+                    attachClearErrorListeners("addPatientForm");
+                  });
+
+</script>
+
+{% endblock content %}

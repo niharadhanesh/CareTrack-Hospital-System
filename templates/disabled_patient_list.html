@@ -1,0 +1,1716 @@
+{% extends base_template %}
+
+{% block content %}
+
+<style>
+    .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Main Content */
+    .main-content {
+        padding: 20px;
+        margin-left: 250px;
+        /* Offset for sidebar */
+        margin-right: 250px;
+        /* Adjust as per design */
+        min-height: 100vh;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        /* Subtle shadow for depth */
+        border-radius: 8px;
+    }
+
+    .card {
+        margin-bottom: 20px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .card-header h2 {
+        font-size: 1.5rem;
+        margin: 0;
+        color: #333;
+    }
+
+    .button-container {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        /* Ensure buttons wrap on smaller screens */
+    }
+
+    .button-container .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: #fff;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: #fff;
+    }
+
+    
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: #fff;
+    }
+
+    th,
+    td {
+        padding: 12px 15px;
+     
+        text-align: left;
+        font-size: 0.9rem;
+        word-wrap: break-word;
+    }
+
+    th {
+        background-color: #f8f9fa;
+        color: #333;
+        font-weight: bold;
+        
+    }
+
+    tr:nth-child(even) {
+        background-color: #f9f9f9;
+    }
+
+    tr:hover {
+        background-color: #f1f1f1;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 5px;
+    }
+
+    .action-btns button {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        
+        color: #fff;
+    }
+
+
+
+    .no-data {
+        text-align: center;
+        color: #888;
+        font-size: 1rem;
+    }
+
+    /* Modal Styling */
+    .modal-dialog {
+        max-width: 75%;
+        /* Reduced width for smaller modal */
+        margin: 0 auto;
+        /* Center the modal dialog */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        /* Ensure it takes up the full screen height */
+    }
+
+    .modal-content {
+        border-radius: 15px;
+        max-height: 70vh;
+        /* Reduce the height to prevent excessive vertical space */
+        overflow-y: auto;
+        width: 110%;
+        /* Take full width of the modal dialog */
+    }
+
+    .modal-header {
+        background-color: #343a40;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    .custom-close {
+        font-size: 1.5rem;
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .modal-body {
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .modal-body form {
+        padding: 20px;
+    }
+
+    .form-control-sm {
+        font-size: 0.9rem;
+    }
+
+    .btn-success {
+        font-size: 1.1rem;
+    }
+
+    .view-patient-btn {
+    padding: 2px 6px;
+    font-size: 14px;
+}
+
+/* mobile response starts */
+
+/* media screen for 1200  */
+
+
+@media (max-width: 1920px){
+    #disable_editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+@media (max-width: 2560px){
+    #disable_editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+
+@media (max-width: 1200px) {
+    /* Edit Patient Modal Styling */
+    #disable_editPatientModal .modal-dialog {
+        max-width: 75%; /* Reduced width for smaller modal */
+        margin: 0 auto; /* Center the modal dialog */
+        display: block; /* Use block instead of flex */
+        height: 60%; /* Ensure it takes up a portion of screen height */
+      
+    }
+    .modal-body {
+        max-height: 70vh; /* Adjust height to allow scrolling */
+        overflow-y: auto; /* Enables vertical scrolling */
+    }
+
+    #disable_editPatientModal .modal-content {
+        border-radius: 15px;
+        max-height: 70vh; /* Limit max height */
+        overflow-y: hidden; /* Enable scrolling */
+        width: 100%; /* Full width */
+    }
+
+    #disable_editPatientModal .modal-header {
+        background-color: #343a40;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    #disable_editPatientModal .modal-title {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    #disable_editPatientModal .custom-close {
+        font-size: 1.5rem;
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    #disable_editPatientModal .form-control-sm {
+        font-size: 0.9rem;
+    }
+
+    #disable_editPatientModal .btn-success {
+        font-size: 1.1rem;
+    }
+
+    #disable_editPatientModal .search-box .form-control {
+        width: 190%; /* Adjust width for mobile view */
+        font-size: 14px; /* Smaller font for smaller screens */
+        padding: 6px; /* Reduce padding for compact styling */
+    }
+    
+    #disable_editPatientModal .btn.btn-primary {
+        
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+       
+        margin-right: 12px;
+    }
+
+    #disable_editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+    .form-control-sm {
+    width: 100%; /* Ensure inputs take full width */
+    margin-bottom: 10px; /* Add spacing between fields */
+}
+
+
+
+}
+
+/* media for 1024 screen */
+@media (max-width: 1024px) {
+    /* Edit Patient Modal Styling */
+    #disable_editPatientModal .modal-dialog {
+        max-width: 85%; /* Adjusted width for better fit */
+        margin: 0 auto; /* Center the modal */
+        display: block; /* Use block instead of flex */
+        height: auto; /* Auto height for better responsiveness */
+        overflow-y: scroll; /* Allow scrolling */
+        top: 4%;
+    }
+    .modal-body {
+        max-height: 70vh; /* Adjust height to allow scrolling */
+        overflow-y: auto; /* Enables vertical scrolling */
+    }
+
+   
+
+
+
+
+
+
+/* Modal Body */
+#disable_editPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+    overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#disable_editPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#disable_editPatientModal .col-md-4, 
+#disable_editPatientModal .col-md-2,
+#disable_editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#disable_editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#disable_editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#disable_editPatientModal .btn-block {
+    width: 100%;
+}
+
+
+#disable_editPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 3px;
+        margin-right: 3px;
+    }
+
+    #disable_editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+
+
+
+
+@media (max-width: 320px) {
+      .patient-name-center {
+        text-align: center;
+    }
+    .modal-body .patient-photo{
+      align-items: center;
+    }
+    #disable_editPatientModal .col-md-4, 
+#disable_editPatientModal .col-md-2,
+#disable_editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+.form-control-sm {
+    width: 100%; /* Ensure inputs take full width */
+    margin-bottom: 10px; /* Add spacing between fields */
+}
+
+}
+
+
+
+
+
+
+
+/* media screen for 768 */
+
+@media (max-width: 768px) {
+
+    .patient-name-center {
+        text-align: center;
+    }
+
+    /* Close Button */
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 10px;  /* Space between title and close icon */
+    }
+
+
+
+
+
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .form-control-sm {
+        font-size: 1rem;  /* Slightly increased font size for input fields */
+    }
+
+    .btn-success {
+        font-size: 1.2rem;  /* Increased button size */
+    }
+
+    .button-container {
+        padding-left: 10%;
+    }
+
+    .search-box .form-control {
+        width: 230%; /* Adjust width for mobile view */
+        font-size: 14px; /* Smaller font for smaller screens */
+        padding: 6px; /* Reduce padding for compact styling */
+    }
+
+     /* Edit Patient Modal Mobile Styles */
+#disable_editPatientModal .modal-dialog {
+    width: 90%; /* Adjust width on mobile */
+    max-width: 100%;
+    top: 10%;
+}
+
+/* Modal Body */
+#disable_editPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+    overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#disable_editPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#disable_editPatientModal .col-md-4, 
+#disable_editPatientModal .col-md-2,
+#disable_editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#disable_editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#disable_editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#disable_editPatientModal .btn-block {
+    width: 100%;
+}
+
+
+
+#disable_editPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 3px;
+        margin-right: 3px;
+    }
+
+    #disable_editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+
+/* Header */
+#disable_editPatientModal .modal-header {
+    padding: 15px;
+    text-align: center;
+}
+
+/* Close Button */
+#disable_editPatientModal .custom-close {
+    font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#disable_editPatientModal #age {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#disable_editPatientModal .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+/* Form validation errors */
+#disable_editPatientModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+#disable-patient-details-content .row {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    /* Center the patient photo */
+    #disable-patient-details-content .col-md-4 {
+        order: -1; /* Moves the image to the top */
+    }
+
+    /* Ensure text remains stacked */
+    #disable-patient-details-content .col-md-8 {
+        width: 100%;
+    }
+
+    .modal-body {
+        max-height: 70vh; /* Adjust height to allow scrolling */
+        overflow-y: auto; /* Enables vertical scrolling */
+    }
+       
+
+}
+@media (max-width: 991px) {
+    
+
+.patient-name-center {
+    text-align: center;
+}
+
+}
+
+
+/* media for 820 screen */
+@media (max-width: 820px) {
+
+    .patient-name-center {
+        text-align: center;
+    }
+
+/* Close Button */
+.custom-close {
+    font-size: 1.7rem;  /* Increased size for the close button */
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 10px;  /* Space between title and close icon */
+}
+
+
+
+
+
+.custom-close {
+    font-size: 1.7rem;  /* Increased size for the close button */
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.form-control-sm {
+    font-size: 1rem;  /* Slightly increased font size for input fields */
+}
+
+.btn-success {
+    font-size: 1.2rem;  /* Increased button size */
+}
+
+.button-container {
+    padding-left: 10%;
+}
+
+.search-box .form-control {
+    width: 230%; /* Adjust width for mobile view */
+    font-size: 14px; /* Smaller font for smaller screens */
+    padding: 6px; /* Reduce padding for compact styling */
+}
+
+ /* Edit Patient Modal Mobile Styles */
+#disable_editPatientModal .modal-dialog {
+width: 90%; /* Adjust width on mobile */
+max-width: 100%;
+
+}
+
+/* Modal Body */
+#disable_editPatientModal .modal-body {
+padding: 0;
+flex: 1;
+display: flex;
+flex-direction: column; /* Stack form elements vertically */
+overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#disable_editPatientModal .row {
+display: flex;
+flex-direction: column; /* Stack columns vertically */
+justify-content: space-between;
+margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#disable_editPatientModal .col-md-4, 
+#disable_editPatientModal .col-md-2,
+#disable_editPatientModal .col-md-6 {
+flex: 1;
+min-width: 100%;  /* Expand to full width */
+padding-right: 10px;
+padding-left: 10px;
+box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#disable_editPatientModal .form-control-sm {
+font-size: 14px;
+padding: 10px;
+}
+
+/* Label Styles */
+#disable_editPatientModal label {
+font-size: 14px;
+}
+
+/* Submit Button */
+#disable_editPatientModal .btn-block {
+width: 100%;
+}
+
+/* Header */
+#disable_editPatientModal .modal-header {
+padding: 15px;
+text-align: center;
+}
+
+/* Close Button */
+#disable_editPatientModal .custom-close {
+font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#disable_editPatientModal #age {
+text-align: center;
+font-size: 14px;
+padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#disable_editPatientModal .required-label::after {
+content: "*";
+color: red;
+margin-left: 5px;
+}
+
+/* Form validation errors */
+#disable_editPatientModal .text-danger {
+font-size: 12px;
+margin-top: 5px;
+}
+
+
+/* Target only Disable Patient Details Modal */
+#disablePatientDetailsModalDialog {
+        max-width: 95%;
+        margin: 10px auto;
+        overflow-y: hidden;
+        overflow-x: hidden;
+    }
+
+    #disablePatientDetailsModalDialog .modal-header h5 {
+        font-size: 16px; /* Adjust title size */
+    }
+
+    #disablePatientDetailsModalDialog .modal-body {
+        padding: 10px;
+        overflow-y: scroll;
+    }
+
+    #disablePatientDetailsModalDialog .modal-body .row {
+        flex-direction: column; /* Stack elements on mobile */
+    }
+
+    #disablePatientDetailsModalDialog .col-md-8,
+    #disablePatientDetailsModalDialog .col-md-4 {
+        width: 100%; /* Make elements full width */
+        text-align: center;
+    }
+
+    #disablePatientDetailsModalDialog img {
+        width: 80px !important; /* Adjust patient image */
+        height: auto;
+    }
+
+    #disablePatientDetailsModalDialog .modal-body p {
+        font-size: 14px; /* Reduce font size */
+    }
+
+    #disablePatientDetailsModalDialog .edit-btn,
+    #disablePatientDetailsModalDialog .btn-danger {
+        font-size: 12px; /* Reduce button size */
+        padding: 4px 6px;
+    }
+
+    #disablePatientDetailsModalDialog .custom-close {
+        font-size: 18px;
+        padding: 5px;
+    }
+}
+
+
+
+/* media for 480 screen */
+
+@media (max-width: 480px) {
+
+
+
+
+/* Inputs & Form Controls */
+#disable_editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#disable_editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#disable_editPatientModal .btn-block {
+    width: 100%;
+}
+
+/* Header */
+#disable_editPatientModal .modal-header {
+    padding: 15px;
+    text-align: center;
+}
+
+/* Close Button */
+#disable_editPatientModal .custom-close {
+    font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#disable_editPatientModal #age {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#disable_editPatientModal .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+/* Form validation errors */
+#disable_editPatientModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+ 
+#disable_editPatientModal .form-control-sm {
+    width: 100%; /* Ensure inputs take full width */
+    margin-bottom: 10px; /* Add spacing between fields */
+}
+
+
+
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 10px;  /* Space between title and close icon */
+    }
+
+    .form-control-sm {
+        font-size: 1rem;  /* Slightly increased font size for input fields */
+    }
+
+    .btn-success {
+        font-size: 1.2rem;  /* Increased button size */
+    }
+
+    .button-container {
+        padding-left: 10%;
+    }
+
+    .search-box .form-control {
+        width: 100%; /* Adjust width for mobile view */
+        font-size: 14px; /* Smaller font for smaller screens */
+        padding: 6px; /* Reduce padding for compact styling */
+    }
+
+
+
+
+
+
+/* Target only Disable Patient Details Modal */
+#disablePatientDetailsModalDialog {
+        max-width: 95%;
+        margin: 10px auto;
+    }
+
+    #disablePatientDetailsModalDialog .modal-header h5 {
+        font-size: 16px; /* Adjust title size */
+    }
+
+    #disablePatientDetailsModalDialog .modal-body {
+        padding: 10px;
+    }
+
+    #disablePatientDetailsModalDialog .modal-body .row {
+        flex-direction: column; /* Stack elements on mobile */
+    }
+
+    #disablePatientDetailsModalDialog .col-md-8,
+    #disablePatientDetailsModalDialog .col-md-4 {
+        width: 100%; /* Make elements full width */
+        text-align: center;
+    }
+
+    #disablePatientDetailsModalDialog img {
+        width: 80px !important; /* Adjust patient image */
+        height: auto;
+    }
+
+    #disablePatientDetailsModalDialog .modal-body p {
+        font-size: 14px; /* Reduce font size */
+    }
+
+    #disablePatientDetailsModalDialog .edit-btn,
+    #disablePatientDetailsModalDialog .btn-danger {
+        font-size: 12px; /* Reduce button size */
+        padding: 4px 6px;
+    }
+
+    #disablePatientDetailsModalDialog .custom-close {
+        font-size: 18px;
+        padding: 5px;
+    }
+}
+
+
+
+
+
+
+
+
+
+/* Modal Content - Remove White Border */
+#disablePatientDetailsModal .modal-content {
+    width: 100%;
+    max-height: 95vh;
+    overflow-y: auto;
+
+    text-align: center;
+  
+    border: none !important; /* Remove border */
+    box-shadow: none !important; /* Remove shadow */
+}
+
+/* Modal Dialog - Ensure No Borders */
+#disablePatientDetailsModal .modal-dialog {
+    max-width: 120vw !important;
+    width: 75vw !important;
+    border: none !important; /* Remove any remaining border */
+    box-shadow: none !important;
+}
+
+
+
+/* Patient Photo - Move to Top Right */
+.patient-photo {
+    width: 170px;
+    min-width: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    top: 10px; /* Adjust as needed */
+    right: 20px; /* Adjust as needed */
+}
+
+/* Patient Info Section - Full Width */
+.patient-info {
+    width: 100%;
+    padding-right: 200px; /* Prevent content overlap with photo */
+}
+
+/* Info Grid */
+.info-grid {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 14px;
+    width: 100%;
+}
+
+/* Responsive Layout for Mobile */
+@media (max-width: 991px) {
+
+
+    .patient-photo {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin-bottom: 15px; /* Push image above content */
+    }
+
+    .patient-info {
+        padding-right: 0; /* Remove padding to prevent spacing issues */
+    }
+
+    .info-grid {
+        grid-template-columns: auto; /* Single column layout */
+    }
+
+    .info-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .info-row .text-muted {
+        text-align: left;
+    }
+    #disable-patient-details-content .row {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    /* Center the patient photo */
+    #disable-patient-details-content .col-md-4 {
+        order: -1; /* Moves the image to the top */
+    }
+
+    /* Ensure text remains stacked */
+    #disable-patient-details-content .col-md-8 {
+        width: 100%;
+    }
+}
+
+#patientTable thead th {
+    background-color: #f4f4f4 !important; /* Ensure this color is applied */
+    color: #333; /* Adjust text color if needed */
+}
+
+
+
+
+</style>
+
+<br>
+
+<div class="container-fluid">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2>Disabled Patient List</h2>
+            <a href="{% url 'patient' %}" class="btn btn-primary">Patient List</a> <!-- Redirect button -->
+        </div>
+        {% if page_obj %}
+        <div class="table-responsive">
+            <table class="table" id="patientTable">
+                <thead style="background-color: #f4f4f4;">
+                    <tr>
+                        <th onclick="sortTable(1, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                Patient Name <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+                        <th onclick="sortTable(2, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                Age <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+                        <th onclick="sortTable(3, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                Gender <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+                        
+                        <th onclick="sortTable(6, this)" class="sortable fw-bold" data-sort="desc" style="color: black;"
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                Phone Number <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+
+                        <th onclick="sortTable(4, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;">
+                                Guardian Name <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+                    
+                      
+                     
+                        <th onclick="sortTable(8, this)" class="sortable" data-sort="desc">
+                            <span style="display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; width: 50px;">
+                                Address <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                            </span>
+                        </th>
+                      
+                        <th>Action</th> <!-- Action column (not sortable) -->
+                    </tr>
+                </thead>
+                
+                
+                
+                <tbody>
+                    {% for patient in page_obj %}
+                    <tr>
+                        <td>{{ patient.name }}</td>
+                        <td>{{ patient.age }}</td>
+                        <td>{{ patient.gender }}</td>
+                        <td>{{ patient.phone_number }}</td>
+                        <td>{{ patient.guardian_name }}</td>
+                        <td>{{ patient.address }}</td>
+               
+                        <td class="text-center">
+                            <!-- Action Button -->
+                            <button class="btn btn-light btn-sm view-patient-btn" style="background: transparent; color: #343a40; border: none; padding: 5px;"  data-bs-toggle="modal"
+                                data-bs-target="#disablePatientDetailsModal{{ patient.id }}" title="View Details">
+                                <i class="fa fa-bars"></i>
+                            </button>
+                    
+                            <!-- Disable Patient Details Modal (Unique for Each Patient) -->
+                            <div class="modal fade" id="disablePatientDetailsModal{{ patient.id }}" tabindex="-1"
+                                aria-labelledby="disablePatientDetailsModalLabel{{ patient.id }}" aria-hidden="true">
+                                <div class="modal-dialog modal-lg modal-dialog-centered" id="disablePatientDetailsModalDialog">
+                                    <div class="modal-content">
+                    
+                                        <!-- Modal Header (Includes Footer Content) -->
+                                        <div class="modal-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                            <h5 class="modal-title">Disable Patient Details</h5>
+                                            <div class="d-flex gap-1 align-items-center">
+                                                <!-- Edit Button -->
+                                                <button type="button" class="btn  border-0 edit-btn me-1" data-bs-toggle="modal"
+                                                    data-bs-target="#disable_editPatientModal{{ patient.id }}" data-patient-id="{{ patient.id }}">
+                                                    <i class="fas fa-pencil-alt text-white fs-6"></i>
+                                                </button>
+                                        
+                                                <!-- Delete Button -->
+                                                <!-- Enable Patient Button -->
+                                                <button id="enable_patient_status" class="btn  btn-sm" data-patient-id="{{ patient.id }}">
+                                                    <i class="fa-solid fa-trash-can action-icon" style="color: #df3535; font-size: 15px;"></i>
+                                                </button>
+                                        
+                                                <!-- Close Button -->
+                                                <a href="{% url 'disabled_patient_list' %}">
+                                                    <button type="button" class="custom-close" data-bs-dismiss="modal" aria-label="Close">
+                                                        <span>&times;</span>
+                                                    </button>
+                                                </a>
+                                            </div>
+                                        </div>
+                    
+                                        <!-- Modal Body -->
+<div class="modal-body">
+    <div id="disable-patient-details-content" class="container">
+        <div class="row">
+            <!-- Patient Details (Left) -->
+            <div class="col-md-8">
+                <div class="p-3 d-flex flex-column text-start">
+                    <h5 class="text-dark fw-bold mb-3 patient-name-center">{{ patient.name }}</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <p><strong>Email:</strong> {{ patient.email }}</p>
+                            <p><strong>Gender:</strong> {{ patient.gender }}</p>
+                            <p><strong>Guardian:</strong> {{ patient.guardian_name }}</p>
+                            <p><strong>Marital Status:</strong> {{ patient.marital_status }}</p>
+                            <p><strong>Allergies:</strong> {{ patient.allergies }}</p>
+                            <p><strong>TPA ID:</strong> {{ patient.tpa_id }}</p>
+                            <p><strong>National ID:</strong> {{ patient.national_id }}</p>
+                            <p><strong>Dead:</strong> {{ patient.get_dead_display }}</p>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <p><strong>Phone:</strong> {{ patient.phone_number }}</p>
+                            
+                            <p><strong>Address:</strong> {{ patient.address }}</p>
+                            <p><strong>Blood Group:</strong> {{ patient.blood_group }}</p>
+                            <p><strong>TPA:</strong> {{ patient.tpa }}</p>
+                            <p><strong>Validity:</strong> {{ patient.tpa_validity }}</p>
+                            <p><strong>Alt. Number:</strong> {{ patient.alternative_number }}</p>
+                            <p><strong>Age:</strong> {{ patient.age }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Photo (Right) -->
+            <div class="col-md-4 text-center">
+                {% if patient.photo %}
+                <img src="{{ patient.photo.url }}" alt="Patient Photo" width="100">
+                {% else %}
+                <img src="/static/images/default-avatar.png" alt="Default Image" width="100">
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+                    
+                    
+                    
+                    
+                    
+                                    </div>
+                                </div>
+                            </div>
+                    
+                    
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+
+                </tbody>
+            </table>
+        </div>
+        <!-- Pagination Controls -->
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="text-muted">
+               
+            </div>
+            <nav>
+                <ul class="pagination" style="display: flex; align-items: center; gap: 5px;">
+                    <!-- Previous Button -->
+                    <li class="page-item {% if not page_obj.has_previous %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}"
+                            aria-label="Previous"
+                            style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; color: #6c757d; border: none;">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </li>
+        
+                    <!-- Current Page -->
+                    <li class="page-item active">
+                        <span class="page-link"
+                            style="padding: 4px 10px; font-size: 16px; min-width: 14px; text-align: center; background-color: gray; color: white; border-radius: 3px; border: 1px solid gray; line-height: 1.5;">
+                            {{ page_obj.number }}
+                        </span>
+                    </li>
+        
+        
+        
+                    <!-- Next Button -->
+                    <li class="page-item {% if not page_obj.has_next %}disabled{% endif %}">
+                        <a class="page-link"
+                            href="{% if page_obj.has_next %}?page={{ page_obj.next_page_number }}{% else %}#{% endif %}"
+                            aria-label="Next"
+                            style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; color: #6c757d; border: none;">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        {% else %}
+        <p class="text-center text-muted">No disabled patients found.</p>
+        {% endif %}
+    </div>
+</div>
+
+
+
+
+<!-- Modal for Editing Patient -->
+<div class="modal fade" id="disable_editPatientModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-focus="false" tabindex="-1" role="dialog" aria-labelledby="disable_editPatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="max-height: 92vh; overflow-y: auto;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="disable_editPatientModalLabel"><b>Disable Edit Patient</b></h5>
+                <a href="{% url 'disabled_patient_list' %}"><button type="button" class="custom-close"
+                    data-bs-dismiss="modal" aria-label="Close"> <span>&times;</span></button></a>
+            </div>
+            <div class="modal-body">
+                <form id="disable_editPatientForm" method="post" action="{% url 'update_disabled_patient' %}" enctype="multipart/form-data">
+
+                    {% csrf_token %}
+
+                    <div class="container-fluid">
+                        <br>
+
+                        <!-- Row 1: Name, Guardian Name -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="disable_edit_name" style="color: black;" class="fw-bold required-label">Name</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_name" name="disable_edit_name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="disable_edit_guardian_name" style="color: black;" class="fw-bold">Guardian Name</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_guardian_name" name="disable_edit_guardian_name">
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Gender, DOB, Age, Blood Group, Marital Status -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="disable_edit_gender" style="color: black;" class="fw-bold required-label">Gender</label>
+                                <select class="form-control form-control-sm" id="disable_edit_gender" name="disable_edit_gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_date_of_birth" style="color: black;" class="fw-bold required-label">DOB</label>
+                                <input type="date" class="form-control form-control-sm" id="disable_edit_date_of_birth" name="disable_edit_date_of_birth">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="disable_edit_age" style="color: black;" class="fw-bold">Age</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_age" name="disable_edit_age" readonly>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="disable_edit_blood_group" style="color: black;" class="fw-bold">Blood Group</label>
+                                <select class="form-control form-control-sm" id="disable_edit_blood_group" name="disable_edit_blood_group">
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_marital_status" style="color: black;" class="fw-bold">Marital Status</label>
+                                <select class="form-select form-select-sm" id="disable_edit_marital_status" name="disable_edit_marital_status">
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Widowed">Widowed</option>
+                                    <option value="Separated">Separated</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Not Specified">Not Specified</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_phone_number" style="color: black;" class="fw-bold required-label">Phone</label>
+                                <input type="tel" class="form-control form-control-sm" id="disable_edit_phone_number" name="disable_edit_phone_number">
+                            </div>
+                             <div class="col-md-4">
+                                <label for="disable_edit_email" style="color: black;" class="fw-bold">Email</label>
+                                <input type="email" class="form-control form-control-sm" id="disable_edit_email" name="disable_edit_email">
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Phone, Email, Address -->
+                        <div class="row">
+                            
+                           
+                            <div class="col-md-4">
+                                <label for="disable_edit_address" style="color: black;" class="fw-bold">Address</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_address" name="disable_edit_address">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_remarks" style="color: black;" class="fw-bold">Remarks</label>
+                                <input class="form-control form-control-sm" id="disable_edit_remarks" name="disable_edit_remarks"></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_allergies" style="color: black;" class="fw-bold">Allergies</label>
+                                <input class="form-control form-control-sm" id="disable_edit_allergies" name="disable_edit_allergies"></input>
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Barcode, Remarks, Allergies -->
+                        <div class="row">
+                          
+                        </div>
+
+                        <!-- Row 5: TPA Details -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="tpaSelect" style="color: black;" class="fw-bold">Select TPA:</label>
+                                <select id="disable_edit_tpa" name="disable_edit_tpa" class="form-select form-select-sm">
+                                    <option value="">Select</option>
+                                    {% for tpa in tpa_list %}
+                                    <option value="{{ tpa.name }}" {% if tpa.name.strip == disable_edit_tpa.strip %}selected{% endif %}>
+
+                                            {{ tpa.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="disable_edit_tpa_id" style="color: black;" class="fw-bold">TPA ID</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_tpa_id" name="disable_edit_tpa_id">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="disable_edit_tpa_validity" style="color: black;" class="fw-bold">TPA Validity</label>
+                                <input type="date" class="form-control form-control-sm" id="disable_edit_tpa_validity" name="disable_edit_tpa_validity">
+                            </div>
+                        </div>
+
+                        <!-- Row 6: National ID -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="disable_edit_national_id" style="color: black;" class="fw-bold required-label">National ID</label>
+                                <input type="text" class="form-control form-control-sm" id="disable_edit_national_id" name="disable_edit_national_id">
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                       
+                        <!-- Submit Button -->
+                          
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-end">
+                                <button type="submit" id="disable_id_save" class="btn btn-primary mt-6 p-2 d-flex align-items-center justify-content-center">
+                                    <i class="fa fa-check-circle mr-4"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <!-- Hidden Field for Patient ID -->
+                        <input type="hidden" id="disable_edit_patient_id" name="disable_edit_patient_id">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    function sortTable(columnIndex, element) {
+        var table = element.closest('table');
+        var tbody = table.querySelector('tbody');
+        var rows = Array.from(tbody.querySelectorAll('tr'));
+        var sortOrder = element.getAttribute('data-sort');
+        
+        rows.sort(function (rowA, rowB) {
+            var cellA = rowA.children[columnIndex].textContent.trim();
+            var cellB = rowB.children[columnIndex].textContent.trim();
+
+            if (!isNaN(cellA) && !isNaN(cellB)) {
+                cellA = Number(cellA);
+                cellB = Number(cellB);
+            }
+
+            return sortOrder === "asc" ? (cellA > cellB ? 1 : -1) : (cellA < cellB ? 1 : -1);
+        });
+
+        rows.forEach(row => tbody.appendChild(row));
+
+        // Toggle sort order
+        element.setAttribute("data-sort", sortOrder === "asc" ? "desc" : "asc");
+
+        // Update sort icon
+        var icons = table.querySelectorAll('.sort-icon');
+        icons.forEach(icon => icon.classList.replace('bi-caret-up-fill', 'bi-caret-down-fill'));
+        if (sortOrder === "asc") {
+            element.querySelector('.sort-icon').classList.replace('bi-caret-down-fill', 'bi-caret-up-fill');
+        }
+    }
+
+    function selectAllPatients(checkbox) {
+        document.querySelectorAll('tbody input[type="checkbox"]').forEach(chk => chk.checked = checkbox.checked);
+    }
+</script>
+
+
+
+
+
+
+
+
+<!-- JavaScript to handle button click and show patient details -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // 1️⃣ VIEW PATIENT DETAILS
+    document.querySelectorAll(".view-patient-btn").forEach(button => {
+        button.addEventListener("click", function () {
+            let patientId = this.getAttribute("data-patient-id");
+            let modalElement = document.getElementById("disablePatientDetailsModal");
+            let modalContent = document.getElementById("disable-patient-details-content");
+
+            if (patientId) {
+                // Show a loading message before fetching data
+                modalContent.innerHTML = `<p>Loading patient details...</p>`;
+
+                // Fetch patient details via AJAX
+                fetch(`/disable_patientdetail/${patientId}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Populate patient details with adjusted photo positioning
+                            modalContent.innerHTML = `
+                                <div class="modal-body">
+                                    <!-- Right Side - Patient Photo -->
+                                    <div class="patient-photo">
+                                        ${data.patient.photo 
+                                            ? `<img src="${data.patient.photo}" alt="Patient Photo" class="img-fluid rounded shadow">`
+                                            : `<p class="text-muted text-center">No Photo</p>` 
+                                        }
+                                    </div>
+
+                                    <!-- Left Side - Detailed Patient Info -->
+                                    <div class="patient-info">
+                                        <div class="info-grid">
+                                            ${generateText("Name", data.patient.name)}
+                                            ${generateText("Phone", data.patient.phone_number)}
+                                            ${generateText("Email", data.patient.email)}
+                                            ${generateText("Gender", data.patient.gender)}
+                                            ${generateText("Address", data.patient.address)}
+                                            ${generateText("Guardian", data.patient.guardian_name)}
+                                            ${generateText("Blood Group", data.patient.blood_group)}
+                                            ${generateText("Marital Status", data.patient.marital_status)}
+                                            ${generateText("Allergies", data.patient.allergies)}
+                                            ${generateText("TPA", data.patient.tpa)}
+                                            ${generateText("TPA ID", data.patient.tpa_id)}
+                                            ${generateText("Validity", data.patient.tpa_validity)}
+                                            ${generateText("National ID", data.patient.national_id)}
+                                            ${generateText("Alt. Number", data.patient.alternative_number)}
+                                            ${generateText("Dead", data.patient.dead)}
+                                            ${generateText("Age", data.patient.age)}
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+
+                            // Adjust modal size dynamically
+                            modalElement.querySelector(".modal-dialog").style.cssText = "min-width: 600px; max-width: 800px;";
+
+                            // Update the "Enable Patient" button's data-patient-id attribute
+                            const enableButton = document.getElementById("enable_patient_status");
+                            if (enableButton) {
+                                enableButton.setAttribute("data-patient-id", patientId);
+                            }
+                        } else {
+                            modalContent.innerHTML = `<p class="text-danger">Error loading details.</p>`;
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error fetching patient details:", error);
+                        modalContent.innerHTML = `<p class="text-danger">Failed to load patient details.</p>`;
+                    });
+
+                // Show the modal
+                let modal = new bootstrap.Modal(modalElement);
+                modal.show();
+            }
+        });
+    });
+
+    // 2️⃣ ENABLE PATIENT FUNCTIONALITY
+    const enableButton = document.getElementById("enable_patient_status");
+    if (enableButton) {
+        enableButton.addEventListener("click", function () {
+            const patientId = this.getAttribute("data-patient-id"); // Get the patient ID
+
+            if (!patientId) {
+                alert("No patient selected.");
+                return;
+            }
+
+            if (confirm("Are you sure you want to enable this patient?")) {
+                fetch("{% url 'enable_patient_status' %}", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}",
+                    },
+                    body: JSON.stringify({ patient_id: patientId }), // Send the patient ID in the request body
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            alert(data.message); // Show success message
+                            location.reload(); // Reload the page
+                        } else {
+                            alert(data.message); // Show error message
+                        }
+                    })
+                    .catch(error => {
+                        console.error("Error:", error);
+                        alert("An error occurred while enabling the patient.");
+                    });
+            }
+        });
+    }
+});
+
+// Helper function for structured text fields
+function generateText(label, value) {
+    return `
+        <div class="info-row">
+            <span class="fw-semibold">${label}:</span>
+            <span class="text-muted">${value || "-"}</span>
+        </div>
+    `;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+
+
+
+
+
+
+<!-- Add this before your custom script -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.querySelectorAll(".edit-btn").forEach(button => {
+    button.addEventListener("click", function () {
+        let patientId = this.getAttribute("data-patient-id");  // ✅ Corrected
+        console.log("Editing patient:", patientId);
+
+        if (!patientId) {
+            console.error("Patient ID is missing from the Edit button.");
+            return;
+        }
+
+        fetch(`/get_disabled_patient/${patientId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error("Error fetching patient details:", data.error);
+                    return;
+                }
+
+                document.getElementById("disable_edit_patient_id").value = data.disable_edit_id || "";
+                document.getElementById("disable_edit_name").value = data.disable_edit_name || "";
+                document.getElementById("disable_edit_guardian_name").value = data.disable_edit_guardian_name || "";
+                document.getElementById("disable_edit_gender").value = data.disable_edit_gender || "";
+                document.getElementById("disable_edit_date_of_birth").value = data.disable_edit_date_of_birth || "";
+                document.getElementById("disable_edit_age").value = data.disable_edit_age || "";
+                document.getElementById("disable_edit_blood_group").value = data.disable_edit_blood_group || "";
+                document.getElementById("disable_edit_marital_status").value = data.disable_edit_marital_status || "";
+                document.getElementById("disable_edit_phone_number").value = data.disable_edit_phone_number || "";
+                document.getElementById("disable_edit_email").value = data.disable_edit_email || "";
+                document.getElementById("disable_edit_address").value = data.disable_edit_address || "";
+                document.getElementById("disable_edit_remarks").value = data.disable_edit_remarks || "";
+                document.getElementById("disable_edit_allergies").value = data.disable_edit_allergies || "";
+                
+                document.getElementById("disable_edit_tpa_id").value = data.disable_edit_tpa_id || "";
+                document.getElementById("disable_edit_tpa_validity").value = data.disable_edit_tpa_validity || "";
+                document.getElementById("disable_edit_national_id").value = data.disable_edit_national_id || "";
+
+                // Set TPA dropdown value
+                const tpaSelect = document.getElementById("disable_edit_tpa");
+        if (tpaSelect) {
+            tpaSelect.value = data.disable_edit_tpa || ""; // ✅ Set stored value in dropdown
+        }
+
+                // Set Marital Status dropdown value
+                const maritalStatusSelect = document.getElementById("disable_marital_status");
+if (maritalStatusSelect) {
+    const storedValue = (data.disable_edit_marital_status || "Not Specified").trim(); // Trim spaces
+    let found = false;
+
+    for (let option of maritalStatusSelect.options) {
+        if (option.value.trim().toLowerCase() === storedValue.toLowerCase()) {
+            option.selected = true;
+            found = true;
+            break;
+        }
+    }
+
+    // If no match is found, default to "Not Specified"
+    if (!found) {
+        maritalStatusSelect.value = "Not Specified";
+    }
+}
+
+                console.log("Form fields updated successfully!");
+                $("#disable_editPatientModal").modal("show");
+            })
+            .catch(error => console.error("Error fetching patient details:", error));
+    });
+
+
+
+        // Handle form submission via AJAX
+        $("#disable_editPatientForm").submit(function (event) {
+            event.preventDefault();
+
+            let formData = $(this).serialize();
+
+            $.ajax({
+                url: "/update_disabled_patient/",
+                type: "POST",
+                data: formData,
+                headers: { "X-CSRFToken": "{{ csrf_token }}" },
+                success: function (response) {
+                    if (response.success) {
+                        alert("Patient details updated successfully!");
+                        location.reload();
+                    } else {
+                        alert("Failed to update patient details.");
+                    }
+                },
+                error: function () {
+                    alert("Error updating patient details.");
+                }
+            });
+        });
+    });
+</script>
+
+
+    
+    
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const closeModalBtn = document.getElementById("closeModalBtn");
+
+    closeModalBtn.addEventListener("click", function () {
+        console.log("Redirecting to disable patient list...");
+        window.location.href = "/disable_patient_list/"; // Update with your actual URL
+    });
+});
+
+</script>
+    
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+    
+
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends template_name %}
+{% block content %}
+<style>
+    body {
+        overscroll-behavior: none;
+        font-family: Arial, sans-serif;
+    }
+    .square-card {
+        aspect-ratio: 1 / 0.5; /* Makes the height equal to width */
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        border-radius: 5px; /* Optional rounded corners */
+        padding: 20px; /* Adjust spacing inside the card */
+        border: 2px solid #ddd; /* Light gray border */
+        transition: all 0.3s ease-in-out;
+    }
+    .square-card i {
+        font-size: 30px; /* Adjust icon size */
+        margin-bottom: 10px;
+    }
+    .square-card:hover {
+        background-color: #178066; /* Green background on hover */
+        color: white; /* Change text color to white */
+        border-color: #178066; /* Change border to match background */
+        cursor: pointer;
+    }
+    .card-link {
+        text-decoration: none; /* Remove default link styling */
+        display: block; /* Make the entire card clickable */
+    }
+    @media (max-width: 768px) {
+        .card-header h5 {
+            font-size: 1rem;
+        } 
+    }
+</style>
+<div class="container-fluid">
+    <div class="card mt-5">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: white;">
+            <h5 class="mb-2 mt-2">Single Module Billing</h5>
+        </div>
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <div class="square-card">
+                        <i class="far fa-calendar-check"></i>
+                        <h5>Appointment</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <div class="square-card">
+                        <i class="fas fa-stethoscope"></i>
+                        <h5>OPD</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <a href="{% url 'pathology_billing' %}" class="card-link">
+                        <div class="square-card">
+                            <i class="fas fa-flask"></i>
+                            <h5>Pathology</h5>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <div class="square-card">
+                        <i class="fas fa-microscope"></i>
+                        <h5>Radiology</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <div class="square-card">
+                        <i class="fas fa-tint"></i>
+                        <h5>Blood Issue</h5>
+                    </div>
+                </div>
+                <div class="col-sm-12 col-md-6 col-xl-4 mb-4">
+                    <div class="square-card">
+                        <i class="fas fa-tint"></i>
+                        <h5>Blood Component Issue</h5>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,1430 @@
+{% extends template_name %}
+
+{% block content %}
+    <head>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+
+
+<style>
+.main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap; /* Ensures children wrap on smaller screens */    
+    overflow-x: hidden;
+    color: black;
+}
+.main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+}
+
+.card-options {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    @media (max-width: 480px) {
+        .card-options {
+            flex-direction: column;
+            align-items: center;
+        }
+        .option {
+            width: 100%;
+        }
+    }
+
+    .card-options .inventory-option {
+        padding: 10px;
+        border-radius: 5px;
+        text-align: center;
+        cursor: pointer;
+        display: inline-block;
+    }
+    .card-options .inventory-option a {
+        text-decoration: none;
+        color: black;
+        font-weight: bold;
+    }
+    .card-options .inventory-option:hover {
+        color: #178066;
+    }
+    .card-options .inventory-option.active {
+        background-color: #178066 !important;
+        color: white !important;
+    }
+    .card-options .inventory-option.active a {
+        color: white !important;
+    }
+
+    .inventory-heading {
+        font-size: 22px;
+        font-weight: bold;
+        color: #333;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 10px 0;
+    }
+
+
+    /* Form */
+    .filter-form {
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    /* Dropdown */
+    .duration-dropdown {
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        background: #fff;
+        cursor: pointer;
+        min-width: 220px;
+    }
+
+    .duration-dropdown:focus {
+        outline: none;
+    }
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    /* Date Range Inputs */
+    .date-range {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .date-input {
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        width: 180px;
+        border: 2px solid #ddd;
+    }
+    .date-input:hover{
+        outline: none;
+    }
+
+   
+    /* Search Button */
+    .search-btn {
+        background-color:#007bff;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: bold;
+    }
+
+    .search-btn:hover {
+        background-color:#007bff;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .filter-form {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .duration-dropdown, .date-input {
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .date-range {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .search-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .filter-container {
+            padding: 10px;
+        }
+
+        .filter-form {
+            gap: 8px;
+        }
+
+        .duration-dropdown, .date-input {
+            font-size: 14px;
+            padding: 8px;
+        }
+
+        .search-btn {
+            padding: 8px;
+            font-size: 14px;
+        }
+    }
+    .card-mid {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: #f8f9fa;
+        margin-bottom: 30px;
+        margin-top: 20px;
+        border-radius: 5px;
+        box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+        gap: 10px; /* Optional for spacing between items */
+    }
+
+
+        #searchInput {
+        flex: 1; /* Takes up available space */
+        max-width: 650px; /* Sets a maximum width */
+        min-width: 140px; /* Sets a minimum width */
+        border-radius: 5px;
+        font-size: 14px;
+        height: 36px;
+        padding: 2px 8px;
+        background-color: white;
+    }
+
+    .card-mid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px;
+    }
+
+    /* Input field should take full width on small screens */
+    .search-box {
+        flex: 1;
+        min-width: 200px;
+        max-width: 400px;
+    }
+
+    /* Align icons and dropdown properly */
+    .actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    /* Dropdown styling */
+    .records-dropdown {
+        padding: 6px;
+        font-size: 14px;
+    }
+
+    /* Icons size */
+    .icon-large {
+        font-size: 24px;
+        cursor: pointer;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .card-mid {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .actions {
+            justify-content: center;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .actions {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .records-dropdown {
+            width: 100%;
+            text-align: center;
+        }
+
+        .icon-large {
+            font-size: 20px;
+        }
+    }
+
+
+        .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .responsive-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 400px; /* Ensures a minimum width for better readability */
+    }
+
+    .responsive-table th, .responsive-table td {
+        padding: 14px 8px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid rgb(223, 223, 223);
+    }
+
+    .responsive-table th {
+        background-color: #f4f4f4;
+        border-bottom: 2px solid rgb(218, 218, 218);
+    }
+    .pagination1 {
+        display: flex;
+        justify-content: right;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 16px;
+    }
+
+    .page-item1 {
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
+
+    .page-item1.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .page-item1 a {
+        padding: 8px 8px;
+        color: #4d4d4d;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+
+    .page-item1 a:focus {
+        outline: none;
+    }
+
+    .page-item1 i {
+        font-size: 18px;
+    }
+
+    /* Remove dots */
+    .page-item1 .bi {
+        display: inline-block;
+        margin: 0;
+    }
+
+    /* Dropdown Styling */
+    .records-dropdown {
+        padding: 5px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #fff;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+
+    /* Responsive for Small Screens */
+    @media (max-width: 768px) {
+        .records-container {
+            flex-direction: column;
+            align-items: flex-start;
+            font-size: 14px;
+        }
+
+        .records-dropdown {
+            width: 100%;
+        }
+    }
+
+    /* Responsive Styles */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 90%; /* Modal width for mobile */
+        max-height: 95vh; /* Allow the modal to take up more space on small screens */
+        height: auto; /* Allow the height to adjust dynamically based on content */
+        overflow-y: scroll; /* Enable scrolling inside the modal */
+    }
+
+
+    .modal-footer1 {
+        flex-direction: column !important; /* Stack buttons vertically */
+        gap: 10px !important; /* Add spacing between buttons */
+    }
+
+    .modal-footer1 button {
+        width: 100% !important; /* Make buttons full-width */
+    }
+}
+
+@media (max-width: 768px) { /* Adjust the max-width value as needed */
+    .main-container {
+        flex-direction: column; /* Stack contents vertically on smaller screens */
+    }
+    .main-card {
+        width: 100%; /* Take full width */
+        margin: 0; /* Remove side margins */
+    }
+}
+
+@media (max-width: 568px) {
+    .charges {
+        width: 90%; /* Take up most of the viewport width */
+        max-width: none; /* Remove hard cap on width */
+    }
+}
+
+.duration-dropdown {
+    appearance: auto !important; /* Ensure browser default dropdown styling */
+    -webkit-appearance: auto !important;
+    -moz-appearance: auto !important;
+}
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 15px; 
+}
+
+.actions a {
+    margin-left: 10px;
+}
+
+</style>
+
+<div class="main-container">
+    <div class="main-card">
+        <div class="card-head">
+            <h5>Inventory</h5>
+        </div>
+        <div class="card-options">
+            <div class="inventory-option left" data-inventory="stock" data-url="{% url 'inventory_stock_report' %}" onclick="changeActiveState('stock')">
+                <a href="#"><i class="fa-solid fa-file-lines"></i> Inventory Stock Report</a>
+            </div>
+            <div class="inventory-option center" data-inventory="item" data-url="{% url 'inventory_item_report' %}" onclick="changeActiveState('item')">
+                <a href="#"><i class="fa-solid fa-file-lines"></i> Inventory Item Report</a>
+            </div>
+            <div class="inventory-option right" data-inventory="issue" data-url="{% url 'inventory_issue_report' %}" onclick="changeActiveState('issue')">
+                <a href="#"><i class="fa-solid fa-file-lines"></i> Inventory Issue Report</a>
+            </div>
+        </div>
+        
+            <div class="inventory-section">
+            <hr>
+            <h3 class="inventory-heading">Inventory Issue Report</h3>
+            <hr>
+
+            <div class="filter-container">
+                <form class="filter-form" method="POST">
+                    {% csrf_token %}
+                    <label><strong>Time Duration:</strong> </label>
+                    <select name="duration" class=" form-control search-box duration-dropdown" id="durationSelect">
+                        <option selected disabled>Select</option>
+                        <option value="today" {% if request.POST.duration == "today" %}selected{% endif %}>Today</option>
+                        <option value="This week" {% if request.POST.duration == "This week" %}selected{% endif %}>This week</option>
+                        <option value="Last week" {% if request.POST.duration == "Last week" %}selected{% endif %}>Last week</option>
+                        <option value="This month" {% if request.POST.duration == "This month" %}selected{% endif %}>This month</option>
+                        <option value="Last month" {% if request.POST.duration == "Last month" %}selected{% endif %}>Last month</option>
+                        <option value="Last 3 months" {% if request.POST.duration == "Last 3 months" %}selected{% endif %}>Last 3 months</option>
+                        <option value="Last 6 months" {% if request.POST.duration == "Last 6 months" %}selected{% endif %}>Last 6 months</option>
+                        <option value="Last 12 months" {% if request.POST.duration == "Last 12 months" %}selected{% endif %}>Last 12 months</option>
+                        <option value="This year" {% if request.POST.duration == "This year" %}selected{% endif %}>This year</option>
+                        <option value="Last year" {% if request.POST.duration == "Last year" %}selected{% endif %}>Last year</option>
+                        <option value="period" {% if request.POST.duration == "period" %}selected{% endif %}>Period</option>
+                    </select>
+                    <div class="date-range" id="dateRange" {% if request.POST.duration == "period" %}style="display: block;"{% else %}style="display: none;"{% endif %}>
+                        <label><strong>Date From:</strong> </label>
+                        <input type="date" name="from_date" id="fromDate" class="date-input form-control search-box" placeholder="From" value="{{ request.POST.from_date }}">
+                        <label><strong>Date To:</strong></label>
+                        <input type="date" name="to_date" id="toDate" class="date-input form-control search-box" placeholder="To" value="{{ request.POST.to_date }}">
+                    </div>
+                    <button type="submit" class="search-btn">
+                        <i class="fa-solid fa-search"></i> Search
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card-mid">
+            <input type="text" id="searchInput" class="form-control search-box" placeholder="Search..." onkeyup="filterTable()">
+            
+            <div class="actions">
+                <select id="recordsPerPage" class="records-dropdown">
+                    <option value="50" hidden>50</option> <!-- Hidden initially -->
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="all">All</option>
+                </select>
+                <a href="" onclick="exportToPDF('unitTable', 'Inventory Issue Report')">
+                    <i class="fa fa-file-pdf icon-large"></i>
+                </a>
+        
+                <a href="" onclick="exportToExcel('unitTable', 'Inventory Issue Report')">
+                    <i class="fa fa-file-excel icon-large"></i>
+                </a>
+        
+                <a href="" onclick="printTable('unitTable')" id="printButton">
+                    <i class="fa fa-print icon-large"></i>
+                </a>
+            </div>
+        </div>
+        
+        <div class="table-container table-responsive">
+            <table class="responsive-table"  id="unitTable">
+                <thead>
+                    <tr>
+                        <th>Item
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                
+                        <th>Category
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                
+                        <th>Issue Return
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                
+                        <th>Issue To
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                
+                        <th>Issue By
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                
+                        <th>Quantity
+                            <button onclick="sortTable()" class="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer; color: #949494;">
+                                <i class="sortIcon bi bi-caret-down-fill"></i>
+                            </button>
+                        </th>
+                    </tr>
+                </thead>
+                                <tbody>
+                    {% if issuelist %}
+                        {% for i in issuelist %}
+                        <tr>
+                            <td>{{ i.item.item }}</td>
+                            <td>{{ i.item_category }}</td>
+                            <td>{{ i.return_date |date:"d-m-Y" }}</td>
+                            <td>{{ i.issue_to }}</td>
+                            <td>{{ i.issue_by }}</td>
+                            <td>{{ i.quantity }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" style="text-align: center;">No Data Available</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table> 
+        </div>
+
+<!-- PAGINATION -->
+            <nav aria-label="Page navigation">
+                <div class="pagination1 d-flex align-items-center">
+                    <!-- Left Arrow -->
+                    {% if issuelist.has_previous %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ issuelist.previous_page_number }}">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Current Page Number -->
+                    <div class="page-number">
+                        <span style="margin: 0px 10px;">{{ issuelist.number }}</span>
+                    </div>
+
+                    <!-- Right Arrow -->
+                    {% if issuelist.has_next %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ issuelist.next_page_number }}">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                    </div>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const dropdown = document.getElementById("recordsPerPage");
+    const urlParams = new URLSearchParams(window.location.search);
+    let recordsValue = urlParams.get("records");
+
+    if (!recordsValue) {
+        dropdown.selectedIndex = 0; // Show first option visually but don't apply it
+    } else {
+        dropdown.value = recordsValue; // Apply selected value from URL
+    }
+
+    dropdown.addEventListener("change", function () {
+        const selectedValue = this.value;
+        if (!selectedValue) return; // Ignore invalid selections
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("records", selectedValue);
+        url.searchParams.set("page", 1); // Reset to first page
+        window.location.href = url.toString(); // Reload the page
+    });
+});
+
+</script>
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let selectedOption = localStorage.getItem("selectedInventoryOption");
+
+    if (selectedOption) {
+        document.querySelectorAll(".inventory-option").forEach(option => {
+            option.classList.toggle("active", option.getAttribute("data-inventory") === selectedOption);
+        });
+    }
+});
+
+function changeActiveState(option) {
+    // Remove active class from all options
+    document.querySelectorAll(".inventory-option").forEach(el => el.classList.remove("active"));
+
+    // Add active class to the selected option
+    const selectedOption = document.querySelector(`.inventory-option[data-inventory="${option}"]`);
+    if (selectedOption) {
+        selectedOption.classList.add("active");
+        
+        // Store the selected option in localStorage
+        localStorage.setItem("selectedInventoryOption", option);
+
+        // Redirect to the corresponding page
+        const url = selectedOption.getAttribute("data-url");
+        if (url) {
+            window.location.href = url;
+        }
+    }
+}
+
+
+
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        let durationSelect = document.getElementById("durationSelect");
+        let dateRangeDiv = document.getElementById("dateRange");
+
+        function toggleDateRange() {
+            if (durationSelect.value === "period") {
+                dateRangeDiv.style.display = "flex";
+            } else {
+                dateRangeDiv.style.display = "none";
+            }
+        }
+
+        durationSelect.addEventListener("change", toggleDateRange);
+
+        // Ensure visibility is correct when the page loads
+        toggleDateRange();
+    });
+
+
+</script>
+
+
+
+
+
+<!-- Live validation -->
+<script>
+// Function to check if the charge name already exists using AJAX
+const form = document.querySelector("#formAdd");
+const chargeName = document.querySelector("#chargeName");
+const errorMessage = document.querySelector("#error-messageAdd");
+let timeoutId; // Used for debouncing
+
+chargeName.addEventListener("keyup", () => {
+clearTimeout(timeoutId); // Reset debounce timer
+
+timeoutId = setTimeout(() => {
+const chargeNameVal = chargeName.value.trim();
+console.log("Entered Value:", chargeNameVal);
+
+if (chargeNameVal.length === 0) {
+    // Reset validation if input is empty
+    chargeName.classList.remove("is-invalid");
+    errorMessage.style.display = "none";
+    form.dataset.invalid = "false";
+    return;
+}
+
+fetch(`/check_charges?name=${encodeURIComponent(chargeNameVal)}`)
+    .then((res) => {
+        if (!res.ok) throw new Error("Network error occurred");
+        return res.json();
+    })
+    .then((data) => {
+        console.log("Response Data:", data);
+
+        if (data.error) {
+            chargeName.classList.add("is-invalid");
+            errorMessage.style.display = "block";
+            errorMessage.innerHTML = `<p>${data.error}</p>`;
+            form.dataset.invalid = "true"; // Track invalid state
+        } else {
+            chargeName.classList.remove("is-invalid");
+            errorMessage.style.display = "none";
+            form.dataset.invalid = "false";
+        }
+    })
+    .catch((error) => {
+        console.error("Error:", error);
+        errorMessage.style.display = "block";
+        errorMessage.innerHTML = `<p>Something went wrong. Please try again later.</p>`;
+    });
+},); // Debounce delay (500ms)
+});
+
+// Prevent form submission if validation fails
+form.addEventListener("submit", (event) => {
+if (form.dataset.invalid === "true") {
+event.preventDefault();
+}
+});
+
+
+
+</script>
+
+
+<script>
+
+function validateEditUnitType(unitId) {
+const chargeInput = document.querySelector(`#chargeName${unitId}`);
+const errorMessage = document.querySelector(`#error-messageEdit${unitId}`);
+const editForm = document.querySelector(`#formEdit${unitId}`);
+
+chargeInput.addEventListener("keyup", () => {
+    const chargeVal = chargeInput.value.trim();
+
+    // Check if the input is empty
+    if (!chargeVal) {
+        chargeInput.classList.add("is-invalid");
+        errorMessage.style.display = "block";
+        errorMessage.textContent = "Unit Type cannot be empty.";
+        return;
+    }
+
+    // Remove any previous error state
+    chargeInput.classList.remove("is-invalid");
+    errorMessage.style.display = "none";
+
+    // Make AJAX request to check if the unit type exists
+    fetch(`/validate_charges?name=${encodeURIComponent(chargeVal)}&exclude_id=${unitId}`)
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.error) {
+                // Unit type already exists
+                chargeInput.classList.add("is-invalid");
+                errorMessage.style.display = "block";
+                errorMessage.textContent = data.error;
+            } else {
+                // Unit type is valid
+                chargeInput.classList.remove("is-invalid");
+                errorMessage.style.display = "none";
+            }
+        })
+        .catch((error) => {
+            console.error("Error during fetch:", error);
+        });
+});
+editForm.addEventListener("submit", (event) => {
+        if (errorMessage.style.display === "block") {
+            event.preventDefault(); // Stop form submission
+        }
+});
+}
+
+</script>
+
+<script>
+$(document).ready(function () {
+// Function to load Charge Categories based on Charge Type selection
+function loadChargeCategories(chargeTypeId, chargeCategoryDropdown, preselectedCategoryId = null) {
+chargeCategoryDropdown.empty().append('<option value="" disabled>Select Charge Category</option>');
+if (chargeTypeId) {
+    $.ajax({
+        url: "{% url 'get_charge_categories' %}",  // Ensure this URL is correct
+        data: { charge_type_id: chargeTypeId },
+        success: function (data) {
+            data.forEach(function (category) {
+                const isSelected = preselectedCategoryId == category.id ? 'selected' : '';
+                chargeCategoryDropdown.append(`<option value="${category.id}" ${isSelected}>${category.name}</option>`);
+            });
+        },
+        error: function () {
+            alert('Error fetching charge categories');
+        }
+    });
+}
+}
+
+// Handle Add Section
+const addChargeTypeDropdown = $('#addChargeType');
+const addChargeCategoryDropdown = $('#addChargeCategory');
+
+addChargeTypeDropdown.on('change', function () {
+const selectedChargeTypeId = $(this).val();
+loadChargeCategories(selectedChargeTypeId, addChargeCategoryDropdown);
+});
+
+// Handle Edit Section for each row
+$('.editChargeType').each(function () {
+const chargeTypeDropdown = $(this);
+const rowId = chargeTypeDropdown.attr('id').split('-')[1]; // Extract row ID
+const chargeCategoryDropdown = $(`#editChargeCategory-${rowId}`);
+const preselectedCategoryId = chargeCategoryDropdown.data('preselected-id');
+
+// Load categories if a charge type is already selected
+if (chargeTypeDropdown.val()) {
+    loadChargeCategories(chargeTypeDropdown.val(), chargeCategoryDropdown, preselectedCategoryId);
+}
+
+// On change of Charge Type, update Charge Category
+chargeTypeDropdown.on('change', function () {
+    const selectedChargeTypeId = $(this).val();
+    loadChargeCategories(selectedChargeTypeId, chargeCategoryDropdown);
+});
+});
+});
+
+
+</script>
+
+
+<script>
+// Wait until the document is ready
+document.addEventListener("DOMContentLoaded", function() {
+    // Get the apply button
+    const applyBtn = document.getElementById("applyBtn");
+
+    // Attach a click event listener to the button
+    applyBtn.addEventListener("click", function() {
+        // Get the value from the first input field (Health Insurance)
+        const healthInsuranceValue = document.getElementById("healthInsurance5").value;
+
+        // If the first input field has a value
+        if (healthInsuranceValue) {
+            // Select all input fields by class
+            const inputFields = document.querySelectorAll('.health-insurance input');
+
+            // Loop through each input field and apply the value
+            inputFields.forEach(function(input) {
+                // If the input field is empty, set the value
+                if (!input.value) {
+                    input.value = healthInsuranceValue;
+                }
+            });
+        }
+    });
+});
+</script>
+
+
+<script>
+const applyToAllButton = document.getElementById('applyToAll');
+if (applyToAllButton && !applyToAllButton.hasAttribute('listener-added')) {
+    applyToAllButton.addEventListener('click', function () {
+        const container = document.querySelector('.bordered');
+        if (container) {
+            let sourceValue = '';
+            const inputFields = container.querySelectorAll('.form-control');
+
+            inputFields.forEach(input => {
+                if (input.value.trim() !== '' && sourceValue === '') {
+                    sourceValue = input.value; // Use the first non-empty value
+                }
+            });
+
+            if (sourceValue !== '') {
+                inputFields.forEach(input => {
+                    input.value = sourceValue;
+                });
+            } else {
+                alert('Please enter data in at least one field!');
+            }
+        } else {
+            console.error('Container not found!');
+        }
+    });
+
+    applyToAllButton.setAttribute('listener-added', 'true');
+}
+
+</script>
+
+
+<!-- Apply to all button  -->
+<script>
+document.getElementById('applyToAll').addEventListener('click', function () {
+    // Ensure we select the correct container
+    const container = document.querySelector('.bordered');
+    
+    if (container) {
+        // Find the first non-empty input field in the container
+        let sourceValue = '';
+        const inputFields = container.querySelectorAll('.form-control');
+        
+        inputFields.forEach(input => {
+            if (input.value.trim() !== '' && sourceValue === '') {
+                sourceValue = input.value; // Use the first non-empty value
+            }
+        });
+
+        // If a non-empty sourceValue was found, apply it to all fields
+        if (sourceValue !== '') {
+            inputFields.forEach(input => {
+                input.value = sourceValue;
+            });
+        } else {
+            alert('Please enter data in at least one field!');
+        }
+    } else {
+        console.error('Container not found!');
+    }
+});
+</script>
+
+
+
+<!-- Delete popup -->
+<script>
+function confirmDelete(event) {
+    // Prevent the default behavior of the link
+    event.preventDefault();
+
+    // Show a confirmation dialog
+    const userConfirmed = confirm("Are you sure you want to delete this item?");
+    
+    // If the user clicked "OK", navigate to the href
+    if (userConfirmed) {
+        window.location.href = event.target.closest('a').href;
+    }
+    
+    // If "Cancel", do nothing
+    return false;
+}
+</script>
+<!-- tax % edit -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Find all tax category select elements
+    const taxCategorySelects = document.querySelectorAll('[id^="taxCat"]');
+
+    taxCategorySelects.forEach(select => {
+        // Get the associated input field by matching the ID suffix
+        const inputId = select.id.replace('taxCat', 'tax');
+        const taxInput = document.getElementById(inputId);
+
+        // Function to update the tax input field
+        const updateTaxInput = () => {
+            const selectedOption = select.options[select.selectedIndex];
+            const percentage = selectedOption.getAttribute('data-percentage');
+            taxInput.value = percentage ? percentage : '';
+        };
+
+        // Add change event listener to each select
+        select.addEventListener('change', updateTaxInput);
+
+        // Initial update (if a tax category is pre-selected)
+        if (select.value) {
+            updateTaxInput();
+        }
+    });
+});
+</script>
+
+
+<!-- Update tax percentage -->
+<script>
+function updateTaxPercentage() {
+    var select = document.getElementById('taxCategory');
+    var taxInput = document.getElementById('tax');
+    var selectedOption = select.options[select.selectedIndex];
+    
+    // Get the percentage from the selected option
+    var percentage = selectedOption.getAttribute('data-percentage');
+    
+    // Set the input field value to the percentage
+    taxInput.value = percentage;
+}
+</script>
+
+
+
+<!-- Print -->
+<!-- <script>
+function printTable(tableId) {
+    const table = document.getElementById(tableId);
+
+    // Temporarily hide the sort buttons and icons, not the last column (Available Quantity)
+    const sortButtons = table.querySelectorAll(".sortButton");
+    const sortIcons = table.querySelectorAll(".sortIcon");
+    
+    sortButtons.forEach(button => button.classList.add("hidden-for-print"));
+    sortIcons.forEach(icon => icon.classList.add("hidden-for-print"));
+
+    // Add print styles dynamically
+    const printStyle = document.createElement("style");
+    printStyle.innerHTML = `
+        @media print {
+            body * { visibility: hidden; } /* Hide all content */
+            #${tableId}, #${tableId} * { visibility: visible; } /* Show only the table */
+            #printTitle { 
+                visibility: visible; 
+                position: absolute; 
+                top: 0; 
+                left: 50%; 
+                transform: translateX(-50%); 
+                margin: 0 0 10px 0; 
+                font-size: 18px; 
+                text-align: center; 
+            }
+            #${tableId} { 
+                position: absolute; 
+                top: 40px; 
+                left: 0; 
+                width: 100%; 
+                border-collapse: collapse; 
+            }
+            th, td { 
+                border: 1px solid #000; 
+                padding: 8px; 
+                text-align: left; 
+            }
+            .hidden-for-print { display: none !important; } /* Hide sort buttons and icons during print */
+        }
+    `;
+    document.head.appendChild(printStyle);
+
+    // Add a title for the print
+    const printTitle = document.createElement("h1");
+    printTitle.id = "printTitle";
+    printTitle.textContent = "Inventory Issue Report";
+    table.parentElement.insertBefore(printTitle, table);
+
+    // Trigger the print
+    window.print();
+
+    // Cleanup: Remove the print styles and temporary elements
+    printStyle.remove();
+    printTitle.remove();
+    sortButtons.forEach(button => button.classList.remove("hidden-for-print"));
+    sortIcons.forEach(icon => icon.classList.remove("hidden-for-print"));
+}
+
+
+</script> -->
+
+<script>
+    
+    // Print Functionality
+    /*document.getElementById('printButton').addEventListener('click', function() {
+        const printContents = document.querySelector('table').outerHTML;
+        const printWindow = window.open('', '', 'height=600,width=800');
+        printWindow.document.write('<html><head><title>Product List</title></head><body>');
+        printWindow.document.write('<h1 style="text-align: center; color: #333;">Product List</h1>');  // Add heading here
+        printWindow.document.write(printContents);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.print();
+    });*/
+    document.getElementById('printButton').addEventListener('click', function (event) {
+    event.preventDefault(); // Prevent the page from refreshing
+
+    // Clone the table to avoid modifying the original
+    const tableClone = document.getElementById('unitTable').cloneNode(true);
+
+    // Open a new print window
+    const printWindow = window.open('', '', 'height=900,width=1200');
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Inventory Issue Report</title>
+            <style>
+                @media print {
+                    body { font-family: Arial, sans-serif; text-align: center; }
+                    h1 { font-size: 26px; font-weight: bold; margin-bottom: 20px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 22px; }
+                    table, th, td { border: 3px solid black; }
+                    th, td { padding: 15px; text-align: center; }
+                    th { background-color: #f2f2f2; font-size: 24px; font-weight: bold; }
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Inventory Issue Report</h1>
+            ${tableClone.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.print();
+});
+
+</script>
+
+
+
+<!-- PDF Export -->
+<script>
+async function exportToPDF(tableID, filename = 'Inventory Issue Report') {
+    const { jsPDF } = window.jspdf; // Use jsPDF from the library
+    let pdf = new jsPDF(); // Create a new PDF instance
+
+    // Add a title to the PDF
+    const title = "Inventory Issue Report"; // Change this to your desired heading
+    pdf.setFontSize(16);
+    pdf.text(title, 105, 10, { align: "center" }); // Center the title on the page
+
+    // Get the table element
+    let table = document.getElementById(tableID);
+
+    // Extract table rows and include all columns
+    let headers = [];
+    let data = [];
+    let rows = table.rows;
+
+    // Get the headers (including all columns)
+    for (let cell of rows[0].cells) {
+        headers.push(cell.innerText.trim());
+    }
+
+    // Get the rows (including all columns)
+    for (let i = 1; i < rows.length; i++) {
+        let rowData = [];
+        for (let j = 0; j < rows[i].cells.length; j++) {
+            rowData.push(rows[i].cells[j].innerText.trim());
+        }
+        data.push(rowData);
+    }
+
+    // Use autoTable to add the table to the PDF
+    pdf.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20, // Adjust starting Y position (below the title)
+    });
+
+    // Ensure filename doesn't contain illegal characters
+    filename = filename.replace(/[^a-zA-Z0-9]/g, "_"); // Replace spaces, special characters with underscores
+
+    // Save the PDF with the modified filename
+    let pdfFileName = `${filename}.pdf`;  // The default filename will be "Stock List.pdf"
+    pdf.save(pdfFileName);
+}
+
+</script>
+
+
+<!-- Excel Export -->
+<script>
+function exportToExcel(tableID, filename = '') {
+    let table = document.getElementById(tableID);
+    let clonedTable = table.cloneNode(true);
+    let rows = clonedTable.rows;
+
+    for (let i = 1; i < rows.length; i++) { // Skip header row
+        let taxCell = rows[i].cells[4]; // Tax column
+        let standardChargeCell = rows[i].cells[5]; // Standard Charge column
+        let availableQuantityCell = rows[i].cells[6]; // Available Quantity column
+        let dateCell = rows[i].cells[2]; // Date column
+        let issuedByCell = rows[i].cells[3]; // Issued By column
+
+        // Ensure only numeric columns are formatted
+        if (taxCell && !isNaN(taxCell.textContent)) {
+            taxCell.textContent = parseFloat(taxCell.textContent || 0).toFixed(2);
+        }
+        if (standardChargeCell && !isNaN(standardChargeCell.textContent)) {
+            standardChargeCell.textContent = parseFloat(standardChargeCell.textContent || 0).toFixed(2);
+        }
+        if (availableQuantityCell && !isNaN(availableQuantityCell.textContent)) {
+            availableQuantityCell.textContent = parseFloat(availableQuantityCell.textContent || 0).toFixed(2);
+        }
+
+     
+        if (dateCell) {
+            let dateText = dateCell.textContent.trim();
+            let parsedDate = new Date(dateText);
+            if (!isNaN(parsedDate)) {
+                let formattedDate = parsedDate.toLocaleDateString('en-GB'); // Format: DD/MM/YYYY
+                dateCell.textContent = formattedDate;
+            }
+        }
+
+        // Prevent "Issued By" from being converted to NaN
+        if (issuedByCell && issuedByCell.textContent.trim() === "") {
+            issuedByCell.textContent = "\u00A0"; // Non-breaking space for empty cells
+        }
+    }
+
+    // Convert the filtered table to a worksheet
+    let worksheet = XLSX.utils.table_to_sheet(clonedTable);
+
+    // Adjust column widths
+    worksheet['!cols'] = [
+        { wch: 15 }, // Column 1 width
+        { wch: 20 }, // Column 2 width
+        { wch: 12 }, // Date column width
+        { wch: 20 }, // Issued By column width
+        { wch: 10 }, // Tax column width
+        { wch: 10 }, // Standard Charge column width
+        { wch: 10 }  // Available Quantity column width
+    ];
+
+    let workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+
+    let excelFile = filename ? `${filename}.xlsx` : 'export.xlsx';
+    XLSX.writeFile(workbook, excelFile);
+}
+
+</script>
+
+
+<!-- Search -->
+<script>
+// Function to filter the table based on the search input
+function filterTable() {
+    const input = document.getElementById("searchInput");
+    const filter = input.value.toLowerCase(); // Get the search term and convert it to lowercase
+    const table = document.getElementById("unitTable");
+    const rows = table.tBodies[0].rows; // Get all rows in the table body
+
+    // Loop through each row and hide/show based on the search term
+    for (let i = 0; i < rows.length; i++) {
+        const unitTypeCell = rows[i].cells[0]; // Get the "Unit Type" cell
+        const unitTypeText = unitTypeCell.textContent || unitTypeCell.innerText;
+
+        // Check if the search term is found in the "Unit Type" text
+        if (unitTypeText.toLowerCase().indexOf(filter) > -1) {
+            rows[i].style.display = ""; // Show the row
+        } else {
+            rows[i].style.display = "none"; // Hide the row
+        }
+    }
+}
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("unitTable");
+    const buttons = table.querySelectorAll("th button");
+
+    buttons.forEach((button, index) => {
+        button.addEventListener("click", function () {
+            const sortOrder = button.getAttribute("data-sort") === "asc" ? "desc" : "asc";
+            button.setAttribute("data-sort", sortOrder);
+            
+            const rows = Array.from(table.querySelector("tbody").rows);
+            
+            rows.sort((a, b) => {
+                const cellA = a.cells[index].textContent.trim().toLowerCase();
+                const cellB = b.cells[index].textContent.trim().toLowerCase();
+                
+                if (sortOrder === "asc") {
+                    return cellA.localeCompare(cellB);
+                } else {
+                    return cellB.localeCompare(cellA);
+                }
+            });
+
+            const tbody = table.querySelector("tbody");
+            rows.forEach(row => tbody.appendChild(row));
+
+            // Update the sort icon
+            updateSortIcon(button, sortOrder);
+        });
+    });
+
+    function updateSortIcon(button, sortOrder) {
+        const icon = button.querySelector("i");
+        if (sortOrder === "asc") {
+            icon.classList.remove("bi-caret-down-fill");
+            icon.classList.add("bi-caret-up-fill");
+        } else {
+            icon.classList.remove("bi-caret-up-fill");
+            icon.classList.add("bi-caret-down-fill");
+        }
+    }
+});
+</script>
+
+<!-- Modal Opening and Closing -->
+<script>
+function openModal() {
+    document.getElementById('addChargesModal').style.display = 'flex';
+}
+
+function closeModal() {
+const modal = document.getElementById('addChargesModal');
+modal.style.display = 'none';
+
+// Reset the form inside the modal
+const form = modal.querySelector('#formAdd'); // Ensure you use the correct form ID
+const chargeName = document.querySelector("#chargeName");
+const errorMessage = document.querySelector("#error-messageAdd");
+
+if (form) {
+form.reset();
+}
+
+// Remove validation error styling
+if (chargeName) {
+chargeName.classList.remove("is-invalid");
+}
+
+// Hide error message
+if (errorMessage) {
+errorMessage.style.display = 'none';
+errorMessage.innerHTML = ''; // Clear any error text
+}
+}
+
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modal = document.getElementById('addChargesModal');
+    if (event.target === modal) {
+        closeModal();
+    }
+};
+
+        
+
+// Function to open the modal
+function openEditModal(id) {
+    const modal = document.getElementById(`editModal${id}`);
+    if (modal) {
+        modal.style.display = "block";
+    }
+}
+
+
+function closeEditModal(id) {
+    const modal = document.getElementById('editModal' + id);
+    const unitTypeInput = document.getElementById('chargeName' + id);
+    const errorMessage = document.getElementById('error-messageEdit' + id);
+    modal.style.display = 'none';
+
+    // Reset the form inside the modal
+    const form = modal.querySelector('#formEdit' + id);
+    if (form) {
+        form.reset();
+        unitTypeInput.classList.remove("is-invalid");
+        errorMessage.style.display = "none";
+        errorMessage,innerHTML = "";
+
+    }
+}
+
+
+// Close the modal if the user clicks outside of the modal content
+window.onclick = function(event) {
+    const modals = document.querySelectorAll(".modal");
+    modals.forEach((modal) => {
+        if (event.target === modal) {
+            modal.style.display = "none";
+        }
+    });
+};
+
+
+
+</script>
+
+
+
+{% endblock %}
+    

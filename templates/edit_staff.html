@@ -1,0 +1,899 @@
+{% extends template_name %}
+
+{% block content %}
+
+<head>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+</head>
+
+<style>
+    /* Custom Styles */
+    .form-box {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        padding: 20px;
+        border-radius: 10px;
+    }
+    .form-box-a {
+        background-color: #fff;
+        border: 1px solid #ddd;
+        padding: 20px;
+    }
+    .box-heading-container {
+        background-color: #ededed;
+        padding: 10px 20px;
+        border-radius: 5px;
+        position: relative;
+    }
+    .box-heading {
+        font-size: 20px;
+        margin-bottom: 0;
+    }
+    .btn-link {
+        text-decoration: none;
+        color: #5f5f5f;
+        padding: 0;
+        border: none;
+        background: none;
+    }
+    .btn-link:hover {
+        color: #5f5f5f;
+    }
+    .btn-link i {
+        font-size: 18px;
+    }
+    .form-group {
+        margin-bottom: 15px;
+    }
+    .form-control {
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 5px;
+        margin-bottom: 15px;
+    }
+    /* Responsive Styles */
+    @media (max-width: 768px) {
+        .row>.col-md-3,
+        .col-md-4 {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+    }
+
+    label {
+        font-weight: bold;
+        color: black;
+    }
+
+
+    .modal-footer1 button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .modal-footer1 button:hover {
+            background-color: #0056b3;
+        }
+
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+        
+
+        
+            .modal-footer1 {
+                flex-direction: column !important; /* Stack buttons vertically */
+                gap: 10px !important; /* Add spacing between buttons */
+            }
+        
+            .modal-footer1 button {
+                width: 100% !important; /* Make buttons full-width */
+            }
+        }
+
+
+</style>
+
+<div class="container mt-4 form-box-a mb-4">
+    {% if messages %}
+    <div class="alert alert-danger">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" onsubmit="return validateEditForm(event)">
+        {% csrf_token %}
+        <div class="form-box">
+            <div class="d-flex justify-content-between align-items-center box-heading-container">
+                <h2 class="box-heading" style="font-weight: 600;">Basic Information</h2>
+                <a href="{% url 'hr_staff' %}">
+                    <button type="button" class="btn btn-link position-absolute me-2"
+                        style="right: 10px; top: 50%; transform: translateY(-50%);">
+                        <i class="fas fa-close"></i>
+                    </button>
+                </a>
+            </div>
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <label for="staff_id">Staff ID <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="staff_id" name="staff_id" value="{{ staff.staff_id }}" required oninput="validateStaffID()">
+                    <div id="staff_id_error" class="text-danger mt-1"></div>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="role">Role <span class="text-danger">*</span></label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="" disabled>Select</option>
+                        <option value="admin" {% if staff.role == 'admin' %}selected{% endif %}>Admin</option>
+                        <option value="manager" {% if staff.role == 'manager' %}selected{% endif %}>Manager</option>
+                        <option value="accountant" {% if staff.role == 'accountant' %}selected{% endif %}>Accountant</option>
+                        <option value="doctor" {% if staff.role == 'doctor' %}selected{% endif %}>Doctor</option>
+                        <option value="pharmacist" {% if staff.role == 'pharmacist' %}selected{% endif %}>Pharmacist</option>
+                        <option value="pathologist" {% if staff.role == 'pathologist' %}selected{% endif %}>Pathologist</option>
+                        <option value="radiologist" {% if staff.role == 'radiologist' %}selected{% endif %}>Radiologist</option>
+                        <option value="superadmin" {% if staff.role == 'superadmin' %}selected{% endif %}>Super Admin</option>
+                        <option value="receptionist" {% if staff.role == 'receptionist' %}selected{% endif %}>Receptionist</option>
+                        <option value="headnurse" {% if staff.role == 'headnurse' %}selected{% endif %}>Head Nurse</option>
+                        <option value="nurse" {% if staff.role == 'nurse' %}selected{% endif %}>Nurse</option>
+                        <option value="billing" {% if staff.role == 'billing' %}selected{% endif %}>Billing</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="designation">Designation <span class="text-danger">*</span></label>
+                    <select class="form-select" id="designation" name="designation">
+                        <option value="" disabled>Select</option>
+                        {% for designation in designations %}
+                            <option value="{{ designation.id }}" {% if staff.designation.id == designation.id %}selected{% endif %}>
+                                {{ designation.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="department">Department <span class="text-danger">*</span></label>
+                    <select class="form-select" id="department" name="department" required>
+                        <option value="" disabled>Select</option>
+                        {% for department in departments %}
+                            <option value="{{ department.id }}" {% if staff.department.id == department.id %}selected{% endif %}>
+                                {{ department.department }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+           </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="specialist">Specialist <span class="text-danger">*</span></label>
+                    <select class="form-select" id="specialist" name="specialist">
+                        <option value="" disabled>Select</option>
+                        {% for specialist in specialists %}
+                            <option value="{{ specialist.id }}" {% if staff.specialist.id == specialist.id %}selected{% endif %}>
+                                {{ specialist.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="first_name">First Name <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="first_name" name="first_name" value="{{ staff.first_name }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="last_name">Last Name</label>
+                    <input type="text" class="form-control" id="last_name" name="last_name" value="{{ staff.last_name }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="father_name">Father Name</label>
+                    <input type="text" class="form-control" id="father_name" name="father_name" value="{{ staff.father_name }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="mother_name">Mother Name</label>
+                    <input type="text" class="form-control" id="mother_name" name="mother_name" value="{{ staff.mother_name }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="gender">Gender <span class="text-danger">*</span></label>
+                    <select class="form-select" id="gender" name="gender" required>
+                        <option value="" disabled>Select</option>
+                        <option value="male" {% if staff.gender == 'male' %}selected{% endif %}>Male</option>
+                        <option value="female" {% if staff.gender == 'female' %}selected{% endif %}>Female</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="marital_status">Marital Status</label>
+                    <select class="form-select" id="marital_status" name="marital_status">
+                        <option value="" disabled>Select</option>
+                        <option value="single" {% if staff.marital_status == 'single' %}selected{% endif %}>Single</option>
+                        <option value="married" {% if staff.marital_status == 'married' %}selected{% endif %}>Married</option>
+                        <option value="widowed" {% if staff.marital_status == 'widowed' %}selected{% endif %}>Widowed</option>
+                        <option value="separated" {% if staff.marital_status == 'separated' %}selected{% endif %}>Separated</option>
+                        <option value="not_specified" {% if staff.marital_status == 'not_specified' %}selected{% endif %}>Not Specified</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="blood_group">Blood Group</label>
+                    <select class="form-select" id="blood_group" name="blood_group">
+                        <option value="" disabled>Select</option>
+                        <option value="o+" {% if staff.blood_group == 'o+' %}selected{% endif %}>O+</option>
+                        <option value="a+" {% if staff.blood_group == 'a+' %}selected{% endif %}>A+</option>
+                        <option value="b+" {% if staff.blood_group == 'b+' %}selected{% endif %}>B+</option>
+                        <option value="ab+" {% if staff.blood_group == 'ab+' %}selected{% endif %}>AB+</option>
+                        <option value="o-" {% if staff.blood_group == 'o-' %}selected{% endif %}>O-</option>
+                        <option value="a-" {% if staff.blood_group == 'a-' %}selected{% endif %}>A-</option>
+                        <option value="b-" {% if staff.blood_group == 'b-' %}selected{% endif %}>B-</option>
+                        <option value="ab-" {% if staff.blood_group == 'ab-' %}selected{% endif %}>AB-</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="dob">Date of Birth <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="dob" name="dob"
+                           value="{{ staff.dob|date:'Y-m-d' }}" required max="{{ today }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="doj">Date of Joining <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control" id="doj" name="doj"
+                           value="{{ staff.date_of_joining|date:'Y-m-d' }}">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="phone">Phone <span class="text-danger">*</span></label>
+                    <input type="tel" class="form-control" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10" title="Phone number must be 10 digits" value="{{ staff.phone }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="emergency_contact">Emergency Contact</label>
+                    <input type="tel" class="form-control" id="emergency_contact" pattern="[0-9]{10}" maxlength="10" title="Phone number must be 10 digits" name="emergency_contact" value="{{ staff.emergency_contact }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="email">Email <span class="text-danger">*</span></label>
+                    <input type="email" class="form-control" id="email" name="email" value="{{ staff.email }}" required oninput="validateEmail()">
+                    <div id="email_error" class="text-danger mt-1"></div>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="photo">Photo</label>
+                    <div class="file-drop-area" id="photoDropArea"
+                        style="display: flex; gap: 10px; text-align: center; justify-content: center; border: 1px dashed #ccc; padding: 10px; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                        <p id="photoDropText">Drop file here or click to select file</p>
+                        <input type="file" id="photoInput" name="photo" accept="image/*" style="display: none;">
+                        <input type="hidden" id="photoKeepExisting" name="photo_keep_existing" value="true">
+                    </div>
+                
+                    <!-- View Current File Section -->
+                    <div id="photoViewCurrent" style="display: none; margin-top: 10px;">
+                        <a href="#" id="photoViewLink">View Current File</a>
+                        <div id="photoSelectedFile" style="display: none;"></div>
+                    </div>
+                
+                    {% if staff.photo %}
+                    <div id="photoExistingFile" class="uploaded-file-box mt-2">
+                        <a href="{{ staff.photo.url }}" target="_blank" class="file-name">{{ staff.photo.name }}</a>
+
+                        <i class="fas fa-times text-danger remove-file-icon" onclick="removeUploadedFile('photo')"></i>
+                    </div>
+                    <script>
+                        document.addEventListener("DOMContentLoaded", function () {
+                            document.getElementById("photoViewCurrent").style.display = "block";
+                        });
+                    </script>
+                    {% endif %}
+                </div>
+                                
+                <div class="col-md-3">
+                    <label for="current_address">Current Address <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="current_address" name="current_address" value="{{ staff.current_address }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="permanent_address">Permanent Address <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="permanent_address" name="permanent_address" value="{{ staff.permanent_address }}">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="qualification">Qualification <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="qualification" name="qualification" value="{{ staff.qualification }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="work_experience">Work Experience <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="work_experience" id="work_experience" value="{{ staff.work_experience }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="specialization">Specialization <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="specialization" name="specialization" value="{{ staff.specialization }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="note">Note</label>
+                    <textarea class="form-control" id="note" name="note">{{ staff.note }}</textarea>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3">
+                    <label for="pan_number">Pan Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="pan_number" name="pan_number" value="{{ staff.pan_number }}" required oninput="validatePanNumber()">
+                    <div id="pan_number_error" class="text-danger mt-1"></div>
+                </div>
+                
+                <div class="col-md-3">
+                    <label for="national_id">National Identification Number <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="national_id" name="national_id" value="{{ staff.national_id_number }}" required oninput="validateNationalID()">
+                    <div id="national_id_error" class="text-danger mt-1"></div>
+                </div>
+                
+
+                <div class="col-md-3">
+                    <label for="local_id">Local Identification Number</label>
+                    <input type="text" class="form-control" id="local_id" name="local_id" value="{{ staff.local_id_number }}">
+                </div>
+                <div class="col-md-3">
+                    <label for="reference_contact">Reference Contact</label>
+                    <input type="tel" class="form-control" id="reference_contact" pattern="[0-9]{10}" name="reference_contact" maxlength="10" title="Phone number must be 10 digits" value="{{ staff.reference_contact }}">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="form-box mt-3 mb-2">
+            <div class="d-flex justify-content-between align-items-center box-heading-container">
+                <h2 class="box-heading mb-0" style="font-weight: 600;">Add More Details</h2>
+                <button type="button" class="btn btn-link position-absolute me-2" id="toggle-btn"
+                    style="right: 10px; top: 50%; transform: translateY(-50%);">
+                    <i class="fas fa-plus" id="toggle-icon"></i>
+                </button>
+            </div>
+
+            <div id="more-details-form" style="display: none;">
+                <!-- Payroll Section -->
+                <div class="d-flex mt-1 justify-content-between align-items-center box-heading-container">
+                    <h2 class="box-heading">Payroll</h2>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <label for="epf_no">EPF No</label>
+                        <input type="text" class="form-control" id="epf_no" name="epf_no" value="{{ payroll.epf_no|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="basic_salary">Basic Salary</label>
+                        <input type="number" class="form-control" id="basic_salary" name="basic_salary" value="{{ payroll.basic_salary|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="contract_type">Contract Type</label>
+                        <select class="form-select" id="contract_type" name="contract_type">
+                            <option value="" disabled {% if not payroll or not payroll.contract_type %}selected{% endif %}>Select</option>
+                            <option value="permanent" {% if payroll and payroll.contract_type == "permanent" %}selected{% endif %}>Permanent</option>
+                            <option value="probation" {% if payroll and payroll.contract_type == "probation" %}selected{% endif %}>Probation</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="work_shift">Work Shift</label>
+                        <input type="text" class="form-control" id="work_shift" name="work_shift" value="{{ payroll.work_shift|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label for="work_location">Work Location</label>
+                        <input type="text" class="form-control" id="work_location" name="work_location" value="{{ payroll.work_location|default_if_none:'' }}">
+                    </div>
+                </div>
+
+                <!-- Leaves Section -->
+                <div class="d-flex mt-1 justify-content-between align-items-center box-heading-container">
+                    <h2 class="box-heading">Leaves</h2>
+                </div>
+
+                <div class="row mt-3">
+                    {% for leave in leave_data %}
+                    <div class="col-md-4">
+                        <label for="leave_{{ leave.id }}">{{ leave.name }}</label>
+                        <input type="number" class="form-control" id="leave_{{ leave.id }}" 
+                            name="leave_{{ leave.id }}" min="0"
+                            value="{{ leave.count }}">
+                    </div>
+                {% endfor %}
+
+            </div>
+                
+
+                <!-- Bank Account Section -->
+                <div class="d-flex mt-1 justify-content-between align-items-center box-heading-container">
+                    <h2 class="box-heading">Bank Account Details</h2>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-4">
+                        <label for="account_title">Account Title <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="account_title" name="account_title" value="{{ bank.account_title|default_if_none:'' }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="bank_account_no">Bank Account No. <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bank_account_no" name="bank_account_no" value="{{ bank.bank_account_no|default_if_none:'' }}" required oninput="validateBankAccount()">
+                        <div id="bank_account_error" class="text-danger mt-1"></div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="bank_name">Bank Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ bank.bank_name|default_if_none:'' }}" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label for="ifsc_code">IFSC Code <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" value="{{ bank.ifsc_code|default_if_none:'' }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="bank_branch_name">Bank Branch Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="bank_branch_name" name="bank_branch_name" value="{{ bank.bank_branch_name|default_if_none:'' }}" required>
+                    </div>
+                </div>
+
+                <!-- Social Media Section -->
+                <div class="d-flex mt-1 justify-content-between align-items-center box-heading-container">
+                    <h2 class="box-heading">Social Media Links</h2>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-3">
+                        <label for="facebook_url">Facebook URL</label>
+                        <input type="url" class="form-control" id="facebook_url" name="facebook_url" value="{{ social_links.facebook_url|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="twitter_url">Twitter URL</label>
+                        <input type="url" class="form-control" id="twitter_url" name="twitter_url" value="{{ social_links.twitter_url|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="linkedin_url">LinkedIn URL</label>
+                        <input type="url" class="form-control" id="linkedin_url" name="linkedin_url" value="{{ social_links.linkedin_url|default_if_none:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="instagram_url">Instagram URL</label>
+                        <input type="url" class="form-control" id="instagram_url" name="instagram_url" value="{{ social_links.instagram_url|default_if_none:'' }}">
+                    </div>
+                </div>
+
+                <!-- Documents Section -->
+                <div class="d-flex mt-1 justify-content-between align-items-center box-heading-container">
+                    <h2 class="box-heading">Upload Documents</h2>
+                </div>
+
+                <div class="row mt-3">
+    <!-- Document Upload Sections -->
+    {% for doc_title in document_titles %}
+        {% with doc_id=doc_title|lower|cut:" " %}
+        <div class="col-md-6 form-group" id="{{ doc_id }}Group">
+            <label for="{{ doc_id }}">{{ forloop.counter }}. {{ doc_title }}</label>
+            <div class="file-drop-area" id="{{ doc_id }}DropArea"
+                style="display: flex; gap: 10px; text-align: center; justify-content: center; border: 1px dashed #ccc; padding: 10px; border-radius: 5px; cursor: pointer;">
+                <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                <p id="{{ doc_id }}DropText">Drop file here or click to select file</p>
+                <input type="file" id="{{ doc_id }}Input" name="{{ doc_id }}" style="display: none;">
+                <input type="hidden" id="{{ doc_id }}KeepExisting" name="{{ doc_id }}_keep_existing" value="true">
+            </div>
+
+            <!-- New file preview area -->
+            <div id="{{ doc_id }}ViewCurrent" style="display: none; margin-top: 10px;">
+                <a href="#" id="{{ doc_id }}ViewLink">View Current File</a>
+                <div id="{{ doc_id }}SelectedFile" style="display: none;"></div>
+            </div>
+
+            <!-- Display Existing File -->
+            {% for doc in documents %}
+                {% if doc.title|lower == doc_title|lower %}
+                    <div id="{{ doc_id }}ExistingFile" class="uploaded-file-box mt-2">
+                        <a href="{{ doc.document.url }}" target="_blank" class="file-name">{{ doc.document.name }}</a>
+                        <i class="fas fa-times text-danger remove-file-icon" onclick="removeUploadedFile('{{ doc_id }}')"></i>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+        {% endwith %}
+    {% endfor %}
+                </div>
+
+                <style>
+                    .uploaded-file-box {
+                        display: flex;
+                        align-items: center;
+                        background: #f1f1f1;
+                        padding: 5px 10px;
+                        border-radius: 5px;
+                        font-size: 12px;
+                        color: black;
+                        border: 1px solid #ccc;
+                        justify-content: space-between;
+                        max-width: 250px;
+                    }
+                    .file-name {
+                        color: black;
+                        text-decoration: none;
+                        margin-right: 10px;
+                    }
+                    .remove-file-icon {
+                        cursor: pointer;
+                        font-size: 12px;
+                        color: red;
+                    }
+                </style>
+            </div>
+        </div>
+        <div class="modal-footer1 mt-4 d-flex justify-content-end align-items-center">
+            <button type="submit" class="d-flex align-items-center gap-1">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Save Changes</span>
+            </button>
+        </div>
+
+    </form>
+</div>
+
+<!-- Include Font Awesome -->
+<script src="https://kit.fontawesome.com/ba8fe04b0c.js" crossorigin="anonymous"></script>
+
+<!-- JavaScript to handle the toggle functionality -->
+<script>
+    document.getElementById('toggle-btn').addEventListener('click', function () {
+        var form = document.getElementById('more-details-form');
+        var icon = document.getElementById('toggle-icon');
+
+        // Toggle form visibility
+        if (form.style.display === "none" || form.style.display === "") {
+            form.style.display = "block"; // Show the form
+            icon.classList.remove('fa-plus');
+            icon.classList.add('fa-minus');
+        } else {
+            form.style.display = "none"; // Hide the form
+            icon.classList.remove('fa-minus');
+            icon.classList.add('fa-plus');
+        }
+    });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    let fileInputs = ["photo", "resume", "joiningletter", "resignationletter", "otherdocuments"];
+
+    fileInputs.forEach(setupFileDropArea);
+});
+
+function setupFileDropArea(prefix) {
+    const dropArea = document.getElementById(prefix + "DropArea");
+    const fileInput = document.getElementById(prefix + "Input");
+    const viewContainer = document.getElementById(prefix + "ViewCurrent");
+    const viewLink = document.getElementById(prefix + "ViewLink");
+    const selectedFileDiv = document.getElementById(prefix + "SelectedFile");
+    const existingFileDiv = document.getElementById(prefix + "ExistingFile");
+    const keepExistingInput = document.getElementById(prefix + "KeepExisting");
+
+    let isViewingFiles = false;
+
+    dropArea.addEventListener("click", () => fileInput.click());
+
+    dropArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropArea.classList.add("active");
+    });
+
+    dropArea.addEventListener("dragleave", () => dropArea.classList.remove("active"));
+
+    dropArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropArea.classList.remove("active");
+        fileInput.files = e.dataTransfer.files;
+        handleFileSelection(prefix);
+    });
+
+    fileInput.addEventListener("change", () => handleFileSelection(prefix));
+
+    if (viewLink) {
+        viewLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            isViewingFiles = !isViewingFiles;
+
+            if (isViewingFiles) {
+                displayFiles(prefix);
+                viewLink.textContent = "Hide Current File";
+            } else {
+                if (existingFileDiv) {
+                    existingFileDiv.style.display = "none";
+                }
+                selectedFileDiv.style.display = "none";
+                viewLink.textContent = "View Current File";
+            }
+        });
+    }
+
+    // If a file already exists, show the view link instead of displaying directly
+    if (existingFileDiv) {
+        existingFileDiv.style.display = "none"; // Hide initially
+        viewContainer.style.display = "block";  // Show the "View Current File" link
+    }
+}
+
+function handleFileSelection(prefix) {
+    const fileInput = document.getElementById(prefix + "Input");
+    const file = fileInput.files[0];
+    const viewContainer = document.getElementById(prefix + "ViewCurrent");
+    const viewLink = document.getElementById(prefix + "ViewLink");
+    const selectedFileDiv = document.getElementById(prefix + "SelectedFile");
+    const existingFileDiv = document.getElementById(prefix + "ExistingFile");
+    const keepExistingInput = document.getElementById(prefix + "KeepExisting");
+
+    if (file) {
+        keepExistingInput.value = "false"; // Mark that a new file is being uploaded
+        if (existingFileDiv) {
+            existingFileDiv.style.display = "none"; // Hide old file if new file is uploaded
+        }
+
+        viewContainer.style.display = "block";
+        viewLink.textContent = "View Current File";
+        selectedFileDiv.style.display = "none";
+    } else {
+        keepExistingInput.value = "true"; // Keep existing file if no new file selected
+        if (existingFileDiv) {
+            existingFileDiv.style.display = "none";
+            viewContainer.style.display = "block";
+            viewLink.textContent = "View Current File";
+        } else {
+            viewContainer.style.display = "none";
+        }
+        selectedFileDiv.style.display = "none";
+    }
+}
+
+function displayFiles(prefix) {
+    const fileInput = document.getElementById(prefix + "Input");
+    const selectedFileDiv = document.getElementById(prefix + "SelectedFile");
+    const existingFileDiv = document.getElementById(prefix + "ExistingFile");
+    const file = fileInput.files[0];
+
+    if (existingFileDiv && !file) {
+        existingFileDiv.style.display = "block"; // Show existing file if no new file is uploaded
+        return;
+    }
+
+    selectedFileDiv.innerHTML = ""; 
+
+    if (file) {
+        selectedFileDiv.style.display = "inline-block";
+
+        const fileBox = document.createElement("div");
+        fileBox.style.display = "inline-flex";
+        fileBox.style.alignItems = "center";
+        fileBox.style.background = "#f1f1f1";
+        fileBox.style.padding = "3px 8px";
+        fileBox.style.borderRadius = "5px";
+        fileBox.style.fontSize = "12px";
+        fileBox.style.color = "black";
+        fileBox.style.marginRight = "5px";
+        fileBox.style.border = "1px solid #ccc";
+
+        const fileLink = document.createElement("a");
+        fileLink.href = URL.createObjectURL(file);
+        fileLink.target = "_blank";
+        fileLink.textContent = file.name;
+        fileLink.style.color = "black";
+        fileLink.style.textDecoration = "none";
+        fileLink.style.marginRight = "5px";
+
+        const removeIcon = document.createElement("i");
+        removeIcon.className = "fas fa-times";
+        removeIcon.style.fontSize = "10px";
+        removeIcon.style.color = "red";
+        removeIcon.style.cursor = "pointer";
+        removeIcon.style.marginLeft = "5px";
+
+        removeIcon.addEventListener("click", function () {
+            if (confirm("Are you sure you want to remove this file?")) {
+                fileInput.value = "";
+                selectedFileDiv.innerHTML = "";
+                document.getElementById(prefix + "ViewCurrent").style.display = "none";
+            }
+        });
+
+        fileBox.appendChild(fileLink);
+        fileBox.appendChild(removeIcon);
+        selectedFileDiv.appendChild(fileBox);
+    }
+}
+
+function removeUploadedFile(prefix) {
+    const existingFileDiv = document.getElementById(prefix + "ExistingFile");
+    const fileInput = document.getElementById(prefix + "Input");
+    const selectedFileDiv = document.getElementById(prefix + "SelectedFile");
+    const viewContainer = document.getElementById(prefix + "ViewCurrent");
+    const keepExistingInput = document.getElementById(prefix + "KeepExisting");
+
+    if (confirm("Are you sure you want to remove this file? This action cannot be undone.")) {
+        if (existingFileDiv) {
+            existingFileDiv.remove();
+        }
+        if (selectedFileDiv) {
+            selectedFileDiv.innerHTML = "";
+        }
+        fileInput.value = "";
+
+        // Ensure the existing file is removed when saving
+        keepExistingInput.value = "false";
+
+        // Hide view container when removing existing file
+        viewContainer.style.display = "none";
+    }
+}    </script>
+<script>
+    let validationStatus = {
+        staff_id: true,
+        email: true,
+        pan_number: true,
+        national_id: true,
+        bank_account_no: true
+    };
+
+    function validateStaffID() {
+        var staffID = document.getElementById("staff_id").value;
+        var errorDiv = document.getElementById("staff_id_error");
+        var currentStaffID = "{{ staff.id }}";  // Get current staff ID
+
+        if (staffID.trim() === "") {
+            errorDiv.innerHTML = "";
+            validationStatus.staff_id = true;
+            return;
+        }
+
+        fetch(`/validate-staff-id/?staff_id=${staffID}&current_staff_id=${currentStaffID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    errorDiv.innerHTML = "This Staff ID is already taken.";
+                    document.getElementById("staff_id").classList.add("is-invalid");
+                    validationStatus.staff_id = false;
+                } else {
+                    errorDiv.innerHTML = "";
+                    document.getElementById("staff_id").classList.remove("is-invalid");
+                    validationStatus.staff_id = true;
+                }
+            });
+    }
+
+    function validateEmail() {
+        var email = document.getElementById("email").value;
+        var errorDiv = document.getElementById("email_error");
+        var currentStaffID = "{{ staff.id }}";
+
+        if (email.trim() === "") {
+            errorDiv.innerHTML = "";
+            validationStatus.email = true;
+            return;
+        }
+
+        fetch(`/validate-email/?email=${email}&current_staff_id=${currentStaffID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    errorDiv.innerHTML = "This email is already in use.";
+                    document.getElementById("email").classList.add("is-invalid");
+                    validationStatus.email = false;
+                } else {
+                    errorDiv.innerHTML = "";
+                    document.getElementById("email").classList.remove("is-invalid");
+                    validationStatus.email = true;
+                }
+            });
+    }
+
+    function validatePanNumber() {
+        var panNumber = document.getElementById("pan_number").value;
+        var errorDiv = document.getElementById("pan_number_error");
+        var currentStaffID = "{{ staff.id }}";
+
+        if (panNumber.trim() === "") {
+            errorDiv.innerHTML = "";
+            validationStatus.pan_number = true;
+            return;
+        }
+
+        fetch(`/validate-pan-number/?pan_number=${panNumber}&current_staff_id=${currentStaffID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    errorDiv.innerHTML = "This PAN Number is already in use.";
+                    document.getElementById("pan_number").classList.add("is-invalid");
+                    validationStatus.pan_number = false;
+                } else {
+                    errorDiv.innerHTML = "";
+                    document.getElementById("pan_number").classList.remove("is-invalid");
+                    validationStatus.pan_number = true;
+                }
+            });
+    }
+
+    function validateNationalID() {
+        var nationalID = document.getElementById("national_id").value;
+        var errorDiv = document.getElementById("national_id_error");
+        var currentStaffID = "{{ staff.id }}";
+
+        if (nationalID.trim() === "") {
+            errorDiv.innerHTML = "";
+            validationStatus.national_id = true;
+            return;
+        }
+
+        fetch(`/validate-national-id/?national_id=${nationalID}&current_staff_id=${currentStaffID}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.exists) {
+                    errorDiv.innerHTML = "This National ID is already in use.";
+                    document.getElementById("national_id").classList.add("is-invalid");
+                    validationStatus.national_id = false;
+                } else {
+                    errorDiv.innerHTML = "";
+                    document.getElementById("national_id").classList.remove("is-invalid");
+                    validationStatus.national_id = true;
+                }
+            });
+    }
+
+    function validateBankAccount() {
+    var bankAccount = document.getElementById("bank_account_no").value;
+    var errorDiv = document.getElementById("bank_account_error");
+    var currentStaffID = "{{ staff.id }}";  // Get current staff ID
+
+    if (bankAccount.trim() === "") {
+        errorDiv.innerHTML = "";
+        validationStatus.bank_account_no = false;
+        return;
+    }
+
+    fetch(`/validate-bank-account/?bank_account_no=${bankAccount}&current_staff_id=${currentStaffID}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.exists) {
+                errorDiv.innerHTML = "This Bank Account No. is already in use.";
+                document.getElementById("bank_account_no").classList.add("is-invalid");
+                validationStatus.bank_account_no = false;
+            } else {
+                errorDiv.innerHTML = "";
+                document.getElementById("bank_account_no").classList.remove("is-invalid");
+                validationStatus.bank_account_no = true;
+            }
+        });
+}
+
+function validateEditForm(event) {
+    event.preventDefault();  // Prevent default form submission
+
+    if (!validationStatus.staff_id || !validationStatus.email || !validationStatus.pan_number || !validationStatus.national_id || !validationStatus.bank_account_no) {
+        alert("Please correct the errors before submitting.");
+        return false;
+    }
+
+    // If all validations pass, submit the form
+    event.target.submit();
+}
+</script>
+
+{% endblock %}

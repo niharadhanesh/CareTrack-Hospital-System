@@ -1,0 +1,3506 @@
+{% extends template_name %}
+{% block content %}
+    <!-- Add Bootstrap Icons -->
+    <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css"> -->
+    <!-- Add FontAwesome -->
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"> -->
+
+
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .row {
+        margin-right: -15px;
+        margin-left: -15px;
+        margin-bottom: -5px;
+    }
+
+    .card-header h5 {
+        font-size: 1.25rem;
+        margin-bottom: 0;
+    }
+    .btn-success, .btn-primary {
+        font-size: 1.1rem;
+    }
+    #exportExcel, #exportPdf, #printTable{
+        color: black;
+    }
+    #sortIcon{
+        color: #a5a5a5;
+    }
+    .btn-remove{
+        color: #df3535;
+    }
+    .btn-viewbill{
+        color: gray;
+        margin-right: 15px;
+    }
+    .btn-viewpay{
+        color: #007bff;
+        margin-right: 15px;
+    }
+    .btn-edit{
+        margin-right: 15px;
+    }
+    .btn-delete{
+        margin-right: 15px;
+    }
+    .btn-print{
+        margin-right: 15px;
+    }
+    .custom-input {
+        border: none;
+        outline: none; /* Remove focus outline */
+        text-align: right; /* Align placeholder to the right */
+        width: 100%; /* Ensure it spans full width */
+        padding: 5px; /* Add some padding */
+    }
+
+    .edit-custom-input {
+        border: none;
+        outline: none; /* Remove focus outline */
+        text-align: right; /* Align placeholder to the right */
+        width: 100%; /* Ensure it spans full width */
+        padding: 5px; /* Add some padding */
+    }
+
+    /* #data-table {
+        width: 100% ;
+        border-collapse: collapse;
+        font-size: 14px;   
+    }
+    #data-table th, #data-table td {
+        padding: 8px;
+        text-align: left;
+        white-space: nowrap; 
+    }
+    #data-table th {
+        background-color: #f7f7f7;
+    } */
+
+    .responsive-table {
+        /* width: 100%; */
+        border-collapse: collapse;
+        /* min-width: 400px;  Ensures a minimum width for better readability */
+        table-layout: auto;
+        width: 100%;
+        max-width: 100%;
+        white-space: normal;
+        overflow-x: auto;
+    }
+
+    .responsive-table th, .responsive-table td {
+        padding: 14px 8px;
+        text-align: left;
+        /* white-space: nowrap; */
+        border-bottom: 1px solid rgb(223, 223, 223);
+        word-wrap: break-word;
+        white-space: normal;
+    }   
+
+    .responsive-table th {
+        background-color: #f4f4f4;
+        border-bottom: 2px solid rgb(218, 218, 218);
+    } 
+    th .d-flex {
+        white-space: nowrap;
+        gap: 2px;
+    }
+
+    th .flex-column {
+        margin-left: 2px;
+    }
+
+    th .flex-column a {
+        margin: 0;
+        padding: 0;
+        line-height: 0.5;
+    }
+    .pagination1 {
+        display: flex;
+        justify-content: right;
+        align-items: center;
+        gap: 10px;
+        /* margin-top: 8px; */
+        font-size: 16px;
+    }
+
+    .page-item1 {
+        border-radius: 5px;
+        /* background-color: #f8f9fa; */
+    }
+
+    .page-item1.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .page-item1 a {
+        padding: 8px 8px;
+        /* color: #4d4d4d; */
+        color:#848484;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        transition: background-color 0.3s, color 0.3s;
+    }
+
+
+    .page-item1 a:focus {
+        outline: none;
+        }
+
+    .page-item1 i {
+        font-size: 18px;
+    }
+
+    /* Remove dots */
+    .page-item1 .bi {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .page-number1{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+
+
+    @media (max-width: 768px) {
+        .col-md-2 {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .col-md-10 {
+            width: 100%;
+        }
+
+        .card-header h5 {
+            font-size: 1rem;
+        }
+
+        .form-control {
+            margin-bottom: 10px;
+        }
+
+        .d-flex {
+            flex-direction: row !important;
+        }
+
+        .d-flex .me-2 {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+
+        .d-flex button {
+            width: auto;
+        }
+
+        .pagination-controls {
+            margin-top: 15px;
+        }
+    }
+    @media (max-width: 768px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.8rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+    @media (min-width: 1200px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.8rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.8rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+    @media (max-width: 992px) {
+    #pagination-dropdown {
+        width: 80px; /* Reduce dropdown width */
+        font-size: 0.85rem; /* Reduce font size */
+        padding: 2px 5px;
+    }
+    
+    .col-8.d-flex {
+        flex-wrap: wrap; /* Allow wrapping */
+    }
+
+    .col-8 .form-control {
+        flex: 1;
+        min-width: 120px; /* Ensure input field has a minimum width */
+    }
+    .table th, .table td {
+        padding: 10px;
+    }
+
+    .table th {
+        font-size: 0.8rem;
+    }
+
+    .table td {
+        font-size: 0.85rem;
+    }
+    }
+
+    @media (max-width: 576px) {
+    #pagination-dropdown {
+        width: 70px; /* Further reduce dropdown width */
+        font-size: 0.8rem; 
+    }
+    
+    .col-8 {
+        width: 100%;
+    }
+
+    .col-4 {
+        width: 100%;
+        justify-content: flex-start !important;
+    }
+
+    .col-4.d-flex {
+        flex-wrap: wrap;
+        gap: 5px; /* Add spacing between elements */
+    }
+    .btn.btn-sm {
+        padding: 4px 6px; 
+        font-size: 0.8rem; 
+    }
+    }
+    .custom-modal-content1 {
+        background-color: #fefefe;
+        margin: auto;
+        padding: 0;
+        border: 1px solid #888;
+        width: 100%;
+        max-width: 1100px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        position: relative;
+        padding-bottom: 20px;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+        
+    .custom-modal-header1 {
+        font-size: 15px;
+        font-weight: bold;
+        color: #fff;
+        background-color: #208cff;
+        padding: 10px 10px 10px 20px;
+        border-radius: 5px 5px 0 0;
+        position: relative;
+    }
+    /* .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+    .modal-footer{
+            display: flex;
+            justify-content: right;
+            padding: 0px 20px 0px 20px;
+    }
+        
+    .modal-footer button {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 15px;
+        font-size: 14px;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+        
+    .modal-footer button:hover {
+        background-color: #0056b3;
+    } */
+
+.custom-modal-content {
+    background-color: #fefefe;
+    padding: 0;
+    border: 1px solid #888;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    /* overflow-y: auto;  */
+    /* max-height: 100vh; */
+}
+
+.custom-modal-header {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    background-color: #208cff;
+    border-radius: 5px 5px 0 0;
+    padding: 10px;
+}
+
+.close {
+    color: #ffffff;
+    font-size: 22px;
+    float: inline-end;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #208cff;
+    border: none;
+}
+
+.close:hover {
+    color: rgb(195, 195, 195);
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px;
+}
+
+.modal-footer button {
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.modal-footer button:hover {
+    background-color: #0056b3;
+}
+.paymentbutton{
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px;
+}
+.paymentbutton button{
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    font-size: 14px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+    @media (max-width: 1200px) {
+        .modal-dialog {
+         max-width: 90%;
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .modal-dialog {
+            max-width: 100%;
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .modal-dialog {
+            max-width: 100%;
+        }
+        .modal-body .row > div {
+            margin-bottom: 10px;
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .modal-dialog {
+            max-width: 100%;
+        }
+        .modal-body {
+            padding: 15px;
+        }
+        .modal-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .modal-footer .btn {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .modal-xl{
+            max-width: 95%;
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+    @media (min-width: 992px) { /* Large screens */
+        .modal-dialog {
+            max-width: 100%; /* Adjust width as needed */
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+
+    @media (min-width: 1200px) { /* Extra-large screens */
+        .modal-dialog {
+            max-width: 90%; /* Adjust for wider screens */
+        }
+        .custom-modal-content1{
+            max-width: 90%;
+        }
+    }
+    .modal-xl {
+        max-width: 90%;
+        z-index: 1051 !important;
+    }
+    .modal-fullscreen {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* #addpatients {
+        z-index: 1051 !important; /* Bootstrap default is 1050 */
+/* } */
+</style>
+
+<div class="container-fluid">
+    {% if messages %}
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+    {% for message in messages %}
+    <div id="toast{{ forloop.counter }}" class="toast align-items-center text-bg-warning border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> <!-- Bootstrap icon -->
+                <strong>{{ message }}</strong>
+            </div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+    </div>
+    {% endfor %}
+    </div>
+
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var toasts = document.querySelectorAll(".toast");
+        toasts.forEach(function(toastElement) {
+            var toast = new bootstrap.Toast(toastElement, { delay: 3000 }); // Auto-hide after 3 seconds
+            toast.show();
+        });
+    });
+    </script>
+    {% endif %}
+    <div class="card mt-5">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: white;">
+            <h5 class="mb-2 mt-2">Radiology Bill</h5>
+            <button class="btn text-light btn-sm d-flex align-items-center pe-3" 
+            style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;"
+            onclick="openModal()"><i class="bi bi-plus me-1" style="font-size: 1.2rem; font-weight: 900;"></i>Generate Bill</button>
+        </div>
+        <div class="card-header m-3">
+            <div class="row align-items-center">
+                <div class="col-8 d-flex">
+                    <input type="text" class="form-control" id="searchBar" placeholder="Search..." value="{{ query|default:'' }}" onkeyup="filterTable()">
+                </div>
+                <div class="col-4 text-end d-flex justify-content-end mt-2 mt-md-0">
+                    <select
+                        id="pagination-dropdown"
+                        name="records_per_page" onchange="changeRecordsPerPage()"
+                    >
+                        <option value="5" {% if records_per_page == 5 %}selected{% endif %}>5</option>
+                        <option value="10" {% if records_per_page == 10 %}selected{% endif %}>10</option>
+                        <option value="50" {% if records_per_page == 50 %}selected{% endif %}>50</option>
+                        <option value="100" {% if records_per_page == 100 %}selected{% endif %}>100</option>
+                        <option value="all" {% if records_per_page == testbill.paginator.count %}selected{% endif %}>All</option>
+                    </select>
+                    <button class="btn btn-sm me-2" id="exportExcel" onclick="exportToExcel()">
+                        <i class="fa fa-file-excel icon-large" style="font-size: x-large;"></i>
+                    </button>
+                    <button class="btn btn-sm me-2" id="exportPdf" onclick="exportToPDF()">
+                        <i class="fa fa-file-pdf icon-large" style="font-size: x-large;"></i>
+                    </button>
+                    <button class="btn btn-sm" id="printTable" onclick="printTable()">
+                        <i class="fa fa-print icon-large" style="font-size: x-large;"></i>
+                    </button>
+                </div> 
+            </div>
+        </div>
+        <div class="table-responsive m-3">
+            <table id="data-table" class="table  table-border responsive-table">
+                <thead>
+                <tr class="p-2">
+                    <th>
+                        <div class="d-flex align-items-center">
+                        Bill No
+                        <button onclick="sortTable(0)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="d-flex align-items-center">
+                        Case ID
+                        <button onclick="sortTable(1)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="d-flex align-items-center">
+                        Date
+                        <button onclick="sortTable(2)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon"  class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="d-flex align-items-center">
+                        Patient
+                        <button onclick="sortTable(3)" style="background: none;border: none;cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="d-flex align-items-center">
+                        Doctor
+                        <button onclick="sortTable(4)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="d-flex align-items-center">
+                            Note
+                            <button onclick="sortTable(5)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                                <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                            </button>
+                        </div>
+                    </th>
+                    <th><div class="d-flex align-items-center">PrevReportValue
+                        <button onclick="sortTable(6)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                        <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button></div>
+                    </th>
+                    <th><div class="d-flex align-items-center">Discount
+                        <button onclick="sortTable(7)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                        <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button></div>
+                    </th>
+                    <th><div class="d-flex align-items-center">Amount
+                        <button onclick="sortTable(8)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                        <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button></div>
+                    </th>
+                    <th><div class="d-flex align-items-center">Paid Amount
+                        <button onclick="sortTable(9)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                        <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button></div>
+                    </th>
+                    <th><div class="d-flex align-items-center">Balance
+                        <button onclick="sortTable(7)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                        <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button></div>
+                    </th>
+                    <th><div class="d-flex align-items-center">Action</div></th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for t in testbill %}
+                <tr>
+                    <td style="width:5%">{{t.bill_no}}</td>
+                    <td style="width:5%">{{t.case_id}}</td>
+                    <td style="width:30%">{{t.report_date}}</td>
+                    <td style="width:10%">{{t.patient.name}}</td>
+                    <td style="width:10%">{{t.referral_doctor}}</td>
+                    <td style="width:5%">{{t.note}}</td>
+                    <td style="width:5%">{{t.previous_report_value}}</td>
+                    <td style="width:5%">{{t.discount}}</td>
+                    <td style="width:5%">{{t.net_amount}}</td>
+                    <td style="width:5%">{{t.cash_amount}}</td>
+                    <td style="width:5%">
+                        {{t.balance}}
+                    </td>
+                    <td style="width:10%">
+                        <div class="d-flex align-items-center">
+                            <a class="btn-viewbill" data-bs-toggle="modal" data-bs-target="#viewradiologybill{{t.id}}" title="view bill details"><i class="fa-solid fa-bars"></i></a>
+                            <a class="btn-viewpay" data-bs-toggle="modal" data-bs-target="#viewpayments{{t.id}}" title="add/view payments"><i class="fa-solid fa-money-bill-1"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+                {% empty %}
+                <tr>
+                    <td colspan="12" class="text-center text-danger">No Bills available.</td>
+                </tr>
+                {% endfor %}
+               
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="page-number">
+                Page {{ page_object.number }} of {{ page_object.paginator.num_pages }}
+            </div>
+
+            <div class="pagination-controls">
+                <nav aria-label="Page navigation">
+                    <div class="pagination1">
+                        {% if page_object.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.previous_page_number }}&records_per_page={{ records_per_page }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="page-number1">
+                            <span style="margin: 0px 10px;">{{ page_object.number }}</span>
+                        </div>
+                        
+                        {% if page_object.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.next_page_number }}&records_per_page={{ records_per_page }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>        
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate bill modal section  -->
+
+<form action="{% url 'add_radiology_test_bill' %}" method="post" id="formadd" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="modal" id="addradiologybill" tabindex="-1" aria-labelledby="addradiologybillLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content custom-modal-content">
+            <!-- Modal Header -->
+            <div class="modal-header custom-modal-header d-flex flex-wrap align-items-center justify-content-between w-100">
+                <div class="row w-75">
+                    
+                    <div class="col-lg-3 col-md-4 col-sm-6">
+                        <select class="form-select w-100" id="patientSelect" name="patientid">
+                            <option value="" disabled selected>Select Patient</option>
+                            {% for p in patient %}
+                                <option value="{{p.id}}" data-caseid="{% if p.opd_set.first %}{{ p.opd_set.first.case_details }}{% elif p.ipd_set.first %}{{ p.ipd_set.first.case }}{% else %}N/A{% endif %}">{{p.name}}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                   
+                    <div class="col-lg-2 col-md-4 col-sm-6 text-center">
+                        <button type="button" class="btn btn-sm d-flex" style="background-color:white; border:#fff; color:#888;" onclick="openPatientModal()">
+                            <i class="bi bi-plus me-1" style="font-size: 1rem; font-weight: 900; color: black;"></i>
+                            <strong>New Patient</strong>
+                        </button>
+                    </div>
+
+                    
+                    <div class="col-lg-4 col-md-4 col-sm-6">
+                        <input type="text" class="form-control" placeholder="Prescription no" id="inputBox{{t.id}}">
+                    </div>
+
+                    
+                    <div class="col-lg-2 col-md-4 col-sm-6 d-flex align-items-center">
+                        <label class="form-check-label text-light">
+                            <input type="checkbox" class="form-check-input" id="applyTpaCheckbox{{t.id}}">
+                            Apply TPA
+                        </label>
+                    </div>
+                </div>
+                <div class="col-lg-1 col-md-12 col-sm-12 justify-content-end">
+                    <button type="button" class="close text-light" onclick="closeModal()" style="font-size: 1.5rem;">&times;</button>  
+                </div>
+            </div>
+            <script>
+                document.addEventListener("DOMContentLoaded", function () {
+
+                    fetch("/get-next-bill-number/")
+                        .then(response => response.json())
+                        .then(data => {
+                            document.getElementById("billNumber").innerText = data.bill_no;
+                        })
+                    .catch(error => console.error("Error fetching bill number:", error));
+            
+                    // Set Current Date
+                    // let today = new Date();
+                    // let formattedDate = today.toISOString().split('T')[0]; 
+                    // document.getElementById("billDate").innerText = formattedDate;
+                });
+            </script>
+            
+            <div class="row p-2 m-1" style="background-color: #e9ecef">
+                <div class="d-flex justify-content-between w-100">
+                    <label style="color: black;"><strong>Bill No: <span id="billNumber" name="billno"></span></strong></label>
+                    <label style="color: black;"><strong>Case ID: <span id="caseId" name="case"></span></strong></label>
+                    <label style="color: black;"><strong>Date: <span id="billDate" name="billdate">{{today|date:"Y-m-d" }}</span></strong></label>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <!-- <form action="{% url 'add_radiology_test_bill' %}" method="post" id="formadd">
+                {% csrf_token %} -->
+                <div class="modal-body">
+                    <div id="parameterTableBody">
+                        <div class="row">
+                            <div class="col-5 col-md-12 col-sm-12">
+                                <div class="row">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Test Name</strong></label>
+                                        <select class="form-control form-control-sm test-select" name="test_name[]">
+                                            <option value="" disabled selected>select</option>
+                                            {% for test in rtest %}
+                                                <option value="{{ test.test_name }}" 
+                                                        data-report-days="{{ test.report_days }}" 
+                                                        data-tax="{{ test.tax }}" 
+                                                        data-amount="{{ test.amount }}">
+                                                    {{ test.test_name }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Report Days</strong></label>
+                                        <input type="text" class="form-control form-control-sm report-days" name="report_days[]" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7 col-md-12 col-sm-12">
+                                <div class="row">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color:black"><strong>Report Date</strong><b style="color: red;">*</b></label>
+                                        <input type="text" class="form-control form-control-sm report-date" name="report_date[]" readonly>
+                                    </div>
+                                    <div class="col-2 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Tax</strong></label>
+                                        <div class="input-group input-group-sm">
+                                            <input type="text" class="form-control  form-control-sm bg-light tax" name="tax[]" readonly>
+                                            <div class="input-group-text bg-white input-sm">%</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-md-12 col-sm-12">
+                                        <label style="color:black;"><strong>Amount</strong></label>
+                                        <div class="d-flex">
+                                            <input type="text" class="form-control form-control-sm input-group-sm bg-light amount" name="amount[]" readonly>
+                                            <button type="button" class="btn btn-remove btn-sm ms-2 remove-row">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- <div style="display: inline-block;"> -->
+                        <button type="button" id="addRowButton" class="btn text-light d-flex align-items-center" style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;margin-top: 0px;">
+                            <i class="bi bi-plus" style="font-size: 1rem; font-weight: 900;"></i> Add
+                        </button>
+                    <!-- </div> -->
+                    <hr>
+                    <div class="row p-2 mt-2">
+
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <div class="row">
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Referral Doctor</strong></label>
+                                    <select class="form-control form-control-sm" id="referralDoctor" name="referral_doctor">
+                                        <option value="" disabled selected>Select</option>
+                                        {% for s in staff %}
+                                            <option value="{{s.first_name}}" data-name="{{ s.first_name }}">{{s.first_name}}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Doctor Name</strong></label>
+                                    <input type="text" id="doctorName" class="input-sm form-control form-control-sm" readonly>
+                                    <input type="hidden" id="doctorId" name="doctor_id">
+                                </div>
+                                <div class="col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Note</strong></label>
+                                    <textarea rows="2" cols="30" class="form-control" name="note"></textarea>
+                                </div>
+                                <div class="col-md-12 col-sm-12">
+                                    <label style="color: black;" class="mt-1"><strong>Previous Report Value</strong></label>
+                                    <input type="text" class="form-control" name="previous_report_value">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Total</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="total" style="color: black;float: right;" class="justify-content-end"><strong>0</strong></label>
+                                    <input type="hidden" name="total" id="totalInput">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12"><label>Discount</label></div>
+                                <div class="col-5 col-md-12 col-sm-12">
+                                    <input type="text" class="custom-input border-bottom" placeholder="Discount%">
+                                </div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="discount" style="color: black;float: right;" class="justify-content-end" name="discount"><strong>0</strong></label>
+                                    <input type="hidden" name="discount" id="discountInput">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Tax</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="tax" style="color: black;float: right;" class="justify-content-end" name="tax_Amount"><strong>0</strong></label>
+                                    <input type="hidden" name="tax_Amount" id="taxInput">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Net Amount</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="netAmount" style="color: black;float: right;" class="justify-content-end" name="netAmount"><strong>0</strong></label>
+                                    <input type="hidden" name="netAmount" id="netAmountInput">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Payment Mode</strong></label>
+                                    <select class="form-control form-control-sm" id="paymentMode" name="paymentMode">
+                                        <option>Cash</option>
+                                        <option>Cheque</option>
+                                        <option>Upi</option>
+                                        <option>Transfer To Bank</option>
+                                        <option>Others</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Amount</strong></label>
+                                    <input type="text" class="form-control form-control-sm" name="paymentAmount">
+                                </div>
+                            </div>
+                            <div id="paymentDetails" class="row mt-2"></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Modal Footer -->
+                <div class="modal-footer" style="background-color: #e9ecef; padding-top: 3px;"> 
+                    <!-- <div class="d-flex justify-content-end gap-2 w-50"> -->
+                        <button type="submit" name="save_and_print">
+                            <i class="fa fa-print"></i> Save and Print
+                        </button>
+                        <button type="submit"  name="save">
+                            <i class="bi bi-check-circle-fill"></i> Save
+                        </button>
+                    <!-- </div> -->
+                </div> 
+            <!-- </form> -->
+        </div>
+    </div>
+</div>
+</form>
+
+
+
+<!-- add patient modal section -->
+
+<div class="modal" id="addpatients" tabindex="-1" role="dialog" aria-labelledby="editTestModalLabel" aria-hidden="true">
+    <!-- <div class="modal-dialog" role="document" style="margin: auto;"> -->
+        <div class="modal-content custom-modal-content1">
+            <div class="modal-header custom-modal-header1" style="background-color: #208cff;">
+                <h5 class="modal-title text-light" id="addpatientModalLabel">Add Patient</h5>
+                <button class="close text-light" onclick="closepatientModal()">&times;</button>
+            </div>
+            <form action="{% url 'add_patient_details' %}" method="post" enctype="multipart/form-data" id="patientForm">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <label style="color: black;"><strong>Name</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control" aria-label="First name" name="name">
+                        </div>
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <label style="color: black;"><strong>Guardian Name</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control" aria-label="Last name" name="gname">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Gender</strong></label>
+                                    <select class="form-control form-control-sm" name="gender" required>
+                                        <option value="" disabled selected>Select</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Others</option>
+                                    </select>
+                                </div>
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label style="color:black"><strong>Date of Birth</strong></label>
+                                    <input type="date" class="form-control form-control-sm" name="dob" id="dob">
+                                </div>
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label style="color:black"><strong>Age(yy-mm-dd)</strong><b style="color: red;">*</b></label>
+                                    <div class="row">
+                                        <div class="col col-md-4 col-sm-4"><input type="text" class="form-control form-control-sm" id="years" placeholder="year" readonly></div>
+                                        <div class="col col-md-4 col-sm-4"><input type="text" class="form-control form-control-sm" id="months" placeholder="month" readonly></div>
+                                        <div class="col col-md-4 col-sm-4"><input type="text" class="form-control form-control-sm" id="days" placeholder="Day" readonly></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <div class="row">
+                                <div class="col-3 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Blood Group</strong></label>
+                                    <select class="form-control form-control-sm" name="blood" required>
+                                        <option value="" disabled selected>Select</option>
+                                        <option>Ab+</option>
+                                        <option>A+</option>
+                                        <option>Ab-</option>
+                                        <option>o+</option>
+                                        <option>b+</option>
+                                        <option>o-</option>
+                                        <option>A-</option>
+                                        <option>b-</option>
+                                    </select>
+                                </div>
+                                <div class="col-3 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Marital Status</strong></label>
+                                    <select class="form-control form-control-sm" name="mstatus" required>
+                                        <option value="" disabled selected>select</option>
+                                        <option>Single</option>
+                                        <option>Married</option>
+                                        <option>Seperated</option>
+                                        <option>Not seperated</option>
+                                        <option>widow</option>
+                                    </select>
+                                </div>
+                                <!-- <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Patient Photo</strong></label>
+                                    <input type="file" class="form-control-sm form-control" name="img" id="imageInput" accept="image/*"> -->
+                                    <!-- <div id="imagePreview" style="display: none; position: relative; margin-top: 10px;">
+                                        <img id="previewImg" src="" style="max-width: 100px; max-height: 100px; display: block;">
+                                    </div> -->
+                                <!-- </div> -->
+                                <!-- <div class="form-group" id="patientPhoto">
+                                    <label for="patientImg"><strong>Patient Photo</strong></label>
+                                    <div class="file-drop-area" id="photoDropArea" style="display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; border: 2px dashed #999; padding: 15px; cursor: pointer;">
+                                        <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                        <p id="photoDropText">Drop an image here or click to select</p>
+                                        <input type="file" id="photoInput" name="img" accept="image/*" hidden>
+                                        <img id="photoPreview" src="" alt="Patient Photo" style="max-width: 150px; max-height: 150px; display: none; border-radius: 10px;">
+                                        <span id="removePhotoBtn" style="cursor: pointer; color: #db3535; font-size: 25px; display: none;">×</span>
+                                    </div>
+                                </div> -->
+                                <div class="form-group" id="patientPhoto">
+                                    <label for="patientImg" style="color: black;"><strong>Patient Photo</strong></label>
+                                    <div class="file-drop-area" id="photoDropArea" style="display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; border: 2px dashed #999; padding: 15px; cursor: pointer;">
+                                        <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                        <p id="photoDropText">Drop an image here or click to select</p>
+                                        <input type="file" id="photoInput" name="img" accept="image/*" hidden>
+                                        <img id="photoPreview" src="" class="img-fluid" alt="Patient Photo" style="display: none; border-radius: 10px; cursor: pointer;">
+                                        <span id="removePhotoBtn" style="cursor: pointer; color: #db3535; font-size: 25px; display: none;">×</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-3 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Phone</strong></label>
+                            <input type="text" class="form-control form-control-sm" name="contact" id="mobileno">
+                            <small id="moberror" class="text-danger"></small>
+                        </div>
+                        <div class="col-3 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Email</strong></label>
+                            <input type="email" class="form-control form-control-sm" name="email" id="emailid">
+                            <small id="emailerror" class="text-danger"></small><br>
+                        </div>
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Address</strong></label>
+                            <input type="text" class="form-control form-control-sm" name="address">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Remarks</strong></label>
+                            <input type="text" class="form-control" name="remarks">
+                        </div>
+                        <div class="col-6 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Any Known Allergies</strong></label>
+                            <input type="text" class="form-control" name="allergy">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-4 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>TPA</strong></label>
+                            <select class="form-control form-control-sm" name="tpa">
+                                <option value="" disabled selected>select</option>
+                                {% for tp in tpa %}
+                                    <option value="{{tp.name}}">{{tp.name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>TPA ID</strong></label>
+                            <input type="text" class="form-control form-control-sm" name="tpaid">
+                        </div>
+                        <div class="col-4 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>TPA Validity</strong></label>
+                            <input type="date" class="form-control form-control-sm" name="validity">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-4 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>National Identification Number</strong></label>
+                            <input type="text" class="form-control form-control-sm" name="idno">  
+                        </div>
+                        <div class="col-4"></div>
+                        <div class="col-4"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-md-12 col-sm-12">
+                            <label style="color:black"><strong>Alternate Number</strong></label>
+                            <input type="text" class="form-control form-control-sm" name="altno">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="m-3" onclick="return confirmSubmit()">
+                        <i class="bi bi-check-circle-fill"></i> Save
+                    </button>
+                    <!-- <button type="submit" class="btn btn-primary d-flex align-items-center"><i class="bi bi-check-circle-fill"></i>Save</button> -->
+                </div>
+            </form>
+        </div>
+    <!-- </div> -->
+</div>
+
+<!-- View radiology bill modal section -->
+{% for t in testbill %}
+<div class="modal fade" id="viewradiologybill{{t.id}}" tabindex="-1" role="dialog" aria-labelledby="moreDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen" role="document">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header custom-modal-header">
+                <h5 class="modal-title text-light flex-grow-1" id="moreDetailsModalLabel">Bill Details</h5>
+                <a class="btn-print text-light" id="printTable" onclick="printBillDetails(this)"
+                data-bill-no="{{t.bill_no}}"
+                data-patient-name="{{ t.patient.name }}"
+                data-age="{{ t.patient.age }}"
+                data-gender="{{t.patient.gender}}" 
+                data-case-id="{{ t.case_id }}"
+                data-total="{{t.total}}"
+                data-due="{{t.balance}}"
+                data-tax="{{t.tax_amount}}"
+                data-discount="{{t.discount}}"
+                data-net="{{t.net_amount}}"
+                data-cash-amount="{{ t.amount }}" 
+                data-date="{{ t.report_date }}"
+                data-previous="{{t.previous_report_value}}">
+                <i class="fa fa-print"></i>
+                </a>
+                <a class="btn-edit text-light" data-bs-toggle="modal" data-bs-target="#editradiologytestbill{{t.id}}"><i class="fa fa-edit"></i></a>
+                <a href="{% url 'delete_test_bill' t.id %}" class="btn-delete text-light" onclick="return confirmDelete(event)"><i class="fa-solid fa-trash-can"></i></a>
+                <button class="close text-light" onclick="closeBillModal()">&times;</button>  
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                <table class="table">
+                    <tbody>
+                        <tr>
+                            <td><label style="color: black;"><strong>Bill No</strong></label></td>
+                            <td>{{t.bill_no}}</td>
+                            <td><label style="color: black;"><strong>Case Id</strong></label></td>
+                            <td>{{t.case_id}}</td>
+                            <td><label style="color: black;"><strong>Prescription No</strong></label></td>
+                            <td></td>
+                            <td><label style="color: black;"><strong>Total</strong></label></td>
+                            <td style="text-align: right;">{{t.total}}</td>
+                        </tr>
+                        <tr>
+                            <td><label style="color: black;"><strong>Generated By</strong></label></td>
+                            <td>SuperAdmin</td>
+                            <td><label style="color: black;"><strong>Age</strong></label></td>
+                            <td>{{t.patient.age}}</td>
+                            <td><label style="color: black;"><strong>Patient Name</label></td>
+                            <td>{{t.patient.name}}</td>
+                            <td><label style="color: black;"><strong>Discount(%)</strong></label></td>
+                            <td style="text-align: right;">{{t.discount}}</td>
+                        </tr>
+                        <tr>
+                            <td><label style="color: black;"><strong>Blood Group</strong></label></td>
+                            <td>{{t.patient.blood_group}}</td>
+                            <td><label style="color: black;"><strong>Mobile No</strong></label></td>
+                            <td>{{t.patient.phone_number}}</td>
+                            <td><label style="color: black;"><strong>Gender</strong></label></td>
+                            <td>{{t.patient.gender}}</td>
+                            <td><label style="color: black;"><strong>Tax</strong></label></td>
+                            <td style="text-align: right;">{{t.tax_amount}}</td>
+                        </tr>
+                        <tr>
+                            <td><label style="color: black;"><strong>Doctor Name</strong></label></td>
+                            <td>{{t.referral_doctor}}</td>
+                            <td><label style="color: black;"><strong>Address</strong></label></td>
+                            <td>{{t.patient.address}}</td>
+                            <td><label style="color: black;"><strong>Email</strong></label></td>
+                            <td>{{t.patient.email}}</td>
+                            <td><label style="color: black;"><strong>Net Amount</strong></label></td>
+                            <td style="text-align: right;">{{t.net_amount}}</td>
+                        </tr>
+                        <tr>
+                            <td><label style="color: black;"><strong>TPA</strong></label></td>
+                            <td>{{t.patient.tpa}}</td>
+                            <td><label style="color: black;"><strong>TPA ID</strong></label></td>
+                            <td>{{t.patient.tpa_id}}</td>
+                            <td><label style="color: black;"><strong>TPA Validity</strong></label></td>
+                            <td>{{t.patient.tpa_validity}}</td>
+                            <td><label style="color: black;"><strong>Total Deposit</strong></label></td>
+                            <td style="text-align: right;">{{t.cash_amount}}</td>
+                        </tr>
+                        <tr class="table-borderless">
+                            <td><label style="color: black;"><strong>Previous Report Value</strong></label></td>
+                            <td>{{t.previous_report_value}}</td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><label style="color: black;"><strong>Due Amount</strong></label></td>
+                            <td style="text-align: right;">{{t.balance}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                </div>
+                <div class="row mt-5">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <td>#</td>
+                                    <td>Test Name</td>
+                                    <td>Sample Collected</td>
+                                    <td>Expected Date</td>
+                                    <td>Approved By</td>
+                                    <td>Tax</td>
+                                    <td>Amount</td>
+                                    <td>Action</td>
+                                </tr>
+                            </thead>
+                            <tbody class="test-table">
+                                {% for tests in t.radiologytestbill.all %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>{{tests.test_name}}</td>
+                                    <td></td>
+                                    <td>{{tests.report_date}}</td>
+                                    <td></td>
+                                    <td>{{tests.tax}}</td>
+                                    <td>{{tests.amount}}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <button type="button" class="btn btn-print" id="printTable" onclick="printtestdetails(this)"
+                                            data-test="{{tests.test_name}}"
+                                            data-date="{{tests.report_date}}"
+                                            data-tax="{{tests.tax}}"
+                                            data-amount="{{tests.amount}}">
+                                                <i class="fa fa-print"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-delete btn-sm" style="color: #df3535;"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- add/view payment modal section -->
+
+{% for t in testbill %}
+<div class="modal fade" id="viewpayments{{t.id}}" tabindex="-1" role="dialog" aria-labelledby="moreDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen" role="document">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header custom-modal-header">
+                <h5 class="modal-title text-light flex-grow-1" id="moreDetailsModalLabel"> Payments </h5>
+                <button class="close text-light" onclick="closePaymentModal()">&times;</button>  
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-lg-4">
+                        <div class="payment-item">
+                            <label><strong>Bill No</strong></label>
+                            <span>{{t.bill_no}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Case Id</strong></label>
+                            <span>{{t.case_id}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Patient Name</strong></label>
+                            <span>{{t.patient.name}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Doctor Name</strong></label>
+                            <span>{{t.referral_doctor}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Generated By</strong></label>
+                            <span>SuperAdmin</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Age</strong></label>
+                            <span>{{t.patient.age}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Gender</strong></label>
+                            <span>{{t.patient.gender}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Blood Group</strong></label>
+                            <span>{{t.patient.blood_group}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Mobile No</strong></label>
+                            <span>{{t.patient.phone_number}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Email</strong></label>
+                            <span>{{t.patient.email}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Address</strong></label>
+                            <span>{{t.patient.address}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>TPA</strong></label>
+                            <span>{{t.patient.tpa}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>TPA ID</strong></label>
+                            <span>{{t.patient.tpa_id}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>TPA Validity</strong></label>
+                            <span>{{t.patient.tpa_validity}}</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-3">
+                        <div class="payment-item">
+                            <label><strong>Total</strong></label>
+                            <span>{{t.total}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Discount Percentage</strong></label>
+                            <span>{{t.discount}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Tax</strong></label>
+                            <span>{{t.tax_amount}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Net Amount</strong></label>
+                            <span>{{t.net_amount}}</span>
+                        </div>
+                        <div class="payment-item background-light">
+                            <label><strong>Paid Amount</strong></label>
+                            <span>{{t.cash_amount}}</span>
+                        </div>
+                        <div class="payment-item">
+                            <label><strong>Due Amount</strong></label>
+                            <span>{{t.balance}}</span>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <form action="{% url 'save_transactions' t.id %}" method="post" enctype="multipart/form-data" id="paymentform">
+                        {% csrf_token %}
+                        <div class="row">
+                            <input type="hidden" value="{{t.patient.id}}" name="patientid">
+                            <div class="col-6">
+                                <label><strong>Date</strong><b style="color: red;">*</b></label>
+                                <input type="date" class="form-control" name="date">
+                            </div>
+                            <div class="col-6">
+                                <label><strong>Amount</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control" name="amount">
+                            </div>
+                            <div class="col-6">
+                                <label><strong>Payment Mode</strong></label>
+                                <select id="viewpaymentMode" name="paymentMode" class="form-control">
+                                    <option>Cash</option>
+                                    <option>Cheque</option>
+                                    <option>Upi</option>
+                                    <option>Transfer To Bank</option>
+                                    <option>Others</option>
+                                </select>
+                            </div>
+                            <div class="col-6"></div>
+                            <div id="viewpaymentDetails" class="payment-item col-md-12 col-sm-12"></div>
+                            <div class="col-12">
+                                <label><strong>Note</strong></label>
+                                <input type="text" class="form-control" name="note">
+                            </div>
+                            <div class="paymentbutton">
+                                <button type="submit" onclick="return confirmtransactionSubmit(event)">
+                                    <i class="bi bi-check-circle-fill"></i> Save
+                                </button>
+                            </div> 
+                        </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="transaction-history mt-3">
+                    <h5 class="border-bottom p-2"><strong>Transaction History</strong></h5>
+                    <div class="table-responsive mb-5">
+                    <table class="table">
+                        <thead>
+                            <tr id="tableHeaders">
+                                <th>Transaction ID</th>
+                                <th>Date</th>
+                                <th>Mode</th>
+                                <th>ChequeNo</th>
+                                <th>Chequedate</th>
+                                <th>Ifsc Code</th>
+                                <th>Upi Id</th>
+                                <th>Note</th>
+                                <th>Amount</th>
+                                <th>Action</th>
+                            </tr>  
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions %}
+                                {% if transaction.radiology_test_bill.id == t.id %}
+                                <tr>
+                                    <td>{{ transaction.transaction_id}}</td>
+                                    <td>{{ transaction.date }}</td>
+                                    <td>{{ transaction.mode }}</td>
+                                    <!-- Dynamically display Cheque Number or IFSC Code -->
+                                    <!-- {% if transaction.mode == 'Cheque' %}
+                                        {% if transaction.chequeno %}
+                                            <td>{{ transaction.chequeno }}</td>
+                                            <td>{{ transaction.chequedate }}</td>
+                                        {% else %}
+                                            <td> </td>
+                                        {% endif %}
+                                    {% elif transaction.mode == 'Transfer To Bank' %}
+                                        {% if transaction.ifsccode %}
+                                            <td>{{ transaction.ifsccode }}</td>
+                                        {% else %}
+                                            <td> </td>
+                                        {% endif %}
+                                    {% elif transaction.mode == 'Upi' %}
+                                        {% if transaction.upi %}
+                                            <td>{{ transaction.upi }}</td>
+                                        {% else %}
+                                            <td> </td>
+                                        {% endif %}
+                                    {% else %}
+                                        <td> </td>
+                                    {% endif %} -->
+                                    <!-- {% if transaction.mode == 'Cheque' %}
+                                        <td>
+                                            {{ transaction.chequeno }}
+                                        </td>
+                                    {% endif %}
+                                    {% if transaction.mode == 'Transfer To Bank' %}
+                                        <td>
+                                            {{ transaction.ifsccode }}
+                                        </td>
+                                    {% endif %} -->
+                                    <!-- {% if transaction.mode == 'Cheque' %}
+                                        <td>{{ transaction.chequeno }}</td>
+                                        <td>{{ transaction.chequedate }}</td>
+                                    {% elif transaction.mode == 'Transfer To Bank' %}
+                                        <td>{{ transaction.ifsccode}}</td>
+                                    {% elif transaction.mode == 'Upi' %}
+                                        <td>{{transaction.upi}}</td>    
+                                    {% endif %} -->
+                                    <td>{% if transaction.mode == 'Cheque' %}{{ transaction.chequeno }}{% endif %}</td>
+                                    <td>{% if transaction.mode == 'Cheque' %}{{ transaction.chequedate }}{% endif %}</td>
+                                    <td>{% if transaction.mode == 'Transfer To Bank' %}{{ transaction.ifsccode }}{% endif %}</td>
+                                    <td>{% if transaction.mode == 'Upi' %}{{ transaction.upi }}{% endif %}</td>
+                                    <td>{{ transaction.note }}</td>
+                                    <td>{{ transaction.amount }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                        <!-- <button type="button" class="btn btn-print" id="printTable" onclick="printDiv()">
+                                            <i class="fa fa-print"></i>
+                                        </button> -->
+                                        <button type="button" class="btn btn-print" id="printTable" 
+                                            onclick="printDiv(this)" 
+                                            data-patient-name="{{ t.patient.name }}" 
+                                            data-case-id="{{ t.case_id }}" 
+                                            data-transaction-id="{{ transaction.transaction_id }}" 
+                                            data-payment-mode="{{ transaction.mode }}" 
+                                            data-cash-amount="{{ transaction.amount }}" 
+                                            data-date="{{ transaction.date }}">
+                                            <i class="fa fa-print"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-delete btn-sm" style="color: #df3535;"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center">No transactions found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<style>
+    .payment-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    .payment-item span {
+        flex: 1;
+        text-align: right;
+    }
+    .background-light {
+        background-color: #f4f4f4;
+    }
+    .form-control {
+    width: 100%;
+}
+</style>
+
+<!-- Edit bill details modal -->
+
+{% for t in testbill %}
+<form action="{% url 'edit_radiology_test_bill' t.id %}" method="post" enctype="multipart/form-data" id="editformadd">
+    {% csrf_token %}
+    <div class="modal fade" id="editradiologytestbill{{t.id}}" tabindex="-1" role="dialog" aria-labelledby="moreDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen" role="document">
+            <div class="modal-content custom-modal-content">
+                <div class="modal-header custom-modal-header d-flex flex-wrap align-items-center justify-content-between w-100">
+                    <div class="row w-75">
+                        
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <select class="form-select w-100" id="editpatientSelect" name="editpatientid">
+                                {% for p in patient %}
+                                    {% if p.name == t.patient.name %}
+                                        <option value="{{p.id}}" selected>{{t.patient.name}}</option>
+                                    {% endif %}
+                                {% endfor %}
+                                {% for p in patient %}
+                                    <option value="{{p.id}}" data-caseid="{% if p.opd_set.first %}{{ p.opd_set.first.case_details }}{% elif p.ipd_set.first %}{{ p.ipd_set.first.case }}{% else %}N/A{% endif %}">{{p.name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-sm-6 text-center">
+                            <button type="button" class="btn btn-sm d-flex" style="background-color:white; border:#fff; color:#888;" onclick="openPatientModal()">
+                                <i class="bi bi-plus me-1" style="font-size: 1rem; font-weight: 900; color: black;"></i>
+                                <strong>New Patient</strong>
+                            </button>
+                        </div>
+    
+                        
+                        <div class="col-lg-4 col-md-4 col-sm-6">
+                            <input type="text" class="form-control" placeholder="Prescription no" id="inputBox{{t.id}}">
+                        </div>
+    
+                        
+                        <div class="col-lg-2 col-md-4 col-sm-6 d-flex align-items-center">
+                            <label class="form-check-label text-light">
+                                <input type="checkbox" class="form-check-input" id="applyTpaCheckbox{{t.id}}">
+                                Apply TPA
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-lg-1 col-md-12 col-sm-12 justify-content-end">
+                        <button type="button" class="close text-light" onclick="closeEditbillModal()" style="font-size: 1.5rem;">&times;</button>  
+                    </div>
+                </div>
+                <div class="row p-2 m-1" style="background-color: #e9ecef">
+                    <div class="d-flex justify-content-between w-100">
+                        <label style="color: black;"><strong>Bill No: <span id="billNumber" name="billno">{{t.bill_no}}</span></strong></label>
+                        <label style="color: black;"><strong>Case ID: <span id="editcaseId" name="case">{{t.case_id}}</span></strong></label>
+                        <label style="color: black;"><strong>Date:<span id="billeditDate{{t.id}}" name="billdate">{{today|date:"Y-m-d" }}</span></strong></label>
+                    </div>
+                </div>
+                <div class="modal-body">
+                    <div id="editparameterTableBody{{t.id}}">
+                        {% for test in t.radiologytestbill.all %}
+                        <div class="row parameter-row" data-test-id="{{ test.id }}">
+                            <input type="hidden" name="test_id[]" value="{{ test.id }}">
+                            <input type="hidden" name="bill_id" value="{{ t.id }}">
+                            <div class="col-5 col-md-12 col-sm-12">
+                                <div class="row">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Test Name</strong></label>
+                                        <select class="form-control form-control-sm edit-test-select" name="test_name[]">
+                                            <option value="{{ test.test_name }}" selected>{{ test.test_name }}</option>
+                                            {% for available_test in rtest %}
+                                                <option value="{{ available_test.test_name }}"
+                                                    data-report-days="{{available_test.report_days}}"
+                                                    data-amount="{{available_test.amount}}"
+                                                    data-tax="{{available_test.tax}}">{{ available_test.test_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Report Days</strong></label>
+                                        <input type="text" class="form-control form-control-sm edit-report-days" name="report_days[]" value="{{ test.report_days }}" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7 col-md-12 col-sm-12">
+                                <div class="row amountrow">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color:black"><strong>Report Date</strong><b style="color: red;">*</b></label>
+                                        <input type="text" class="form-control form-control-sm edit-report-date" name="report_date[]" value="{{ test.report_date|date:'Y-m-d'}}" readonly>
+                                    </div>
+                                    <div class="col-2 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Tax</strong></label>
+                                        <div class="input-group input-sm mb-3">
+                                            <input type="text" class="form-control form-control-sm bg-light edit-tax" name="tax_amount[]" value="{{ test.tax }}" readonly>
+                                            <span class="input-group-text bg-white">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-md-12 col-sm-12">
+                                        <label style="color:black;"><strong>Amount</strong></label>
+                                        <div class="d-flex">
+                                            <input type="text" class="form-control form-control-sm bg-light edit-amount" name="amount[]" value="{{ test.amount }}" readonly>
+                                            <button type="button" class="btn btn-remove btn-sm ms-2 editremove-row">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>                
+                    <!-- <div class="border-botpb-2"> -->
+                        <button type="button" id="editaddRowButton{{t.id}}" class="btn text-light btn-sm d-flex align-items-center editaddRowButton" style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;">
+                            <i class="bi bi-plus" style="font-size: 1rem; font-weight: 900;"></i> Add
+                        </button>
+                    <!-- </div> -->
+                    <hr>
+                    <div class="row p-3">
+                    <div class="col-5 col-md-12 col-sm-12">
+                        <div class="row">
+                            <div class="col-6 col-md-12 col-sm-12">
+                                <label style="color: black;"><strong>Referral Doctor</strong></label>
+                                <select class="form-control form-control-sm" id="editreferralDoctor" name="referral_doctor">
+                                    <option value="{{t.referral_doctor}}" selected>{{t.referral_doctor}}</option>
+                                    {% for s in staff %}
+                                        <option value="{{s.first_name}}" data-name="{{ s.first_name }}">{{s.first_name}}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-12 col-sm-12">
+                                <label style="color: black;"><strong>Doctor Name</strong></label>
+                                <input type="text" id="editdoctorName" class="input-sm form-control form-control-sm" value="{{t.referral_doctor}}" readonly>
+                                <input type="hidden" id="editdoctorId" name="doctor_id">
+                            </div>
+                            <div class="col-md-12 col-sm-12">
+                                <label style="color: black;"><strong>Note</strong></label>
+                                <textarea rows="2" cols="30" class="form-control" name="note">{{t.note}}</textarea>
+                            </div>
+                            <div class="col-md-12 col-sm-12">
+                                <label style="color: black;" class="mt-1"><strong>Previous Report Value</strong></label>
+                                <input type="text" class="form-control" name="previous_report_value" value="{{t.previous_report_value}}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-7 col-md-12 col-sm-12">
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Total</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="edittotal" class="edittotalLabel" style="color: black;float: right;" class="justify-content-end"><strong>{{t.total}}</strong></label>
+                                    <input type="hidden" name="total" class="edittotalInput" id="edittotalInput" value="{{t.total}}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12"><label>Discount</label></div>
+                                <div class="col-5 col-md-12 col-sm-12">
+                                    <input type="text" class="edit-custom-input border-bottom" placeholder="Enter Discount %">
+                                </div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="editdiscount" class="editdiscountLabel" style="color: black;float: right;" class="justify-content-end" name="discount"><strong>{{t.discount}}</strong></label>
+                                    <input type="hidden" name="discount" class="editdiscountInput" id="editdiscountInput" value="{{t.discount}}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Tax</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="edittax" class="edittaxLabel" style="color: black;float: right;" class="justify-content-end" name="tax_Amount"><strong>{{t.tax_amount}}</strong></label>
+                                    <input type="hidden" name="tax_Amount" class="edittaxInput" id="edittaxInput" value="{{t.tax_amount}}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-4 col-md-12 col-sm-12">
+                                    <label>Net Amount</label>
+                                </div>
+                                <div class="col-5 col-md-12 col-sm-12"></div>
+                                <div class="col-3 col-md-12 col-sm-12 border-bottom">
+                                    <label for="editnetAmount" class="editnetAmountLabel" style="color: black;float: right;" class="justify-content-end" name="netAmount"><strong>{{t.net_amount}}</strong></label>
+                                    <input type="hidden" name="netAmount" class="editnetAmountInput" id="editnetAmountInput" value="{{t.net_amount}}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Payment Mode</strong></label>
+                                    <select class="form-control form-control-sm" id="editpaymentMode" name="paymentMode">
+                                        <option value="{{t.payment_mode}}" selected>{{t.payment_mode}}</option>
+                                        <option>Cash</option>
+                                        <option>Cheque</option>
+                                        <option>Upi</option>
+                                        <option>Transfer To Bank</option>
+                                        <option>Others</option>
+                                    </select>
+                                </div>
+                                <div class="col-6 col-md-12 col-sm-12">
+                                    <label style="color: black;"><strong>Amount</strong></label>
+                                    <input type="text" class="form-control form-control-sm" name="paymentAmount" value="{{t.cash_amount}}" id="editpaymentamount">
+                                </div>
+                            </div>
+                            <!-- <div id="editpaymentDetails" class="row mt-2">
+                            </div>   -->
+                            <div id="editpaymentDetails" class="row mt-2">
+                                {% if t.first_transaction %}
+                                        {% if t.first_transaction.mode == "Cheque" %}
+                                            <div class="col-4 col-md-12 col-sm-12">
+                                                <label style="color: black;"><strong>Cheque No</strong></label>
+                                                <input type="text" class="form-control form-control-sm" 
+                                                       value="{{ t.first_transaction.chequeno }}" name="chequeno">
+                                            </div>
+                                            <div class="col-4 col-md-12 col-sm-12">
+                                                <label style="color: black;"><strong>Cheque Date</strong></label>
+                                                <input type="date" class="form-control form-control-sm" 
+                                                       value="{{ t.first_transaction.chequedate|date:'Y-m-d' }}" name="chequedate">
+                                            </div>
+                                        {% elif t.first_transaction.mode == "Transfer To Bank" %}
+                                            <div class="col-lg-4 col-md-12 col-sm-12">
+                                                <label>Account No</label>
+                                                <input type="text" class="form-control form-control-sm" name="accno" 
+                                                       value="{{ t.first_transaction.accno }}">
+                                            </div>
+                                            <div class="col-lg-4 col-md-12 col-sm-12">
+                                                <label>IFSC Code</label>
+                                                <input type="text" class="form-control form-control-sm" name="ifsc" 
+                                                       value="{{ t.first_transaction.ifsccode }}">
+                                            </div>
+                                            <div class="col-lg-4 col-md-12 col-sm-12">
+                                                <label>Bank Name</label>
+                                                <input type="text" class="form-control form-control-sm" name="bank" 
+                                                       value="{{ t.first_transaction.bankname }}">
+                                            </div>
+                                        {% endif %}
+                                {% else %}
+                                    <p>No Transactions Available</p>
+                                {% endif %}
+                            </div>
+                    </div>
+                    </div>
+                </div>
+    
+                
+                <div class="modal-footer" style="background-color: #e9ecef; padding-top: 3px;"> 
+                    
+                    <button type="submit">
+                        <i class="bi bi-check-circle-fill"></i> Save Changes
+                    </button>
+                </div> 
+            </div>
+        </div>
+    </div>
+</form>
+{% endfor %}
+
+
+
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+
+
+<!-- Calculate age based on selecting dob -->
+<script>
+    document.getElementById("dob").addEventListener("change", function() {
+        let dob = new Date(this.value);
+        let today = new Date();
+        
+        let years = today.getFullYear() - dob.getFullYear();
+        let months = today.getMonth() - dob.getMonth();
+        let days = today.getDate() - dob.getDate();
+
+        if (days < 0) {
+            months--;
+            days += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        }
+
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        document.getElementById("years").value = years;
+        document.getElementById("months").value = months;
+        document.getElementById("days").value = days;
+    });
+</script>
+
+<!-- confirm box -->
+<script>
+    function confirmSubmit() {
+        return confirm("Are you sure you want to save?");
+    }
+</script>
+
+<!-- Deleting pop up box -->
+<script>
+    function confirmDelete(event){
+        const userconfirmed=confirm("Are You sure you want to delete this?");
+        if(!userconfirmed){
+            event.preventDefault();
+        }
+        return userconfirmed;
+    }
+</script>
+
+<!-- confirm transactions box -->
+
+<script>
+    function confirmtransactionSubmit(event){
+        const userconfirmed=confirm("Are You sure you want to Save this?");
+        if(!userconfirmed){
+            event.preventDefault();
+        }
+        return userconfirmed;
+    }
+</script>
+
+<!-- Upload Patient photo and preview -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const photoInput = document.getElementById("photoInput");
+    const photoDropArea = document.getElementById("photoDropArea");
+    const photoDropText = document.getElementById("photoDropText");
+    const photoPreview = document.getElementById("photoPreview");
+    const removePhotoBtn = document.getElementById("removePhotoBtn");
+
+    let imageBlobUrl = ""; // Store blob URL to revoke it later
+
+    if (photoDropArea && photoInput) {
+        // Open file dialog on drop area click
+        photoDropArea.addEventListener("click", function () {
+            photoInput.click();
+        });
+
+        // Drag over effect
+        photoDropArea.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            photoDropArea.style.border = "2px dashed #007bff";
+        });
+
+        // Drag leave effect
+        photoDropArea.addEventListener("dragleave", function () {
+            photoDropArea.style.border = "2px dashed #999"; // Reset border
+        });
+
+        // Handle file drop
+        photoDropArea.addEventListener("drop", function (event) {
+            event.preventDefault();
+            photoDropArea.style.border = "2px dashed #999"; // Reset border
+            const file = event.dataTransfer.files[0];
+
+            if (file && file.type.startsWith("image/")) {
+                photoInput.files = event.dataTransfer.files;
+                updatePhotoPreview(file);
+            } else {
+                alert("Please upload a valid image file.");
+            }
+        });
+
+        // Handle file selection
+        photoInput.addEventListener("change", function () {
+            if (photoInput.files.length > 0) {
+                updatePhotoPreview(photoInput.files[0]);
+            }
+        });
+
+        // Function to update image preview
+        function updatePhotoPreview(file) {
+            if (imageBlobUrl) {
+                URL.revokeObjectURL(imageBlobUrl); // Revoke previous blob URL
+            }
+
+            imageBlobUrl = URL.createObjectURL(file); // Create new blob URL
+            photoPreview.src = imageBlobUrl;
+            photoPreview.style.display = "block";
+            photoDropText.style.display = "none";
+            removePhotoBtn.style.display = "inline";
+        }
+
+        // Click on image to open in a new tab
+        photoPreview.addEventListener("click", function () {
+            if (imageBlobUrl) {
+                window.open(imageBlobUrl, "_blank");
+            }
+        });
+
+        // Remove image
+        removePhotoBtn.addEventListener("click", function (event) {
+            event.stopPropagation();
+            if (confirm("Are you sure you want to remove this photo?")) {
+                resetPhotoUpload();
+            }
+        });
+
+        // Function to reset file selection
+        function resetPhotoUpload() {
+            if (imageBlobUrl) {
+                URL.revokeObjectURL(imageBlobUrl); // Revoke blob URL
+                imageBlobUrl = "";
+            }
+
+            photoDropText.style.display = "block";
+            removePhotoBtn.style.display = "none";
+            photoPreview.style.display = "none";
+            photoPreview.src = "";
+            photoInput.value = ""; // Clear file input
+        }
+    }
+});
+</script>
+
+
+<!-- Based on test name fetching details in generate bill -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelector(".test-select").addEventListener("change", function() {
+            let selectedOption = this.options[this.selectedIndex];
+    
+            // Get data attributes
+            let reportDays = selectedOption.getAttribute("data-report-days");
+            let tax = selectedOption.getAttribute("data-tax");
+            let amount = selectedOption.getAttribute("data-amount");
+    
+            // Set values in fields
+            document.querySelector(".report-days").value = reportDays;
+            document.querySelector(".tax").value = tax;
+            document.querySelector(".amount").value = amount;
+    
+            // Calculate Report Date
+            if (reportDays) {
+                let currentDate = new Date();
+                currentDate.setDate(currentDate.getDate() + parseInt(reportDays));
+                let formattedDate = currentDate.toISOString().split("T")[0]; // YYYY-MM-DD format
+                document.querySelector(".report-date").value = formattedDate;
+            }
+        });
+    });
+</script>
+
+<!-- Add additionial test rows and fetching details -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    function updateFields(row) {
+        let selectElement = row.querySelector(".test-select");
+        selectElement.addEventListener("change", function () {
+            let selectedOption = this.options[this.selectedIndex];
+
+            if (selectedOption.value) {
+                let reportDays = selectedOption.getAttribute("data-report-days");
+                let tax = parseFloat(selectedOption.getAttribute("data-tax")) || 0;
+                let amount = parseFloat(selectedOption.getAttribute("data-amount")) || 0;
+                let taxAmount = (amount * tax) / 100;
+                let netAmount = amount + taxAmount;
+
+                row.querySelector(".report-days").value = reportDays;
+                row.querySelector(".tax").value = tax.toFixed(2);
+                row.querySelector(".amount").value = amount.toFixed(2);
+                row.querySelector(".report-date").value = calculateReportDate(reportDays);
+            }
+            updateTotals();
+        });
+    }
+
+    function calculateReportDate(days) {
+        if (!days) return "";
+        let currentDate = new Date();
+        currentDate.setDate(currentDate.getDate() + parseInt(days));
+        return currentDate.toISOString().split("T")[0];
+    }
+
+    function updateTotals() {
+        let total = 0, taxTotal = 0, netAmount = 0;
+        document.querySelectorAll(".amount").forEach((input) => {
+            let row = input.closest(".row");
+            let amount = parseFloat(input.value) || 0;
+            console.log(amount)
+            let tax = parseFloat(row.querySelector(".tax").value) || 0;
+            let taxAmount = (amount * tax) / 100;
+            
+            total += amount;
+            taxTotal += taxAmount;
+            netAmount += amount + taxAmount;
+        });
+
+        document.querySelector("label[for='total']").innerHTML = `<strong>${total.toFixed(2)}</strong>`;
+        document.querySelector("label[for='tax']").innerHTML = `<strong>${taxTotal.toFixed(2)}</strong>`;
+        document.querySelector("label[for='netAmount']").innerHTML = `<strong>${netAmount.toFixed(2)}</strong>`;
+        document.querySelector("input[name='paymentAmount']").value = netAmount.toFixed(2);
+
+        // Update hidden input fields for form submission
+        document.getElementById("totalInput").value = total.toFixed(2);
+        document.getElementById("taxInput").value = taxTotal.toFixed(2);
+        document.getElementById("netAmountInput").value = netAmount.toFixed(2);
+        // document.getElementById("paidAmountInput").value = netAmount.toFixed(2);
+    }
+
+    function updateNetAmount() {
+        let discountPercentage = parseFloat(document.querySelector(".custom-input").value) || 0;
+        let total = parseFloat(document.querySelector("label[for='total'] strong").innerText) || 0;
+        let taxTotal = parseFloat(document.querySelector("label[for='tax'] strong").innerText) || 0;
+        
+        let discountAmount = (total * discountPercentage) / 100;
+        let netAmount = total - discountAmount + taxTotal;
+        
+        document.querySelector("label[for='discount']").innerHTML = `<strong>${discountAmount.toFixed(2)}</strong>`;
+        document.querySelector("label[for='netAmount']").innerHTML = `<strong>${netAmount.toFixed(2)}</strong>`;
+        document.querySelector("input[name='paymentAmount']").value = netAmount.toFixed(2);
+
+        // Update hidden input fields for form submission
+        document.getElementById("discountInput").value = discountAmount.toFixed(2);
+        document.getElementById("netAmountInput").value = netAmount.toFixed(2);
+    }
+
+    document.querySelector(".custom-input").addEventListener("input", updateNetAmount);
+
+    let tableBody = document.getElementById("parameterTableBody");
+    document.getElementById("addRowButton").addEventListener("click", function () {
+        let firstRow = tableBody.querySelector(".row");
+        let newRow = firstRow.cloneNode(true);
+        newRow.querySelectorAll("label").forEach(label => label.remove());
+        newRow.querySelector(".test-select").value = "";
+        newRow.querySelector(".report-days").value = "";
+        newRow.querySelector(".report-date").value = "";
+        newRow.querySelector(".tax").value = "";
+        newRow.querySelector(".amount").value = "";
+        
+        tableBody.appendChild(newRow);
+        updateFields(newRow);
+        newRow.querySelector(".remove-row").addEventListener("click", function () {
+            newRow.remove();
+            updateTotals();
+        });
+    });
+
+    let firstRow = tableBody.querySelector(".row");
+    if (firstRow) updateFields(firstRow);
+
+    document.addEventListener("click", function (event) {
+        if (event.target.closest(".remove-row")) {
+            let row = event.target.closest("#parameterTableBody");
+            if (row) row.remove();
+            updateTotals();
+        }
+    });
+});
+
+</script>
+
+
+
+
+<!-- by selcting paymodes create rows for additinal details and by selecting referral doctors autofill doctor name -->
+<script>
+    document.getElementById('referralDoctor').addEventListener('change', function() {
+        let selectedOption = this.options[this.selectedIndex];
+        document.getElementById('doctorName').value = selectedOption.dataset.name;
+        document.getElementById('doctorId').value = selectedOption.value;
+    });
+
+    document.getElementById('paymentMode').addEventListener('change', function() {
+        let paymentDetailsDiv = document.getElementById('paymentDetails');
+        paymentDetailsDiv.innerHTML = ''; // Clear previous inputs
+
+        if (this.value === 'Cheque') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <label>Cheque No</label>
+                    <input type="text" class="form-control form-control-sm" name="chequeno">
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <label>Cheque Date</label>
+                    <input type="date" class="form-control form-control-sm" name="chequedate">
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <div class="form-group" id="chequeimg">
+                        <label for="chequeimg">Cheque Image</label>
+                        <div class="file-drop-area" id="chequeDropArea" style="display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; border: 2px dashed #999; padding: 15px; cursor: pointer;">
+                            <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                            <p id="chequeDropText">Drop an image here or click to select</p>
+                            <input type="file" id="chequeInput" name="img" accept="image/*" hidden>
+                            <img id="chequePreview" class="img-fluid" src="" alt="Patient Photo" style="display: none; border-radius: 10px; cursor: pointer;">
+                            <span id="removechequeBtn" style="cursor: pointer; color: #db3535; font-size: 25px; display: none;">×</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        const photoInput = document.getElementById("chequeInput");
+        const photoDropArea = document.getElementById("chequeDropArea");
+        const photoDropText = document.getElementById("chequeDropText");
+        const photoPreview = document.getElementById("chequePreview");
+        const removePhotoBtn = document.getElementById("removechequeBtn");
+    
+        let imageBlobUrl = ""; // Store blob URL to revoke it later
+    
+        if (photoDropArea && photoInput) {
+            // Open file dialog on drop area click
+            photoDropArea.addEventListener("click", function () {
+                photoInput.click();
+            });
+    
+            // Drag over effect
+            photoDropArea.addEventListener("dragover", function (event) {
+                event.preventDefault();
+                photoDropArea.style.border = "2px dashed #007bff";
+            });
+    
+            // Drag leave effect
+            photoDropArea.addEventListener("dragleave", function () {
+                photoDropArea.style.border = "2px dashed #999"; // Reset border
+            });
+    
+            // Handle file drop
+            photoDropArea.addEventListener("drop", function (event) {
+                event.preventDefault();
+                photoDropArea.style.border = "2px dashed #999"; // Reset border
+                const file = event.dataTransfer.files[0];
+    
+                if (file && file.type.startsWith("image/")) {
+                    photoInput.files = event.dataTransfer.files;
+                    updatePhotoPreview(file);
+                } else {
+                    alert("Please upload a valid image file.");
+                }
+            });
+    
+            // Handle file selection
+            photoInput.addEventListener("change", function () {
+                if (photoInput.files.length > 0) {
+                    updatePhotoPreview(photoInput.files[0]);
+                }
+            });
+    
+            // Function to update image preview
+            function updatePhotoPreview(file) {
+                if (imageBlobUrl) {
+                    URL.revokeObjectURL(imageBlobUrl); // Revoke previous blob URL
+                }
+    
+                imageBlobUrl = URL.createObjectURL(file); // Create new blob URL
+                photoPreview.src = imageBlobUrl;
+                photoPreview.style.display = "block";
+                photoDropText.style.display = "none";
+                removePhotoBtn.style.display = "inline";
+            }
+    
+            // Click on image to open in a new tab
+            photoPreview.addEventListener("click", function () {
+                if (imageBlobUrl) {
+                    window.open(imageBlobUrl, "_blank");
+                }
+            });
+    
+            // Remove image
+            removePhotoBtn.addEventListener("click", function (event) {
+                event.stopPropagation();
+                if (confirm("Are you sure you want to remove this photo?")) {
+                    resetchequeUpload();
+                }
+            });
+    
+            // Function to reset file selection
+            function resetchequeUpload() {
+                if (imageBlobUrl) {
+                    URL.revokeObjectURL(imageBlobUrl); // Revoke blob URL
+                    imageBlobUrl = "";
+                }
+    
+                photoDropText.style.display = "block";
+                removePhotoBtn.style.display = "none";
+                photoPreview.style.display = "none";
+                photoPreview.src = "";
+                photoInput.value = ""; // Clear file input
+            }
+        }
+        } else if (this.value === 'Upi') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <label>UPI ID</label>
+                    <input type="text" class="form-control form-control-sm" name="upi">
+                </div>
+            `;
+        } else if (this.value === 'Transfer To Bank') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <label>Account No</label>
+                    <input type="text" class="form-control form-control-sm" name="accno">
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <label>IFSC Code</label>
+                    <input type="text" class="form-control form-control-sm" name="ifsc">
+                </div>
+                <div class="col-lg-4 col-md-12 col-sm-12">
+                    <label>Bank Name</label>
+                    <input type="text" class="form-control form-control-sm" name="bank">
+                </div>
+            `;
+        } else if (this.value === 'Others') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-12 col-md-12 col-sm-12">
+                    <label>Account Details</label>
+                    <input type="text" class="form-control form-control-sm" name="others">
+                </div>
+            `;
+        }
+    });
+</script>
+
+<!-- editing additionial test rows and fetching details -->
+
+<script>
+    // Calculate total for a specific bill modal
+function calculateTotalForBill(billId) {
+    var total = 0;
+    var taxTotal = 0;
+
+    // Calculate only for rows in the specific modal
+    $('#editradiologytestbill' + billId).find('.parameter-row').each(function() {
+        var amount = parseFloat($(this).find('.edit-amount').val()) || 0;
+        var tax = parseFloat($(this).find('.edit-tax').val()) || 0;
+        total += amount;
+        taxTotal += (amount * (tax / 100));
+    });
+
+    var discount = parseFloat($('#editradiologytestbill' + billId).find('.edit-custom-input').val()) || 0;
+    var discountamount=total*(discount/100);
+    var netAmount = total + taxTotal - discountamount;
+
+    $('#editradiologytestbill' + billId).find('.edittotalLabel').text(total.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.editdiscountLabel').text(discountamount.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.edittaxLabel').text(taxTotal.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.editnetAmountLabel').text(netAmount.toFixed(2));
+    $('#editradiologytestbill' + billId).find('#editpaymentamount').val(netAmount.toFixed(2));
+
+    // update hidden input fields
+    $('#editradiologytestbill' + billId).find('.edittotalInput').val(total.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.editdiscountInput').val(discountamount.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.edittaxInput').val(taxTotal.toFixed(2));
+    $('#editradiologytestbill' + billId).find('.editnetAmountInput').val(netAmount.toFixed(2));
+}
+
+// Event listener for test selection change
+$(document).on('change', '.edit-test-select', function() {
+    var $row = $(this).closest('.parameter-row');
+    var billId = $(this).closest('.modal').attr('id').replace('editradiologytestbill', '');
+
+    var reportDays = $('option:selected', this).data('report-days');
+    var amount = $('option:selected', this).data('amount');
+    var tax = $('option:selected', this).data('tax');
+    
+    $row.find('.edit-report-days').val(reportDays);
+    $row.find('.edit-amount').val(amount);
+    $row.find('.edit-tax').val(tax);
+
+    // Calculate Report Date
+    var reportDate = new Date();
+    reportDate.setDate(reportDate.getDate() + parseInt(reportDays));
+    var formattedDate = reportDate.toISOString().split('T')[0];
+    $row.find('.edit-report-date').val(formattedDate);
+
+    calculateTotalForBill(billId);
+});
+
+// Event listener for discount change
+$(document).on('input', '.edit-custom-input', function() {
+    var billId = $(this).closest('.modal').attr('id').replace('editradiologytestbill', '');
+    calculateTotalForBill(billId);
+});
+
+// Event listener for adding a new row
+$(document).on('click', '.editaddRowButton', function() {
+        // Get the bill ID from the current modal
+        var billId = $(this).closest('.modal').attr('id').replace('editradiologytestbill', '');
+
+        // Construct the new row with dynamic values
+
+        var newRow=`<div class="row parameter-row" data-test-id="{{ test.id }}">
+                            <input type="hidden" name="test_id[]" value="{{ test.id }}">
+                            <input type="hidden" name="bill_id" value="{{ t.id }}">
+                            <div class="col-5 col-md-12 col-sm-12">
+                                <div class="row">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Test Name</strong></label>
+                                        <select class="form-control form-control-sm edit-test-select" name="test_name[]">
+                                            <option value="" disabled selected>Select An Option</option>
+                                            {% for available_test in rtest %}
+                                                <option value="{{ available_test.test_name }}"
+                                                    data-report-days="{{available_test.report_days}}"
+                                                    data-amount="{{available_test.amount}}"
+                                                    data-tax="{{available_test.tax}}">{{ available_test.test_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Report Days</strong></label>
+                                        <input type="text" class="form-control form-control-sm edit-report-days" name="report_days[]" value="{{ test.report_days }}" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-7 col-md-12 col-sm-12">
+                                <div class="row amountrow">
+                                    <div class="col-6 col-md-12 col-sm-12">
+                                        <label style="color:black"><strong>Report Date</strong><b style="color: red;">*</b></label>
+                                        <input type="text" class="form-control form-control-sm edit-report-date" name="report_date[]" value="{{ test.report_date }}" readonly>
+                                    </div>
+                                    <div class="col-2 col-md-12 col-sm-12">
+                                        <label style="color: black;"><strong>Tax</strong></label>
+                                        <div class="input-group input-sm mb-3">
+                                            <input type="text" class="form-control form-control-sm bg-light edit-tax" name="tax_amount[]" value="{{ test.tax }}" readonly>
+                                            <span class="input-group-text bg-white">%</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-4 col-md-12 col-sm-12">
+                                        <label style="color:black;"><strong>Amount($)</strong></label>
+                                        <div class="d-flex">
+                                            <input type="text" class="form-control form-control-sm bg-light edit-amount" name="amount[]" value="{{ test.amount }}" readonly>
+                                            <button type="button" class="btn btn-remove btn-sm ms-2 editremove-row">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>`;
+
+        // Append the new row to the corresponding modal's parameter table body
+        $('#editparameterTableBody' + billId).append(newRow);
+    });
+
+
+// Event listener for removing a row
+$(document).on('click', '.editremove-row', function() {
+    var billId = $(this).closest('.modal').attr('id').replace('editradiologytestbill', '');
+    $(this).closest('.parameter-row').remove();
+    calculateTotalForBill(billId);
+});
+</script>
+
+
+
+
+
+<!-- selecting referrel doctor and payment mode editing -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[id^='editreferralDoctor']").forEach(function (referralSelect) {
+            referralSelect.addEventListener("change", function () {
+                const selectedOption = this.options[this.selectedIndex];
+                const doctorName = selectedOption.getAttribute("data-name") || "";
+                const doctorId = selectedOption.value || "";
+                
+                const modal = this.closest(".modal"); // Find the closest modal
+                const doctorNameField = modal.querySelector("[id^='editdoctorName']"); 
+                const doctorIdField = modal.querySelector("[id^='editdoctorId']"); 
+                
+                if (doctorNameField) doctorNameField.value = doctorName;
+                if (doctorIdField) doctorIdField.value = doctorId;
+            });
+        });
+    });
+
+    document.addEventListener("DOMContentLoaded", function () {
+    // Referral Doctor selection logic
+    document.querySelectorAll("[id^='editreferralDoctor']").forEach(function (referralSelect) {
+        referralSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const doctorName = selectedOption.getAttribute("data-name") || "";
+            const doctorId = selectedOption.value || "";
+
+            const modal = this.closest(".modal"); // Find the closest modal
+            const doctorNameField = modal.querySelector("[id^='editdoctorName']"); 
+            const doctorIdField = modal.querySelector("[id^='editdoctorId']"); 
+
+            if (doctorNameField) doctorNameField.value = doctorName;
+            if (doctorIdField) doctorIdField.value = doctorId;
+        });
+    });
+
+    // Payment Mode logic (Fixing issue for multiple modals)
+    document.querySelectorAll("[id^='editpaymentMode']").forEach(function (paymentModeSelect) {
+        paymentModeSelect.addEventListener("change", function () {
+            const modal = this.closest(".modal"); // Get the closest modal to ensure the right section is updated
+            let paymentDetailsDiv = modal.querySelector("#editpaymentDetails");
+
+            if (!paymentDetailsDiv) return;
+
+            paymentDetailsDiv.innerHTML = ''; // Clear previous inputs
+
+            if (this.value === 'Cheque') {
+                paymentDetailsDiv.innerHTML = `
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <label>Cheque No</label>
+                        <input type="text" class="form-control form-control-sm" name="chequeno">
+                    </div>
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <label>Cheque Date</label>
+                        <input type="date" class="form-control form-control-sm" name="chequedate">
+                    </div>
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <div class="form-group" id="chequeimg">
+                            <label for="chequeimg">Cheque Image</label>
+                            <div class="file-drop-area" id="chequeDropArea" style="display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; border: 2px dashed #999; padding: 15px; cursor: pointer;">
+                                <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                <p id="chequeDropText">Drop an image here or click to select</p>
+                                <input type="file" id="chequeInput" name="img" accept="image/*" hidden>
+                                <img id="chequePreview" class="img-fluid" src="" alt="Patient Photo" style="display: none; border-radius: 10px; cursor: pointer;">
+                                <span id="removechequeBtn" style="cursor: pointer; color: #db3535; font-size: 25px; display: none;">×</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                const photoInput = document.getElementById("chequeInput");
+                const photoDropArea = document.getElementById("chequeDropArea");
+                const photoDropText = document.getElementById("chequeDropText");
+                const photoPreview = document.getElementById("chequePreview");
+                const removePhotoBtn = document.getElementById("removechequeBtn");
+    
+                let imageBlobUrl = ""; // Store blob URL to revoke it later
+    
+                if (photoDropArea && photoInput) {
+                    // Open file dialog on drop area click
+                    photoDropArea.addEventListener("click", function () {
+                        photoInput.click();
+                    });
+    
+                    // Drag over effect
+                    photoDropArea.addEventListener("dragover", function (event) {
+                        event.preventDefault();
+                        photoDropArea.style.border = "2px dashed #007bff";
+                    });
+    
+                    // Drag leave effect
+                    photoDropArea.addEventListener("dragleave", function () {
+                        photoDropArea.style.border = "2px dashed #999"; // Reset border
+                    });
+    
+                    // Handle file drop
+                    photoDropArea.addEventListener("drop", function (event) {
+                        event.preventDefault();
+                        photoDropArea.style.border = "2px dashed #999"; // Reset border
+                        const file = event.dataTransfer.files[0];
+    
+                        if (file && file.type.startsWith("image/")) {
+                            photoInput.files = event.dataTransfer.files;
+                            updatePhotoPreview(file);
+                        } else {
+                            alert("Please upload a valid image file.");
+                        }
+                    });
+    
+                    // Handle file selection
+                    photoInput.addEventListener("change", function () {
+                        if (photoInput.files.length > 0) {
+                            updatePhotoPreview(photoInput.files[0]);
+                        }
+                    });
+    
+                    // Function to update image preview
+                    function updatePhotoPreview(file) {
+                        if (imageBlobUrl) {
+                            URL.revokeObjectURL(imageBlobUrl); // Revoke previous blob URL
+                        }
+    
+                        imageBlobUrl = URL.createObjectURL(file); // Create new blob URL
+                        photoPreview.src = imageBlobUrl;
+                        photoPreview.style.display = "block";
+                        photoDropText.style.display = "none";
+                        removePhotoBtn.style.display = "inline";
+                    }
+    
+                    // Click on image to open in a new tab
+                    photoPreview.addEventListener("click", function () {
+                        if (imageBlobUrl) {
+                            window.open(imageBlobUrl, "_blank");
+                        }
+                    });
+    
+                    // Remove image
+                    removePhotoBtn.addEventListener("click", function (event) {
+                        event.stopPropagation();
+                        if (confirm("Are you sure you want to remove this photo?")) {
+                            resetchequeUpload();
+                        }
+                    });
+    
+                    // Function to reset file selection
+                    function resetchequeUpload() {
+                        if (imageBlobUrl) {
+                            URL.revokeObjectURL(imageBlobUrl); // Revoke blob URL
+                            imageBlobUrl = "";
+                        }
+    
+                        photoDropText.style.display = "block";
+                        removePhotoBtn.style.display = "none";
+                        photoPreview.style.display = "none";
+                        photoPreview.src = "";
+                        photoInput.value = ""; // Clear file input
+                    }
+                }
+            } else if (this.value === 'Upi') {
+                paymentDetailsDiv.innerHTML = `
+                    <div class="col-lg-12 col-md-12 col-sm-12">
+                        <label>UPI ID</label>
+                        <input type="text" class="form-control form-control-sm" name="upi">
+                    </div>
+                `;
+            } else if (this.value === 'Transfer To Bank') {
+                paymentDetailsDiv.innerHTML = `
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <label>Account No</label>
+                        <input type="text" class="form-control form-control-sm" name="accno">
+                    </div>
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <label>IFSC Code</label>
+                        <input type="text" class="form-control form-control-sm" name="ifsc">
+                    </div>
+                    <div class="col-lg-4 col-md-12 col-sm-12">
+                        <label>Bank Name</label>
+                        <input type="text" class="form-control form-control-sm" name="bank">
+                    </div>
+                `;
+            } else if (this.value === 'Others') {
+                paymentDetailsDiv.innerHTML = `
+                    <div class="col-lg-12 col-md-12 col-sm-12">
+                        <label>Account Details</label>
+                        <input type="text" class="form-control form-control-sm" name="others">
+                    </div>
+                `;
+            }
+        });
+    });
+    
+});
+</script>
+
+<!-- update case id -->
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+    const patientSelect = document.getElementById("patientSelect");
+    
+    if (patientSelect) {
+        patientSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const caseId = selectedOption.getAttribute("data-caseid") || "N/A";
+            
+            // Update the case ID field
+            const caseIdLabel = document.getElementById("caseId"); // Ensure this ID exists in your HTML
+            if (caseIdLabel) {
+                caseIdLabel.innerText = caseId;
+            }
+        });
+    }
+});
+</script>
+
+<!-- update case id by editing patients -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[id^='editpatientSelect']").forEach(function (patientSelect) {
+        patientSelect.addEventListener("change", function () {
+            const selectedOption = this.options[this.selectedIndex];
+            const caseId = selectedOption.getAttribute("data-caseid") || "N/A"; 
+            const modal = this.closest(".modal"); // Find the closest modal
+            const caseIdLabel = modal.querySelector("[id^='editcaseId']"); // Find the case ID span inside the modal
+            caseIdLabel.innerText = caseId; 
+        });
+    });
+});
+</script>
+
+<!-- viewpaymentmodal payment mode selection -->
+<script>
+    document.querySelectorAll('[id^="viewpaymentMode"]').forEach((dropdown) => {
+    dropdown.addEventListener('change', function() {
+        let modal = this.closest('.modal'); // Find the parent modal
+        let paymentDetailsDiv = modal.querySelector('#viewpaymentDetails');
+        paymentDetailsDiv.innerHTML = ''; // Clear previous inputs
+        let tableHeaders = document.getElementById("tableHeaders");
+
+        if (this.value === 'Cheque') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <label><strong>Cheque No</strong></label>
+                    <input type="text" class="form-control" name="chequeno">
+                </div>
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <label><strong>Cheque Date</strong></label>
+                    <input type="date" class="form-control" name="chequedate">
+                </div>
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <div class="form-group" id="chequeimg">
+                            <label for="chequeimg"><strong>Cheque Image</strong></label>
+                            <div class="file-drop-area" id="chequeDropArea" style="display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center; gap: 10px; border: 2px dashed #999; padding: 15px; cursor: pointer;">
+                                <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                <p id="chequeDropText">Drop an image here or click to select</p>
+                                <input type="file" id="chequeInput" name="img" accept="image/*" hidden>
+                                <img id="chequePreview" class="img-fluid" src="" alt="Patient Photo" style="display: none; border-radius: 10px; cursor: pointer;">
+                                <span id="removechequeBtn" style="cursor: pointer; color: #db3535; font-size: 25px; display: none;">×</span>
+                            </div>
+                    </div>
+                </div>
+            `;
+            const photoInput = document.getElementById("chequeInput");
+            const photoDropArea = document.getElementById("chequeDropArea");
+            const photoDropText = document.getElementById("chequeDropText");
+            const photoPreview = document.getElementById("chequePreview");
+            const removePhotoBtn = document.getElementById("removechequeBtn");
+    
+            let imageBlobUrl = ""; // Store blob URL to revoke it later
+    
+            if (photoDropArea && photoInput) {
+                    // Open file dialog on drop area click
+                    photoDropArea.addEventListener("click", function () {
+                        photoInput.click();
+                    });
+    
+                    // Drag over effect
+                    photoDropArea.addEventListener("dragover", function (event) {
+                        event.preventDefault();
+                        photoDropArea.style.border = "2px dashed #007bff";
+                    });
+    
+                    // Drag leave effect
+                    photoDropArea.addEventListener("dragleave", function () {
+                        photoDropArea.style.border = "2px dashed #999"; // Reset border
+                    });
+    
+                    // Handle file drop
+                    photoDropArea.addEventListener("drop", function (event) {
+                        event.preventDefault();
+                        photoDropArea.style.border = "2px dashed #999"; // Reset border
+                        const file = event.dataTransfer.files[0];
+    
+                        if (file && file.type.startsWith("image/")) {
+                            photoInput.files = event.dataTransfer.files;
+                            updatePhotoPreview(file);
+                        } else {
+                            alert("Please upload a valid image file.");
+                        }
+                    });
+    
+                    // Handle file selection
+                    photoInput.addEventListener("change", function () {
+                        if (photoInput.files.length > 0) {
+                            updatePhotoPreview(photoInput.files[0]);
+                        }
+                    });
+    
+                    // Function to update image preview
+                    function updatePhotoPreview(file) {
+                        if (imageBlobUrl) {
+                            URL.revokeObjectURL(imageBlobUrl); // Revoke previous blob URL
+                        }
+    
+                        imageBlobUrl = URL.createObjectURL(file); // Create new blob URL
+                        photoPreview.src = imageBlobUrl;
+                        photoPreview.style.display = "block";
+                        photoDropText.style.display = "none";
+                        removePhotoBtn.style.display = "inline";
+                    }
+    
+                    // Click on image to open in a new tab
+                    photoPreview.addEventListener("click", function () {
+                        if (imageBlobUrl) {
+                            window.open(imageBlobUrl, "_blank");
+                        }
+                    });
+    
+                    // Remove image
+                    removePhotoBtn.addEventListener("click", function (event) {
+                        event.stopPropagation();
+                        if (confirm("Are you sure you want to remove this photo?")) {
+                            resetchequeUpload();
+                        }
+                    });
+    
+                    // Function to reset file selection
+                    function resetchequeUpload() {
+                        if (imageBlobUrl) {
+                            URL.revokeObjectURL(imageBlobUrl); // Revoke blob URL
+                            imageBlobUrl = "";
+                        }
+    
+                        photoDropText.style.display = "block";
+                        removePhotoBtn.style.display = "none";
+                        photoPreview.style.display = "none";
+                        photoPreview.src = "";
+                        photoInput.value = ""; // Clear file input
+                    }
+            }
+        } else if (this.value === 'Upi') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-12 col-md-12 col-sm-12" style="padding-left:0;">
+                    <label><strong>UPI ID</strong></label>
+                    <input type="text" class="form-control" name="upi">
+                </div>
+            `;
+        } else if (this.value === 'Transfer To Bank') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <label><strong>Account No</strong></label>
+                    <input type="text" class="form-control" name="accno">
+                </div>
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <label><strong>IFSC Code</strong></label>
+                    <input type="text" class="form-control" name="ifsc">
+                </div>
+                <div class="col-lg-4 col-md-4" style="padding-left:0;">
+                    <label><strong>Bank Name</strong></label>
+                    <input type="text" class="form-control" name="bank">
+                </div>
+            `;
+        } else if (this.value === 'Others') {
+            paymentDetailsDiv.innerHTML = `
+                <div class="col-12 col-md-12 col-sm-12" style="padding-left:0;">
+                    <label><strong>Account Details</strong></label>
+                    <input type="text" class="form-control" name="others">
+                </div>
+            `;
+        }
+    });
+});
+</script>
+
+<!-- pagination -->
+<script>
+    function changeRecordsPerPage() {
+        let selectedValue = document.getElementById("pagination-dropdown").value;
+        window.location.href = "?page=1&records_per_page=" + selectedValue;
+    }
+</script>
+
+<!-- Export excel,pdf and Print-->
+<script>
+  function exportToExcel() {
+    const table = document.getElementById('data-table');
+    const rows = Array.from(table.rows);
+    
+    const csvContent = rows.map(row => {
+        const cells = Array.from(row.cells);
+        const filteredCells = cells.slice(0, -1); // Exclude the last column (Action)
+        return filteredCells.map(cell => `"${cell.innerText}"`).join(",");
+    }).join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'radiologytestbill.xlsx';
+    link.style.width = '400px'; // Increase Excel column width
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const text = "Radiology Test";
+    const pageWidth = doc.internal.pageSize.getWidth(); // Get page width
+    const textWidth = doc.getTextWidth(text); // Get text width
+    const xPosition = (pageWidth - textWidth) / 2; // Center align
+
+    doc.text(text, xPosition, 10);
+
+    // Extract table data
+    const table = document.getElementById("data-table");
+    const rows = Array.from(table.rows);
+
+    const headers = [];
+    const data = [];
+    const columnCount = rows[0].cells.length - 1; // Exclude last column (action column)
+
+    // Get headers (excluding the last column)
+    rows[0].querySelectorAll("th").forEach((th, index) => {
+        if (index < columnCount) headers.push(th.innerText.trim());
+    });
+
+    // Get row data (excluding the last column)
+    rows.slice(1).forEach(row => {
+        const rowData = [];
+        row.querySelectorAll("td").forEach((td, index) => {
+            if (index < columnCount) rowData.push(td.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Generate PDF with autoTable
+    doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20,
+        tableWidth: 'auto',
+        margin: { left: 10, right: 10 },
+        styles: {
+            halign: 'center',
+            valign: 'middle',
+            fontSize: 8
+        },
+        headStyles: {
+            fillColor: [0, 0, 128],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        theme: 'grid'
+    });
+
+    // Open in a new window and trigger download
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'radiologytest.pdf';
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+function printTable() {
+    const table = document.getElementById('data-table');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    // Clone the table to modify it without affecting the original
+    const clonedTable = table.cloneNode(true);
+    
+    // Remove the Action column (assuming it's the last column)
+    const headers = clonedTable.querySelectorAll("th");
+    headers.forEach((th, index) => {
+        if (th.innerText.toLowerCase().includes("action")) {
+            clonedTable.querySelectorAll("tr").forEach(row => {
+                if (row.cells.length > index) {
+                    row.deleteCell(index);
+                }
+            });
+        }
+    });
+
+    const newWindow = window.open('', '_blank');
+
+    newWindow.document.write(`
+        <html>
+        <head>
+            <title style="display: flex; justify-content: flex-end; margin-bottom: 10px;">Radiology test</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                h2 { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                th { background-color: #f2f2f2; }
+                @media print {
+                    body { margin: 0; padding: 0; }
+                    table { width: 100%; }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>Radiology Test Bill</h2>
+            ${clonedTable.outerHTML}
+            <script>
+                window.onload = function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); }
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    newWindow.document.close();
+}
+
+</script>
+
+<!-- searching and sorting -->
+
+<script>
+    function filterTable() {
+    let input = document.getElementById("searchBar").value.toLowerCase();
+    let table = document.getElementById("data-table");
+    let rows = table.getElementsByTagName("tr");
+    
+    for (let i = 1; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName("td");
+        let match = false;
+        
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(input)) {
+                match = true;
+                break;
+            }
+        }
+        rows[i].style.display = match ? "" : "none";
+    }
+}
+
+function sortTable(columnIndex) {
+    let table = document.getElementById("data-table");
+    let rows = Array.from(table.getElementsByTagName("tr")).slice(1);
+    let isAscending = table.dataset.sortOrder !== "asc";
+    
+    rows.sort((a, b) => {
+        let cellA = a.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+        let cellB = b.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+        
+        if (!isNaN(cellA) && !isNaN(cellB)) {
+            return isAscending ? cellA - cellB : cellB - cellA;
+        }
+        return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+    });
+    
+    rows.forEach(row => table.appendChild(row));
+    table.dataset.sortOrder = isAscending ? "asc" : "desc";
+}
+</script>
+
+<!-- Live form validation phone number and email and id number -->
+
+<script>
+    // get elements
+    mobileno=document.getElementById("mobileno");
+    email=document.getElementById("emailid");
+
+    // addevents
+    mobileno.addEventListener("input",validateMobileNo);
+    email.addEventListener("input",validateEmail);
+    
+
+    function validateMobileNo(){
+        mobilepattern= /^[0-9]{0,10}$/;
+        if(!mobilepattern.test(mobileno.value)){
+            moberror.textContent="only digits are allowed";
+            return;
+        }
+        if(mobileno.value.length < 10)
+        {
+            moberror.textContent="Mobile number should be 10 digits";
+        }
+        else
+        {
+            moberror.textContent="";
+        }
+    }
+
+    function validateEmail(){
+        emailerror=document.getElementById("emailerror");
+        emailpattern= /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if(!emailpattern.test(email.value)){
+            emailerror.textContent="Please enter valid email address";
+            return;
+        }
+        else
+        {
+            emailerror.textContent="";
+        }
+    }
+</script>
+
+<!-- print payment table -->
+<script>
+function printDiv(button) {
+    var modalId = button.closest('.modal').getAttribute('id');
+
+    // Hide the modal and wait for transition to finish before printing
+    $('#' + modalId).modal('hide').on('hidden.bs.modal', function () {
+        var patientName = button.getAttribute('data-patient-name');
+        var caseId = button.getAttribute('data-case-id');
+        var transactionId = button.getAttribute('data-transaction-id');
+        var paymentMode = button.getAttribute('data-payment-mode');
+        var cashAmount = button.getAttribute('data-cash-amount');
+        var date = button.getAttribute('data-date');
+
+        // Dummy Data for demonstration
+        var paymentDetails = [
+            { description: `Payment Received By ${paymentMode}`, amount: cashAmount }
+        ];
+
+        // Counter for numbering
+        var counter = 1;
+        var tableRows = paymentDetails.map(detail => `
+            <tr>
+                <td style="width:10%;">${counter++}</td>
+                <td style="width:20%;">${detail.description}</td>
+                <td style="width:10%;"></td>
+                <td style="width:10%;"></td>
+                <td style="text-align:right;width:40%;">${detail.amount}</td>
+            </tr>
+        `).join('');
+
+        var printContents = `
+            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+            <div class="header">
+                <img src="{{Receipt.header_image.url}}" style="width:100%">
+            </div>
+            <div>
+                <strong>Patient:</strong> ${patientName}
+                <div style="text-align:right;float:right">
+                    <strong>Transaction Id:</strong> ${transactionId}
+                </div>
+            </div>
+            <div class="border-bottom">
+                <strong>Case Id:</strong> ${caseId}
+                <div style="text-align:right;float:right">
+                    <strong>Date:</strong> ${date}
+                </div>
+            </div>
+            <table class="table" style="width:100%;border-collapse:collapse;">
+                <thead>
+                    <tr>
+                        <th style="width:10%;text-align:left;">#</th>
+                        <th style="width:20%;text-align:left;">Description</th>
+                        <th style="width:10%;"></th>
+                        <th style="width:10%;"></th>
+                        <th style="text-align:right;width:40%;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${tableRows}
+                </tbody>
+            </table>
+            <div class="total border-bottom" style="text-align: center;padding-bottom:50px;">
+                <strong>Total Paid:</strong> 
+                <div style="text-align:right;float:right;">
+                    <strong>${cashAmount}</strong> 
+                </div>
+                <div class="mt-4 mb-5" style="text-align:right;float:right;width:20%;">
+                   <strong>Received by Super Admin</strong>  
+                </div>
+            </div>
+        `;
+
+        var originalContents = document.body.innerHTML;
+        // document.body.innerHTML = printContents;
+        // // window.print();
+        // setTimeout(function() {
+        //     document.body.innerHTML = originalContents;
+
+        //     // Clear any lingering backdrops
+        //     $('.modal-backdrop').remove();
+        //     $('body').removeClass('modal-open');
+
+        //     // Reopen the modal if needed
+        //     $('#' + modalId).modal('show');
+        // }, 300);
+        let printFrame = document.createElement('iframe');
+        printFrame.style.position = 'absolute';
+        printFrame.style.width = '0px';
+        printFrame.style.height = '0px';
+        printFrame.style.border = 'none';
+        document.body.appendChild(printFrame);
+
+        let doc = printFrame.contentWindow.document;
+
+        // Write the content into the iframe
+        doc.open();
+        doc.write(printContents);
+        doc.close();
+
+        // Wait for content to load, then print and remove iframe
+        printFrame.onload = function () {
+            printFrame.contentWindow.focus();
+            printFrame.contentWindow.print();
+            document.body.removeChild(printFrame);
+        };
+
+        setTimeout(function() {
+            document.body.innerHTML = originalContents;
+
+            // Clear any lingering backdrops
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+
+            // Reopen the modal if needed
+            $('#' + modalId).modal('show');
+        }, 300);
+    });
+}
+</script>
+
+<!-- print bill details -->
+
+<script>
+    function printBillDetails(a) {
+        // Define the necessary variables or get them from the DOM
+        var billno= a.getAttribute('data-bill-no');
+        var patientName = a.getAttribute('data-patient-name');
+        var caseId = a.getAttribute('data-case-id');
+        var date = a.getAttribute('data-date');
+        var age = a.getAttribute('data-age');
+        var gender=a.getAttribute('data-gender');
+        var prvalue=a.getAttribute('data-previous');
+        var total=a.getAttribute('data-total');
+        var tax=a.getAttribute('data-tax');
+        var discount=a.getAttribute('data-discount');
+        var net=a.getAttribute('data-net');
+        var paid=a.getAttribute('data-cash-amount');
+        var due=a.getAttribute('data-due');
+
+        var modalId = $(a).closest('.modal').attr('id');
+
+        // Hide the modal and wait for transition to finish before printing
+        $('#' + modalId).modal('hide').one('hidden.bs.modal', function () {
+            var testDetailsRows = [...a.closest('.modal').querySelectorAll('.test-table tr')].map((row, index) => {
+            return `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${row.cells[1].textContent}</td>
+                    <td>${row.cells[3].textContent}</td>
+                    <td>${row.cells[5].textContent}</td>
+                    <td style="text-align:right;">${row.cells[6].textContent}</td>
+                </tr>
+            `;
+        }).join('');
+            var printContents = `
+                <div>
+                    
+                </div>
+                <div class="row border-bottom">
+                    <div class="col-6">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Bill No:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${billno}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Patient Name:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${patientName}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Prescription No:</strong>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Gender:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${gender}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Previous Report Value:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${prvalue}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Date:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${date}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Case Id:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${caseId}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-6">
+                                <strong>Age:</strong>
+                            </div>
+                            <div class="col-6">
+                                ${age}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <table style='width:100%;text-align:left;'>
+                    <thead>
+                        <tr>
+                            <th style='width:10%;'>#</th>
+                            <th style='width:30%;'>Test Name</th>
+                            <th style='width:20%;'>Expected Date</th>
+                            <th>Tax (%)</th>
+                            <th style='text-align:right;'>Amount ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      ${testDetailsRows}
+                    </tbody>
+                </table>
+                <div style='text-align:right;' class="border-bottom pb-5">
+                    <strong>Total:</strong>${total}<br>
+                    <strong>Discount:</strong> ${discount}<br>
+                    <strong>Tax:</strong>${tax}<br>
+                    <strong>Net Amount:</strong>${net}<br>
+                    <strong>Paid:</strong>${paid}<br>
+                    <strong>Total Due:</strong>${due}
+                </div>
+            `;
+            var originalContents = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            window.print();
+            setTimeout(function() {
+                document.body.innerHTML = originalContents;
+
+                // Clear any lingering backdrops
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open');
+
+                // Reopen the modal if needed
+                $('#' + modalId).modal('show');
+            }, 300);
+        });
+    }
+</script>
+
+
+<!-- print test details -->
+<script>
+    function printtestdetails(button) {
+        // Define the necessary variables or get them from the DOM
+
+        var total=button.getAttribute('data-amount');
+        var tax=button.getAttribute('data-tax');
+        var test=button.getAttribute('data-test');
+        var date=button.getAttribute('data-date');
+
+        var modalId = $(button).closest('.modal').attr('id');
+
+        // Hide the modal and wait for transition to finish before printing
+        $('#' + modalId).modal('hide').one('hidden.bs.modal', function () {
+            var printContents = `
+                <div>
+                    
+                </div>
+                <table style='width:100%;text-align:left;'>
+                    <thead>
+                        <tr>
+                            <th style='width:30%;'>Test Name</th>
+                            <th style='width:20%;'>Sample Collected</th>
+                            <th style='width:20%;'>Expected Date</th>
+                            <th>Approved By</th>
+                            <th>Tax (%)</th>
+                            <th style='text-align:right;'>Amount ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      <td>${test}</td>
+                      <td></td>
+                      <td>${date}</td>
+                      <td></td>
+                      <td>${tax}</td>
+                      <td style='text-align:right;'>${total}</td>
+                    </tbody>
+                </table>
+            `;
+            var originalContents = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            window.print();
+            setTimeout(function() {
+                document.body.innerHTML = originalContents;
+
+                // Clear any lingering backdrops
+                $('.modal-backdrop').remove();
+                $('body').removeClass('modal-open');
+
+                // Reopen the modal if needed
+                $('#' + modalId).modal('show');
+            }, 300);
+        });
+    }
+</script>
+
+<script>
+    $(document).ready(function () {
+    $('[id^="editradiologytest"]').on('hidden.bs.modal', function (event) {
+        event.preventDefault();
+        // setTimeout(function () {
+        //     location.reload();
+        // }, 100);
+        $(this).find('form')[0].reset()
+    });
+});
+</script>
+
+
+
+<!-- Modal Opening and Closing -->
+<script>
+    function openModal() {
+        document.getElementById('addradiologybill').style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('addradiologybill');
+        modal.style.display = 'none';
+
+        // Reset the form inside the modal
+
+        const form = document.getElementById('formadd'); 
+        if (form) {
+            form.reset();
+        }
+
+        resetchequeUpload();
+
+        // Reset total labels
+        document.querySelector("label[for='total']").innerHTML = `<strong>0.00</strong>`;
+        document.querySelector("label[for='tax']").innerHTML = `<strong>0.00</strong>`;
+        document.querySelector("label[for='netAmount']").innerHTML = `<strong>0.00</strong>`;
+        document.querySelector("label[for='discount']").innerHTML = `<strong>0.00</strong>`;
+
+        // Reset hidden input values
+        document.getElementById("totalInput").value = "0.00";
+        document.getElementById("taxInput").value = "0.00";
+        document.getElementById("netAmountInput").value = "0.00";
+        document.getElementById("discountInput").value = "0.00";
+        
+        // Reset Case ID properly
+        const caseIdLabel = document.getElementById("caseId");
+        if (caseIdLabel) {
+            caseIdLabel.innerText = "";  // Reset text content, not value
+        }
+    }
+
+    // Function to reset file selection
+    function resetchequeUpload() {
+            chequeDropText.style.display = 'block';
+            removechequeBtn.style.display = 'none';
+            chequePreview.style.display = 'none';
+            chequeInput.value = ''; // Clear file input
+    }
+
+    function openPatientModal() {
+        document.getElementById('addpatients').style.display = 'flex';
+    }
+
+    function closepatientModal() {
+        const modal = document.getElementById('addpatients');
+        modal.style.display = 'none';
+
+        // Reset the form inside the modal
+        const form = modal.querySelector('#patientForm'); // Ensure you use the correct form ID
+
+        if (form) {
+            form.reset();
+        }
+
+        resetPhotoUpload();
+    }
+
+    // Function to reset file selection
+    function resetPhotoUpload() {
+            photoDropText.style.display = 'block';
+            removePhotoBtn.style.display = 'none';
+            photoPreview.style.display = 'none';
+            photoInput.value = ''; // Clear file input
+    }
+
+    function closeBillModal() {
+    var modals = document.querySelectorAll('.modal.show');
+    modals.forEach(function(modal) {
+        var modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    });
+    }
+
+    function closeEditbillModal() {
+    var modals = document.querySelectorAll('.modal.show');
+    modals.forEach(function(modal) {
+        var modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    });
+
+        const form = document.getElementById('editformadd'); 
+        if (form) {
+            // form.reset();
+            location.reload()
+        }
+    }
+
+    function closePaymentModal() {
+    var modals = document.querySelectorAll('.modal.show');
+    modals.forEach(function(modal) {
+        var modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+    });
+        const form = document.getElementById('paymentform'); 
+        if (form) {
+            form.reset();
+            location.reload();
+        }
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+            const modal = document.getElementById('addpatients');
+            if (event.target === modal) {
+                closepatientModal();
+            }
+    };
+</script>
+
+{% endblock %}

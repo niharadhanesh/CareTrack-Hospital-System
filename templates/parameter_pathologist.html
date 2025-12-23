@@ -1,0 +1,1620 @@
+{% extends "dashboard_pathologist.html" %}
+{% block content %}
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" integrity="sha512-1ycn6IcaQQ40/MKBW2W4Rhis/DbILU74C1vSrLJxCq57o941Ym01SwNsOMqvEBFlcgUa6xLiPY/NS5R+E6ztJQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .row {
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .card-header h5 {
+        font-size: 1.25rem;
+        margin-bottom: 0;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pagination-controls {
+        margin-top: 20px;
+    }
+
+    .pagination {
+        justify-content: center;
+    }
+
+    .pagination .page-item {
+        cursor: pointer;
+    }
+
+    .btn-success, .btn-primary {
+        font-size: 1.1rem;
+    }
+
+    .modal-content {
+        padding: 20px;
+    }
+
+    .error-modal {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+    }
+
+    .error-modal-content.card {
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        text-align: center;
+    }
+
+    .btn-close-messages {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin-top: 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn-close-messages:hover {
+        background-color: #007bff;
+    }
+
+    @media (max-width: 768px) {
+        .col-md-3 {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .col-md-9 {
+            width: 100%;
+        }
+
+        .card-header h5 {
+            font-size: 1rem;
+        }
+
+        .form-control {
+            margin-bottom: 10px;
+        }
+
+        .d-flex {
+            flex-direction: row !important;
+        }
+
+        .d-flex .me-2 {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+
+        .d-flex button {
+            width: auto;
+        }
+
+        .pagination-controls {
+            margin-top: 15px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.9rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .modal-dialog {
+            max-width: 80%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .modal-dialog {
+            max-width: 90%;
+        }
+    }
+    thead{
+        background-color: rgb(232, 231, 231);
+         
+    }
+   
+    .bi, .bi-trash{
+        color: rgb(206, 7, 7);
+    }
+    #edit {
+       color: #007bff;
+    }
+    
+    #parameter{
+        background-color: #007bff;
+        color: white;
+    }
+    .col-12, .text-end{
+        margin-top: -80px;
+        margin-left: 20px;
+        }
+        #save{
+            background-color: #007bff;
+            color: white;
+            width: 80px;
+            float: right;
+        }
+        #listcard{
+            width: 260px;
+        }
+        @media (min-width: 992px) {  
+            #listcard{
+                width: 260px;
+            }
+        }
+        #pep{
+
+            color: black;
+        }
+       
+             #editsave{
+                background-color: #007bff;
+                color: white;
+                float: right;
+             }
+             .export-excel{
+                color: black;
+                margin-top: -90px;
+             }
+             .export-pdf{
+                color: black;
+                margin-top: -90px;
+
+             }
+             .export-print{
+                color: black;
+                margin-top: -90px;
+
+             }
+            
+             .header-cell {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+             .table th, .table td {
+                text-align: center;
+                vertical-align: middle;
+            }
+        
+            .arrow-head {
+                font-size: 12px;
+                margin-left: 1px;
+                cursor: pointer;
+            }
+            .arrow-head.active {
+                color: #007bff;
+            }
+            .arrow-head {
+                display: inline-block;
+                transition: transform 0.3s ease;
+            }
+        
+            .arrow-head.asc {
+                transform: rotate(180deg);
+            }
+        
+            .arrow-head.desc {
+                transform: rotate(0deg);
+            }
+        
+            .arrow-head.active {
+                font-weight: bold;
+            }
+            .ms-4 {
+                margin-left: 4px;
+            }
+            .ms-8 {
+                margin-left: 8px;
+            }
+            .search-bar-container {
+                background-color: rgb(232, 231, 231);
+                height: 50px;  
+                padding: 5px 10px; 
+                border-radius: 5px;
+            }
+            .btn-primary {
+                display: inline-flex;
+                align-items: center;
+            }
+            .btn-primary .fas {
+                margin-right: 5px; /* Adjust the spacing as needed */
+            }
+            .pagination .page-link {
+                background-color: white; /* Set background color to white */
+                color: rgb(255, 255, 255); /* Set text color to black */
+                border-color: white
+            }
+            .pagination .page-link {
+                background-color: white; /* Set background color to white for arrows */
+                color: rgb(255, 255, 255); /* Set text color to black */
+                border-color: white;
+            }
+        
+            .pagination .page-item.active .page-link {
+                background-color: grey; /* Set background color to grey for active page number */
+                color: white; /* Set text color to white */
+                border-color: grey;
+            }
+        
+            .pagination .page-item.disabled .page-link {
+                background-color: white; /* Set background color to white for disabled arrows */
+                color: grey;
+                border: none; /* Set text color to grey for disabled arrows */
+            }
+           
+             /* Ensure modal dialog is centered and responsive */
+.modal-dialog {
+    max-width: 500px; /* Adjust width for larger screens */
+    margin: 1.75rem auto; /* Centers the modal */
+}
+
+/* Remove any padding/margin issues */
+.modal-content {
+    border: none; /* Remove default border */
+    border-radius: 8px; /* Smooth corners */
+    overflow: hidden; /* Ensures header covers top */
+    padding: 0; /* Remove any inner padding */
+}
+
+/* Style the header to cover the entire top */
+.modal-header {
+    background-color: #007bff; /* Bootstrap primary blue */
+    color: white;
+    padding: 1rem;
+    margin: 0; /* Remove any margins */
+    border-top-left-radius: 8px; /* Rounded corners */
+    border-top-right-radius: 8px;
+    width: 100%; /* Ensure full width */
+}
+
+/* Responsive adjustments for smaller screens */
+@media (max-width: 992px) {
+    .modal-dialog {
+        max-width: 350px; /* Adjust for smaller screens */
+    }
+
+    .modal-header {
+        padding: 0.8rem; /* Smaller padding for mobile */
+    }
+}
+
+/* Style the close button for visibility */
+.modal-header .btn-close {
+    filter: invert(1); /* Makes the close button white */
+    opacity: 1;
+}
+            /* Default link styling */
+/* Default link styling */
+.list-group-item a {
+    color: inherit; /* Keeps the default text color */
+    text-decoration: none; /* Removes underline */
+}
+
+ 
+
+/* Overlay styles */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start; /* Align modal to the top */
+    z-index: 1000;
+    padding-top: 1rem; /* Adjust spacing from the top */
+}
+
+/* Modal box styles */
+.custom-modal {
+    background-color: rgb(67, 67, 67);
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    width: 90%; /* Responsive width */
+    max-width: 400px; /* Limit the maximum size */
+    padding: 40px;
+    color: white;
+    animation: fadeIn 0.3s ease-in-out; /* Add animation */
+    position: relative; /* Position relative for footer alignment */
+}
+
+/* Modal body styles */
+.custom-modal-body {
+    font-size: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Footer styles */
+.custom-modal-footer {
+    display: flex;
+    justify-content: flex-end; /* Align buttons to the right */
+    gap: 10px; /* Add spacing between buttons */
+    position: absolute;
+    bottom: 10px; /* Position at the bottom of the modal */
+    right: 10px; /* Align to the bottom-right */
+}
+
+/* Button styles */
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.btn-grey {
+    background-color: rgb(67, 67, 67);
+    color: #fff;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.btn-grey:hover {
+    background-color: #bbb;
+}
+
+/* Fade-in animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px); /* Slide from top */
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Adjustments for small screens */
+@media screen and (max-width: 576px) {
+    .custom-modal {
+        padding: 30px;
+        font-size: 14px;
+    }
+
+    .custom-modal-body {
+        font-size: 14px;
+    }
+
+    .btn-primary, .btn-grey {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+}
+ 
+#exportPdf i {
+    font-size: 24px; /* Adjust size as needed */
+}
+
+#exportExcel i {
+    font-size: 24px; /* Adjust size as needed */
+}   
+#printTable i{
+    font-size: 24px;
+}        
+
+.col-8 .d-flex{
+    color: grey;
+}
+
+.active-link {
+    color: #007bff !important;  
+    font-weight: bold;/* Apply the desired color */
+ }
+
+ .arrow-head {
+    font-size: 13px;
+    cursor: pointer;
+    color: #b5b8bc; /* Blue for ascending */
+}
+
+.arrow-head.active-up {
+    transform: rotate(0deg);  /* Points up (▲) */
+    color: #b5b8bc; /* Blue for ascending */
+}
+
+.arrow-head.active-down {
+    transform: rotate(180deg); /* Points down (▼) */
+    color: #b9bbbc; /* Blue for descending */
+}
+
+#list12{
+    border-bottom: 2px solid rgb(232, 227, 227);
+}
+ .btn{
+    outline: none;
+ }
+.modal .btn-close{
+    color: black;
+}
+input::placeholder {
+    color: black !important;
+    opacity: 1; /* Ensures the placeholder is fully visible */
+}
+.table-responsive {
+    max-height: 400px; /* Set the max height for scrolling */
+    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-x: auto; /* Enable horizontal scrolling if needed */
+}
+
+/* Hide scrollbar for larger screens */
+@media screen and (min-width: 992px) {
+    .table-responsive::-webkit-scrollbar {
+        display: none;
+    }
+
+    .table-responsive {
+        -ms-overflow-style: none;  /* Hide scrollbar for IE and Edge */
+        scrollbar-width: none;  /* Hide scrollbar for Firefox */
+    }
+}
+
+/* Optional: Adjust table styling */
+.table thead th {
+    position: sticky;
+    top: 0;
+    background: rgb(232, 231, 231);
+    z-index: 10;
+}
+
+td, th {
+    white-space: nowrap; /* Prevent text wrapping */
+    text-align: left; /* Ensure left alignment */
+}
+
+/* Make buttons align properly */
+.d-flex {
+    gap: 5px;
+}
+
+
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div id="listcard" class="col-md-3">
+            <div class="card mt-5">
+                <ul class="list-group">
+                    <li class="list-group-item" id="list12">
+                        <a href="{% url 'pathology_pathologist' %}" 
+                           class="{% if request.resolver_match.url_name == 'pathology_pathologist' %}active-link{% endif %}">
+                           Pathology Category
+                        </a>
+                    </li>
+                    <li class="list-group-item" id="list12">
+                        <a href="{% url 'units_pathologist' %}" 
+                           class="{% if request.resolver_match.url_name == 'units_pathologist' %}active-link{% endif %}">
+                           Units
+                        </a>
+                    </li>
+                    <li class="list-group-item" id="list12">
+                        <a href="{% url 'add_parameter_view_pathologist' %}" 
+                           class="{% if request.resolver_match.url_name == 'add_parameter_view_pathologist' %}active-link{% endif %}">
+                           Pathology Parameter
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        
+        <div class="col-md-9">
+            <div class="card mt-5">
+                <div class="card-header d-flex justify-content-between align-items-center bg-white">
+                    <h5 class="mb-0">Pathology Parameter List</h5>
+                    <button id="parameter" style="white-space: nowrap;" class="btn btn-sm btn-primary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#addParameterModal">
+                        <span class="fa fa-plus me-2"></span> Add Pathology Parameter
+                    </button>
+                </div>
+                <br>
+                <div class="container">
+
+                <div class="card-header search-bar-container">
+                    <div class="row align-items-center">
+                        <div class="col-8 d-flex">
+                            <input type="text" class="form-control" id="searchBar" placeholder="Search parameter" value="{{ query }}">
+                            <button  class="btn btn-outline-secondary" id="searchButton" type="button" id="clearSearch" style="display: {% if query %}inline{% else %}none{% endif %};">×</button>
+                         </div>
+                        <div class="col-12 text-end d-flex justify-content-end mt-2 mt-md-0">
+                            <button style="outline: none;box-shadow:none;" class="btn btn-sm btn me-2 export-pdf" id="exportPdf">
+                                <i class="fa-solid fa-file-pdf" ></i>
+                            </button>
+                            <button style="outline: none;box-shadow:none;" class="btn btn-sm btn me-2 export-excel" id="exportExcel">
+                               <i class="fa fa-file-excel me-1"></i>
+                            </button>
+                          
+                            <button style="outline: none;box-shadow:none;"  class="btn btn-sm btn export-print" id="printTable">
+                                <i class="fa fa-print me-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="table-responsive">
+                    <table class="table table">
+                        <thead>
+                            <tr>
+                                <th style="width: 150px;background-color:rgb(232, 231, 231);">
+                                    <div class="header-cell">
+                                        Name
+                                        <span class="ms-1">
+                                            <a href="javascript:void(0)" class="text-decoration-none" onclick="applySorting('name')">
+                                                <span class="arrow-head" id="sort-name">▲</span>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </th>
+                                
+                                <th style="width: 150px;background-color:rgb(232, 231, 231);">
+                                    <div class="header-cell">
+                                        Reference Range
+                                        <span class="ms-1">
+                                            <a href="javascript:void(0)" class="text-decoration-none" onclick="applySorting('reference_range_from')">
+                                                <span class="arrow-head" id="sort-reference_range_from">▲</span>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </th>
+                                
+                                <th style="width: 150px;background-color:rgb(232, 231, 231);">
+                                    <div class="header-cell">
+                                        Unit
+                                        <span class="ms-1">
+                                            <a href="javascript:void(0)" class="text-decoration-none" onclick="applySorting('unit')">
+                                                <span class="arrow-head" id="sort-unit">▲</span>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </th>
+                                
+                                <th style="width: 150px;background-color:rgb(232, 231, 231);">Description</th>
+                                
+                                <th style="width: 150px;background-color:rgb(232, 231, 231);">Action</th>
+                            </tr>
+                        </thead>
+<!-- Table for displaying parameters -->
+<tbody id="parameterTableBody">
+    {% for parameter in parameters %}
+        <tr>
+            <td>{{ parameter.name }}</td>
+            <td>{{ parameter.reference_range_from }} - {{ parameter.reference_range_to }}</td>
+            <td>
+                {% if parameter.unit %}
+                    {{ parameter.unit.name }}
+                {% else %}
+                    N/A
+                {% endif %}
+            </td>
+            <td>{{ parameter.des }}</td>
+            <td class="d-flex justify-content-center">
+                                <button style="outline: none;box-shadow:none;" id="edit" type="button" 
+                    class="btn btn" 
+                    data-bs-toggle="modal" 
+                    data-id="{{ parameter.id }}" 
+                    data-name="{{ parameter.name }}" 
+                    data-reference-range-from="{{ parameter.reference_range_from }}" 
+                    data-reference-range-to="{{ parameter.reference_range_to }}" 
+                    data-unit-id="{% if parameter.unit %}{{ parameter.unit.id }}{% else %}''{% endif %}" 
+                    data-des="{{ parameter.des|default:'' }}"
+                    data-bs-target="#editBedModal">
+                    <i class="far fa-edit me-1"></i>
+                </button>
+                        
+                <button style="outline: none;box-shadow:none;"
+                class="btn btn-sm delete-btn" 
+                data-id="{{ parameter.id }}" 
+                data-name="{{ parameter.name }}">
+                <i class="fas fa-trash-alt me-1" style="color: #c81414;"></i>
+            </button>
+            
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">No parameters found.</td>
+        </tr>
+        {% endfor %}
+</tbody>
+                        
+                                    </table>
+                                </div>                
+
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div class="page-number">
+                                         
+                                    </div>
+                
+                                <div class="pagination-controls">
+                                    <nav>
+                                        <ul class="pagination">
+                                            <!-- Previous Button -->
+                                            {% if pagination_data.has_previous %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ pagination_data.previous_page_number }}&sort={{ sort_order }}&query={{ search_term }}" aria-label="Previous">
+                                                        <i class="bi bi-caret-left-fill" style="color: grey;"></i>
+
+                                                    </a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item disabled">
+                                                    <a class="page-link" href="#" aria-label="Previous">
+                                                        <i class="bi bi-caret-left-fill" style="color: grey;"></i>
+
+                                                    </a>
+                                                </li>
+                                            {% endif %}
+                                
+                                            <!-- Current Page -->
+                                            <li class="page-item active">
+                                                <a class="page-link" style="background-color: grey;" href="#">{{ pagination_data.current_page }}</a>
+                                            </li>
+                                
+                                            <!-- Next Button -->
+                                            {% if pagination_data.has_next %}
+                                                <li class="page-item">
+                                                    <a class="page-link" href="?page={{ pagination_data.next_page_number }}&sort={{ sort_order }}&query={{ search_term }}" aria-label="Next">
+                                                        <i class="bi bi-caret-right-fill" style="color: grey;"></i>
+
+                                                    </a>
+                                                </li>
+                                            {% else %}
+                                                <li class="page-item disabled">
+                                                    <a class="page-link" href="#" aria-label="Next">
+                                                        <i class="bi bi-caret-right-fill" style="color: grey;"></i>
+
+                                                    </a>
+                                                </li>
+                                            {% endif %}
+                                        </ul>
+                                    </nav>
+                                </div>
+                            
+                {% if messages %}
+                <div id="loginErrorModal" class="error-modal">
+                <div class="error-modal-content card">
+                    <div class="error-messages">
+                    {% for message in messages %}
+                    <p>{{ message }}</p>
+                    {% endfor %}
+                    </div>
+                    <button class="btn-close-messages" onclick="closeLoginErrorModal()">Close</button>
+                </div>
+                </div>
+                {% endif %}
+
+<div class="modal fade" id="addParameterModal" tabindex="-1" aria-labelledby="addParameterModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-white" id="addParameterModalLabel">Add Pathology Parameter</h5>
+                <button type="button"  data-bs-dismiss="modal" style="background-color: transparent;color:#efecec;border:none;">x</button>  
+                    </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'add_parameter_view_pathologist' %}" id="addParameterForm">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="parameterName" style="color: black;" class="form-label">Parameter Name<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="text" class="form-control" id="parameterName" name="parameter_name" required>
+                        <span id="parameterNameError" class="text-danger" style="font-size: 14px;"></span>
+
+                    </div>
+            <div class="row">
+                    <div class="col">
+                        <label for="referenceRangeFrom" style="color: black;" class="form-label">Reference Range<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="number" step="0.01" class="form-control" id="referenceRangeFrom" name="reference_range_from" placeholder="From" required>
+                    </div>
+            
+                    <div class="col">
+                        <label for="referenceRangeTo" style="color: black;" class="form-label">Reference Range<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="number" step="0.01" class="form-control" id="referenceRangeTo" name="reference_range_to" placeholder="To" required>
+                    </div>
+                </div>
+            
+                    <div class="mb-3">
+                        <label for="unit" style="color: black;" class="form-label">Unit<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <select class="form-control" id="unit" name="unit" required>
+                            <option value="" style="color: black;" disabled selected>Select a Unit</option>
+                            {% for unit in units %}
+                                <option value="{{ unit.id }}">{{ unit.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+            
+                    <div class="mb-3">
+                        <label for="description" style="color: black;" class="form-label">Description<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <textarea class="form-control" id="description" name="des" rows="3" required></textarea>
+                    </div>
+            
+                    <button type="submit" id="save" class="btn btn-primary d-flex align-items-center">
+                        <span class="fas fa-check-circle me-1"></span> Save
+                    </button>
+                    </form>
+            </div>            
+        </div>
+    </div>
+</div> 
+
+<div class="modal fade" id="editBedModal" tabindex="-1" aria-labelledby="editBedModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary">
+                <h5 class="modal-title text-white" id="editBedModalLabel">Edit Pathology Parameter</h5>
+                <button type="button"  data-bs-dismiss="modal" style="background-color: transparent;color:#fffcfc;border:none;">x</button>  
+            </div>
+            <div class="modal-body">
+                <form method="post" action="">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="parameter_name" style="color: black;" class="form-label">Parameter Name<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="text" class="form-control" id="parameter_name" name="parameter_name" required>
+                        <span id="parameter_name_error" class="text-danger" style="font-size: 14px;"></span>
+
+                    </div>
+                    <div class="row">
+                    <div class="col">
+                        <label for="reference_range_from" style="color: black;" class="form-label">Reference Range<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="text" class="form-control" id="reference_range_from" name="reference_range_from" required>
+                    </div>
+                    <div class="col">
+                        <label for="reference_range_to" style="color: black;" class="form-label">Reference Range<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input type="text" class="form-control" id="reference_range_to" name="reference_range_to" required>
+                    </div>
+                </div>
+                    <div class="mb-3">
+                        <label for="unitId" style="color: black;" class="form-label">Unit<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <select class="form-control" id="unitId" name="unit">
+                            {% for unit in units %}
+                                <option value="{{ unit.id }}" {% if parameter.unit and parameter.unit.id == unit.id %}selected{% endif %}>
+                                    {{ unit.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" style="color: black;" class="form-label">Description<i class="fa-thin fa-asterisk text-danger"></i></label>
+                        <input id="des" name="des" class="form-control"  required>
+                    </div>
+ 
+                    <button id="editsave" type="submit" class="btn btn-primary"><span class="fas fa-check-circle me-1" ></span>Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+
+<div class="modal fade" id="deleteBedModal" tabindex="-1" aria-labelledby="deleteBedModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark">
+            <div class="modal-header">
+                <h5 class="modal-title text-white" id="deleteBedModalLabel">Delete parameter</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-white">
+                <p>Are you sure you want to delete the pathology parameter: <strong id="deleteBedName"></strong>?</p>
+                <input type="hidden" id="deleteBedId" />
+
+                <form method="post" action="" id="deleteForm">
+                    {% csrf_token %}
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Delete</button>
+                    </div>
+                </form>
+                             
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Custom Modal -->
+<div id="customModal" class="custom-modal-overlay d-none">
+    <div class="custom-modal">
+        <div class="custom-modal-body">
+            Are you sure you want to delete: "<span id="modalItemName"></span>"?
+        </div>
+        <div class="custom-modal-footer">
+            <button id="cancelBtn" class="btn btn-grey">Cancel</button>
+            <button id="confirmBtn" class="btn btn-primary">OK</button>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const addParameterModal = document.getElementById("addParameterModal");
+        const addParameterForm = document.getElementById("addParameterForm");
+    
+        addParameterModal.addEventListener("hidden.bs.modal", function () {
+            addParameterForm.reset(); // Reset all form fields when modal is closed
+        });
+    });
+    
+</script>
+
+<script>
+    //add modal validate
+    $(document).ready(function () {
+        $("#parameterName").on("input", function () {
+            let name = $(this).val().trim();
+            let errorSpan = $("#parameterNameError");
+    
+           // if (name === "") {
+            //    errorSpan.text("Parameter Name is required!");
+             //   return;
+          //  }
+    
+            // AJAX request to check for duplicate name
+            $.ajax({
+                url: "/check-duplicate-parameter/",  // Django URL
+                type: "GET",
+                data: { name: name },  // Send "name" instead of "parameter_name"
+                success: function (response) {
+                    if (response.exists) {
+                        errorSpan.text("This parameter name already exists!");
+                    } else {
+                        errorSpan.text(""); // Remove error if name is unique
+                    }
+                },
+                error: function () {
+                    errorSpan.text("Error checking parameter name. Please try again.");
+                }
+            });
+        });
+    
+        $("#save").click(function (event) {
+            let errorText = $("#parameterNameError").text();
+            if (errorText !== "") {
+                event.preventDefault(); // Prevent form submission if error exists
+            }
+        });
+    });
+    
+</script>
+
+<script>
+    //edit validate
+    $(document).ready(function () {
+        $("#parameter_name").on("input", function () {
+            let name = $(this).val().trim();
+            let errorSpan = $("#parameter_name_error");
+    
+           // if (name === "") {
+            //    errorSpan.text("Parameter Name is required!");
+             //   return;
+          //  }
+    
+            // AJAX request to check for duplicate name
+            $.ajax({
+                url: "/check-duplicate-parameter/",  // Django URL
+                type: "GET",
+                data: { name: name },  // Send "name" instead of "parameter_name"
+                success: function (response) {
+                    if (response.exists) {
+                        errorSpan.text("This parameter name already exists!");
+                    } else {
+                        errorSpan.text(""); // Remove error if name is unique
+                    }
+                },
+                error: function () {
+                    errorSpan.text("Error checking parameter name. Please try again.");
+                }
+            });
+        });
+    
+        $("#editsave").click(function (event) {
+            let errorText = $("#parameter_name_error").text();
+            if (errorText !== "") {
+                event.preventDefault(); // Prevent form submission if error exists
+            }
+        });
+    });
+    
+</script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+ 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('#addParameterForm');
+        if (!form) return; // Exit if form is not found
+    
+        const parameterName = document.querySelector('#parameterName');
+        const referenceRangeFrom = document.querySelector('#referenceRangeFrom');
+        const referenceRangeTo = document.querySelector('#referenceRangeTo');
+        const unit = document.querySelector('#unit');
+        const description = document.querySelector('#description');
+    
+        const parameterNameError = document.querySelector('#parameterNameError');
+        const referenceRangeFromError = document.querySelector('#referenceRangeFromError');
+        const referenceRangeToError = document.querySelector('#referenceRangeToError');
+        const unitError = document.querySelector('#unitError');
+    
+        form.addEventListener('submit', function(event) {
+            let valid = true;
+    
+            // Clear previous errors
+            parameterNameError.style.display = 'none';
+            referenceRangeFromError.style.display = 'none';
+            referenceRangeToError.style.display = 'none';
+            unitError.style.display = 'none';
+    
+            if (!parameterName.value.trim()) {
+                parameterNameError.style.display = 'block';
+                parameterNameError.textContent = 'Parameter Name is required.';
+                valid = false;
+            }
+    
+            if (!referenceRangeFrom.value.trim() || !referenceRangeTo.value.trim()) {
+                referenceRangeFromError.style.display = 'block';
+                referenceRangeFromError.textContent = 'Reference Range is required.';
+                valid = false;
+            } else if (parseFloat(referenceRangeFrom.value) > parseFloat(referenceRangeTo.value)) {
+                referenceRangeFromError.style.display = 'block';
+                referenceRangeFromError.textContent = 'Reference Range "From" cannot be greater than "To".';
+                valid = false;
+            }
+    
+            if (!unit.value) {
+                unitError.style.display = 'block';
+                unitError.textContent = 'Unit is required.';
+                valid = false;
+            }
+    
+            if (valid) {
+                const formData = new FormData(form);
+                fetch(form.action, {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        $('#addParameterModal').modal('hide');
+                    } else if (data.errors) {
+                        for (const [key, errorMsg] of Object.entries(data.errors)) {
+                            const errorElement = document.querySelector(`#${key}Error`);
+                            if (errorElement) {
+                                errorElement.style.display = 'block';
+                                errorElement.textContent = errorMsg;
+                            }
+                        }
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+            }
+    
+            event.preventDefault();
+        });
+    });
+    
+    
+        
+</script>
+
+<!-- Ensure you include jQuery first -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    //modal closing
+    $('#parameterName').on('keyup', function() {
+    var parameter_name = $(this).val().trim();
+
+    if (parameter_name) {
+        $.ajax({
+            url: '{% url "check_parameter_exists" %}',  // Ensure this URL is correct
+            type: 'GET',
+            data: { 'name': parameter_name },
+            success: function(response) {
+                if (response.exists) {  // Check for 'exists' key in the response
+                    $('#parameterNameError').text("This parameter name already exists!").show();
+                } else {
+                    $('#parameterNameError').hide();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error:', error);
+            }
+        });
+    } else {
+        $('#parameterNameError').hide();  // Hide the error when input is empty
+    }
+});
+
+    
+        //save modal
+        $('#save').on('click', function(e) {
+            e.preventDefault();  // Prevent default form submission
+        
+            var parameter_name = $('#parameterName').val();
+            var reference_range_from = $('#referenceRangeFrom').val();
+            var reference_range_to = $('#referenceRangeTo').val();
+            var unit_id = $('#unit').val();
+            var des = $('#description').val();
+        
+            var csrf_token = $('input[name="csrfmiddlewaretoken"]').val();
+        
+            $.ajax({
+                url: '{% url "add_parameter_view_pathologist" %}',
+                type: 'POST',
+                data: {
+                    parameter_name: parameter_name,
+                    reference_range_from: reference_range_from,
+                    reference_range_to: reference_range_to,
+                    unit: unit_id,
+                    des: des,
+                    csrfmiddlewaretoken: csrf_token
+                },
+                success: function(response) {
+                    console.log("Success response:", response);
+        
+                    if (response.success) {
+                        alert(response.message); // Show success message
+        
+                        // Append the new row to the table dynamically
+                        var newRow = `<tr>
+                            <td>${response.parameter.name}</td>
+                            <td>${response.parameter.reference_range_from}</td>
+                            <td>${response.parameter.reference_range_to}</td>
+                            <td>${response.parameter.unit}</td>
+                            <td>${response.parameter.des}</td>
+                        </tr>`;
+                        $('#yourTableId tbody').append(newRow);
+        
+                        // Close the modal before clearing fields
+                        $('#addParameterModal').modal('hide');
+        
+                        // Clear the form fields after adding
+                        $('#parameterName').val('');
+                        $('#referenceRangeFrom').val('');
+                        $('#referenceRangeTo').val('');
+                        $('#unit').val('');
+                        $('#description').val('');
+                    } else {
+                        $('#parameterNameError').text(response.error).show();
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error("AJAX error:", error);
+                }
+            });
+        });
+    })
+        
+  
+</script>
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function loadContent(url, targetElementId) {
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById(targetElementId).innerHTML = html;
+                })
+                .catch(error => console.error('Error loading content:', error));
+        }
+    
+        document.querySelectorAll('.ajax-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                const url = this.getAttribute('href');
+                loadContent(url, 'content-container');
+            });
+        });
+    });
+    </script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function loadContent(url, targetElementId) {
+            fetch(url)
+                .then(response => response.text())
+                .then(html => {
+                    document.getElementById(targetElementId).innerHTML = html;
+                })
+                .catch(error => console.error('Error loading content:', error));
+        }
+    
+        document.querySelectorAll('.ajax-link').forEach(link => {
+            link.addEventListener('click', function(event) {
+                event.preventDefault();
+                const url = this.getAttribute('href');
+                loadContent(url, 'content-container');
+            });
+        });
+    });
+    </script>
+
+<script>
+    
+    const editButtons = document.querySelectorAll('button[data-bs-toggle="modal"]');
+    const form = document.querySelector('#editBedModal form');
+    
+    editButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const parameterId = this.getAttribute('data-id');
+            const actionUrl = `/edit-parameter_view_pathologist/${parameterId}/`;
+            form.setAttribute('action', actionUrl);
+    
+            console.log('Button clicked:', this);
+            console.log('Description:', this.getAttribute('data-description'));
+console.log('Unit ID:', this.getAttribute('data-unit-id'));
+  // Log the clicked button
+    
+            // Update form fields
+            document.getElementById('parameter_name').value = this.getAttribute('data-name');
+            document.getElementById('reference_range_from').value = this.getAttribute('data-reference-range-from');
+            document.getElementById('reference_range_to').value = this.getAttribute('data-reference-range-to');
+            document.getElementById('des').value = this.getAttribute('data-des');
+ 
+            // Update the unit dropdown
+ 
+            const unitSelect = document.getElementById('unitId');
+            const unitId = this.getAttribute('data-unit-id');
+            console.log('Unit ID:', unitId);  // Check the unitId in the console
+            if (unitId) {
+                unitSelect.value = unitId;  // Set the selected unit directly
+            } else {
+                unitSelect.value = '';  // If no unitId, reset the dropdown
+            }
+        });
+    });
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        let currentItemId = null;
+        let currentTableRow = null;
+    
+        // Attach event listener to all delete buttons
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", () => {
+                // Get item id and table row
+                currentItemId = button.getAttribute("data-id");
+                currentTableRow = button.closest("tr"); // Get the table row
+    
+                // Get item name from data attribute
+                const itemName = button.getAttribute("data-name");
+    
+                // Show confirmation prompt
+                const userConfirmed = confirm(`Are you sure you want to delete the item: "${itemName}"?`);
+    
+                if (userConfirmed) {
+                    // Send AJAX request to delete the item
+                    fetch(`/delete-parameter_pathologist/${currentItemId}/`, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        },
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === "success") {
+                            // Remove the row from the table
+                            if (currentTableRow) {
+                                currentTableRow.remove();
+                            }
+                            alert(data.message);
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => console.error("Error:", error));
+                    location.reload();
+
+                } else {
+                    alert("Deletion cancelled.");
+                }
+            });
+        });
+    });
+    
+
+</script>
+
+<script>
+    // Attach event listeners only once
+document.getElementById('exportExcel').addEventListener('click', function exportToExcel() {
+    const table = document.querySelector('table');
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+    const filteredRows = rows.map(row => {
+        const columns = row.querySelectorAll('td');
+        const checkbox = columns[3].querySelector('input[type="checkbox"]');
+        const isChecked = checkbox && checkbox.checked ? 'Yes' : 'No';
+        return [
+            columns[0].textContent.trim(),
+            columns[1].textContent.trim(),
+            columns[2].textContent.trim(),
+            isChecked
+        ];
+    });
+
+    const data = [['Name', 'reference range', 'unit', 'description'], ...filteredRows];
+
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.aoa_to_sheet(data);
+
+    ws['!cols'] = [
+        { wch: 40 },
+        { wch: 40 },
+        { wch: 40 },
+        { wch: 40 }
+    ];
+
+    XLSX.utils.book_append_sheet(wb, ws, "Bed Data");
+
+    XLSX.writeFile(wb, "Pathology_parameter_list.xlsx");
+});
+
+document.querySelector('.export-pdf').addEventListener('click', function exportToPdf() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const table = document.querySelector('table');
+    const filteredTable = table.cloneNode(true);
+
+    const thead = filteredTable.querySelector('thead');
+    const tbody = filteredTable.querySelector('tbody');
+
+    // Remove unwanted columns (if any)
+    const headerCells = thead.querySelectorAll('th');
+    if (headerCells.length > 4) {
+        headerCells[4].remove();
+    }
+
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const checkbox = cells[3].querySelector('input[type="checkbox"]');
+        const isChecked = checkbox && checkbox.checked ? 'Yes' : 'No';
+        if (cells.length > 4) {
+            cells[4].remove();
+        }
+    });
+
+    // Sanitize text content to remove unwanted characters
+    function sanitizeText(text) {
+        return text.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+    }
+
+    // Prepare headers and table data
+    const headers = [Array.from(thead.querySelectorAll('th')).map(th => sanitizeText(th.textContent))];
+    const tableData = Array.from(tbody.querySelectorAll('tr')).map(row => {
+        const cells = row.querySelectorAll('td');
+        const checkbox = cells[3].querySelector('input[type="checkbox"]');
+        const isChecked = checkbox && checkbox.checked ? 'Yes' : 'No';
+        return [
+            sanitizeText(cells[0].textContent),
+            sanitizeText(cells[1].textContent),
+            sanitizeText(cells[2].textContent),
+            isChecked
+        ];
+    });
+
+    // Add a title to the PDF
+    doc.setFontSize(16); // Set font size for the title
+    doc.text("Pathology Parameter List", 105, 10, { align: "center" }); // Add title at the top center
+
+    // Generate PDF with autoTable
+    doc.autoTable({
+        head: headers,
+        body: tableData,
+        startY: 20, // Adjust startY to leave space for the title
+        styles: {
+            fontSize: 10,
+            textColor: [0, 0, 0],
+            lineColor: [0, 0, 0],
+            lineWidth: 1,
+            halign: 'center', // Center-align text in both header and body
+        },
+        columnStyles: {
+            0: { cellWidth: 'auto' },
+            1: { cellWidth: 'auto' },
+            2: { cellWidth: 'auto' },
+            3: { cellWidth: 'auto' } // Ensure all columns have auto width
+        },
+        tableWidth: 'auto', // Set table width to auto to take up the full width of the page
+        margin: { left: 10, right: 10 }, // Ensure the table fits within margins
+    });
+
+    doc.save("Pathology_parameter_list.pdf");
+});
+
+
+document.getElementById('printTable').addEventListener('click', function () {
+    const table = document.querySelector('table');
+    const filteredTable = table.cloneNode(true);
+
+    const thead = filteredTable.querySelector('thead');
+    const tbody = filteredTable.querySelector('tbody');
+    
+    // Remove sorting icons
+    const sortIcons = filteredTable.querySelectorAll('.arrow-head');
+    sortIcons.forEach(icon => icon.remove());
+
+    const headerCells = thead.querySelectorAll('th');
+    if (headerCells.length > 4) {
+        headerCells[4].remove();
+    }
+
+    const rows = tbody.querySelectorAll('tr');
+    rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        if (cells.length > 4) {
+            cells[4].remove();
+        }
+    });
+
+    const originalContents = document.body.innerHTML;
+
+    document.body.innerHTML = `
+        <html>
+        <head>
+            <style>
+                table { width: 100%; border-collapse: collapse; }
+                th, td { padding: 8px; border: 1px solid black; text-align: left; }
+                h1 { text-align: center; font-size: 24px; margin-bottom: 20px; }
+            </style>
+        </head>
+        <body>
+            <h1>Pathology Parameter List</h1>
+            ${filteredTable.outerHTML}
+        </body>
+        </html>
+    `;
+
+    window.print();
+
+    document.body.innerHTML = originalContents;
+});
+</script>
+
+<script>
+document.getElementById('searchButton').addEventListener('click', function () {
+    const searchTerm = document.getElementById('searchBar').value.toLowerCase().trim();
+    const tableRows = document.querySelectorAll('tbody tr');
+
+    tableRows.forEach(row => {
+        const nameCell = row.querySelector('td:nth-child(1)');
+        const bedTypeCell = row.querySelector('td:nth-child(2)');
+        const bedGroupCell = row.querySelector('td:nth-child(3)');
+
+        const nameText = nameCell ? nameCell.textContent.toLowerCase() : '';
+        const bedTypeText = bedTypeCell ? bedTypeCell.textContent.toLowerCase() : '';
+        const bedGroupText = bedGroupCell ? bedGroupCell.textContent.toLowerCase() : '';
+
+        if (
+            nameText.includes(searchTerm) || 
+            bedTypeText.includes(searchTerm) || 
+            bedGroupText.includes(searchTerm)
+        ) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set('query', searchTerm);
+    window.history.pushState({}, '', currentUrl);
+});
+
+document.getElementById('searchBar').addEventListener('input', function () {
+    const searchTerm = this.value.toLowerCase().trim();
+    const tableRows = document.querySelectorAll('tbody tr');
+    const clearSearchButton = document.getElementById('clearSearch');
+
+    tableRows.forEach(row => {
+        const nameCell = row.querySelector('td:nth-child(1)');
+        const bedTypeCell = row.querySelector('td:nth-child(2)');
+        const bedGroupCell = row.querySelector('td:nth-child(3)');
+
+        const nameText = nameCell ? nameCell.textContent.toLowerCase() : '';
+        const bedTypeText = bedTypeCell ? bedTypeCell.textContent.toLowerCase() : '';
+        const bedGroupText = bedGroupCell ? bedGroupCell.textContent.toLowerCase() : '';
+
+        if (
+            nameText.includes(searchTerm) || 
+            bedTypeText.includes(searchTerm) || 
+            bedGroupText.includes(searchTerm)
+        ) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    if (searchTerm === '') {
+        clearSearchButton.style.display = 'none';
+
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete('query');
+        window.history.pushState({}, '', currentUrl);
+    } else {
+        clearSearchButton.style.display = 'inline';
+
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('query', searchTerm);
+        window.history.pushState({}, '', currentUrl);
+    }
+});
+
+document.getElementById('clearSearch').addEventListener('click', function () {
+    const searchBar = document.getElementById('searchBar');
+    searchBar.value = '';
+    this.style.display = 'none';
+
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => (row.style.display = ''));
+
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete('query');
+    window.history.pushState({}, '', currentUrl);
+});
+
+document.getElementById('searchBar').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        document.getElementById('searchButton').click();
+    }
+});
+
+window.addEventListener('load', function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('query');
+    const clearSearchButton = document.getElementById('clearSearch');
+
+    if (query) {
+        document.getElementById('searchBar').value = query;
+
+        document.getElementById('searchButton').click();
+
+        clearSearchButton.style.display = 'inline';
+    } else {
+        clearSearchButton.style.display = 'none';
+    }
+});
+
+//pagination
+document.querySelectorAll('a.page-link').forEach(function(link) {
+    link.addEventListener('click', function(event) {
+        const searchTerm = document.getElementById('searchBar').value.trim();  // Get the current search term
+        const currentUrl = new URL(window.location.href);
+
+        const pageNumber = new URL(link.href).searchParams.get('page');
+        if (pageNumber) {
+            currentUrl.searchParams.set('page', pageNumber);
+        }
+
+        if (searchTerm) {
+            currentUrl.searchParams.set('query', searchTerm);  // Include the search query in the URL
+        }
+
+        window.location.href = currentUrl.toString();  // Update the page with the new URL
+        event.preventDefault();
+    });
+});
+</script>
+
+<script>
+    let currentSortField = new URL(window.location.href).searchParams.get('sort_field') || "id";
+    let currentSortOrder = new URL(window.location.href).searchParams.get('sort') || "asc";
+    
+    // Function to handle sorting
+    function applySorting(sortField) {
+        if (currentSortField === sortField) {
+            // Toggle the sort order if the same column is clicked
+            currentSortOrder = currentSortOrder === "asc" ? "desc" : "asc";
+        } else {
+            // Reset to ascending when changing the field
+            currentSortField = sortField;
+            currentSortOrder = "asc";
+        }
+    
+        // Update the URL with the sort parameters
+        const url = new URL(window.location.href);
+        url.searchParams.set('sort', currentSortOrder);
+        url.searchParams.set('sort_field', currentSortField);
+    
+        // Ensure the 'query' parameter is preserved
+        const query = url.searchParams.get('query');
+        if (query) {
+            url.searchParams.set('query', query);
+        }
+    
+        // Redirect to the updated URL with sorting parameters
+        window.location.href = url.toString();
+    }
+    
+    // Function to update the sort arrow indicators
+    function updateSortIcons() {
+        // Reset all arrows to default ascending
+        document.querySelectorAll(".arrow-head").forEach((arrow) => {
+            arrow.textContent = "▼"; // Default to ascending (▲)
+            arrow.classList.remove("active-asc", "active-desc"); // Remove active classes
+        });
+    
+        // Update the correct arrow based on the current sort field and order
+        const activeArrow = document.getElementById(`sort-${currentSortField}`);
+        if (activeArrow) {
+            activeArrow.textContent = currentSortOrder === "asc" ? "▲" : "▼"; // Ascending or Descending
+            activeArrow.classList.add(currentSortOrder === "asc" ? "active-asc" : "active-desc");
+        }
+    }
+    
+    // Run updateSortIcons when the page loads
+    document.addEventListener("DOMContentLoaded", updateSortIcons);
+    
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+{% endblock %}

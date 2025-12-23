@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!-- Basic -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!-- Mobile Metas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <!-- Site Metas -->
+  <meta name="keywords" content="" />
+  <meta name="description" content="" />
+  <meta name="author" content="" />
+  <link rel="shortcut icon" href="/static/images/favicon.png" type="">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+  <title> Pathologist signup </title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <!-- bootstrap core css -->
+  <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.css" />
+
+  <!-- fonts style -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!--owl slider stylesheet -->
+  <link rel="stylesheet" type="text/css"
+    href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+
+  <!-- font awesome style -->
+  <link href="/static/css/font-awesome.min.css" rel="stylesheet" />
+
+  <!-- Custom styles for this template -->
+  <link href="/static/css/style.css" rel="stylesheet" />
+  <!-- responsive style -->
+  <link href="/static/css/responsive.css" rel="stylesheet" />
+
+  <style>
+    .login-form-container {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      max-width: 600px;
+      margin: -80px auto 20px;
+      z-index: 10;
+      position: relative;
+      margin-top: 30px;
+      width: 533px;
+      
+      
+      
+    }
+
+    .login-form-container h3 {
+      color: #178066;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-control {
+      border: 1px solid #178066;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+
+    .form-control:focus {
+      box-shadow: 0 0 5px rgba(23, 128, 102, 0.5);
+      border-color: #178066;
+    }
+
+    .login-form-container .btn {
+      background-color: #178066;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    .login-form-container .btn:hover {
+      background-color: #145a4e;
+    }
+
+    .login-form-container .forgot-password,
+    .login-form-container .sign-up {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .login-form-container .forgot-password a,
+    .login-form-container .sign-up a {
+      color: #178066;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-form-container .forgot-password a:hover,
+    .login-form-container .sign-up a:hover {
+      text-decoration: underline;
+    }
+
+    .hero_area {
+      position: relative;
+    }
+
+    .hero_bg_box img {
+      width: 100%;
+      height: 80vh;
+    }
+    .login_section {
+  background-color: #f8f9fa;
+  padding: 50px 0;
+}
+
+.card {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hospital_content_section h2,
+.other_info_section h3 {
+  color: #178066;
+  margin-bottom: 20px;
+}
+
+.other_info_section {
+  background-color: #f1f1f1;
+}
+@media (max-width: 768px) {
+  .login-form-container {
+    width: 90%;
+  }
+  .hero_bg_box img {
+    height: auto;
+  }
+}
+
+
+/* Hover effect for the dropdown */
+#roles option:hover {
+    background-color: #178066;
+    color: white; /* Change text color for better contrast */
+}
+
+nav .dropdown-menu{
+  background-color:transparent;
+  border:none;
+}
+nav .dropdown-menu a{
+  color:white;
+  opacity: 1;
+}
+
+nav .dropdown-menu li :active{
+  background-color:#178066;
+}
+
+nav .dropdown-menu li :hover{
+  background-color:transparent;
+  font-weight:bold;
+  color:white;
+}
+
+  </style>
+</head>
+
+<body>
+
+  <div class="hero_area">
+
+    <div class="hero_bg_box">
+      <img src="/static/images/s2.jpg" alt="">
+    </div>
+
+    <!-- header section strats -->
+    <header class="header_section">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg custom_nav-container ">
+          <a class="navbar-brand" href="index.html">
+            <span>
+              Appollo
+            </span>
+          </a>
+
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class=""> </span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav">
+              <li class="nav-item active">
+                <a class="nav-link" href="{% url 'index' %}">Home <span class="sr-only">(current)</span></a>
+              </li>
+             
+              <li class="nav-item">
+                <a class="nav-link" href="#">Doctors</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'loginpage' %}">Login</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="signupDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Sign-up
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="signupDropdown">
+                  <li><a class="dropdown-item" href="{% url 'signup_manager' %}">Manager</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_superadmin' %}">Superadmin</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_admin' %}">Admin</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_doctor' %}">Doctor</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_accountant' %}">Accountant</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_headnurse' %}">Headnurse</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_nurse' %}">Nurse</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_receptionist' %}">Receptionist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_pathologist' %}">Pathologist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_radiologist' %}">Radiologist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_billing' %}">Billing Exicutive</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_pharmacist' %}">Pharmacist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_patient' %}">Patient</a></li>
+                </ul>
+              </li>
+                            
+              <li class="nav-item">
+                <a class="nav-link" href="#">Book Appointment</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Contact Us</a>
+              </li>
+              <form class="form-inline">
+                <button class="btn  my-2 my-sm-0 nav_search-btn" type="submit">
+                  <i class="fa fa-search" aria-hidden="true"></i>
+                </button>
+              </form>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <!-- end header section -->
+    <!-- slider section -->
+    <section class="slider_section ">
+      <div id="customCarousel1" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Your Trusted Healthcare Partner
+                    </h1>
+                    <p>
+                      Apollo Hospital is more than a medical facility—it's your partner in health. With a legacy of excellence and a focus on your well-being, we provide care that inspires confidence and fosters trust, every step of the way.
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item ">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Care Beyond Boundaries
+                    </h1>
+                    <p>
+                      With a global approach to healthcare, Apollo connects you to cutting-edge treatments and a network of world-class professionals. Wherever you are, we bring expert care to your doorstep, ensuring your health is always in safe hands.
+
+
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Healing with Heart
+                    </h1>
+                    <p>
+                      At Apollo, we understand that true healing begins with compassion. Our dedicated team is here to provide you with personalized attention, ensuring your experience is as comforting as it is effective. Let us take care of you like family.
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ol class="carousel-indicators">
+          <li data-target="#customCarousel1" data-slide-to="0" class="active"></li>
+          <li data-target="#customCarousel1" data-slide-to="1"></li>
+          <li data-target="#customCarousel1" data-slide-to="2"></li>
+        </ol>
+      </div>
+
+    </section>
+    <!-- end slider section -->
+  </div>
+
+
+
+  <!-- Login form below the hero image -->
+  <div class="login-form-container">
+    <h3>Pathologist Signup</h3>
+    <form method="post" action="{% url 'signup_pathologist_view' %}" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="name"><i class="fa fa-id-badge"></i>first Name</label>
+        <input type="text" id="firstName" name="first_name" class="form-control" placeholder="Enter your Name" oninput="validateName(this)" />
+      </div>
+      <div class="form-group">
+        <label for="name"><i class="fa fa-id-badge"></i>Last Name</label>
+        <input type="text" id="lastName" name="last_name" class="form-control" placeholder="Enter your Name" oninput="validateName(this)"/>
+      </div>
+      <div class="form-group">
+            <label for="email"><i class="fa fa-envelope"></i> Email</label>
+            <input type="email" id="email" name="email" class="form-control" placeholder="Enter your Email" /><div class="invalid-feedback"></div>
+          </div>
+      <div class="form-group">
+        <label for="username"><i class="fa fa-user"></i> Username</label>
+        <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" /><div class="invalid-feedback"></div>
+      </div>
+      <div class="form-group">
+        <label for="password"><i class="fa fa-lock"></i> Password</label>
+        <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" />
+      </div>
+      <div class="form-group">
+        <label for="cpassword"><i class="fa fa-lock"></i> Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirm_password"  class="form-control" placeholder="Confirm your password" /><div class="invalid-feedback"></div>
+      </div>
+      <div class="form-group">
+        <label for="username"><i class="fa fa-phone"></i> Phone Number</label>
+        <input type="text" id="phoneNumber" name="phone_number" class="form-control" placeholder="Enter your Phone Number" oninput="validateMobileNumber(this)"/>
+      </div>
+      <div class="form-group">
+        <label for="file"><i class="fas fa-file-upload"></i>Attach File</label>
+        <input type="file" id="file" class="form-control" name="file" accept=".pdf,application/pdf" />
+      </div>
+
+      <div class="form-group">
+        <label for="role"><i class="fa fa-users"></i> Role</label>
+        <select id="role" name="role" class="form-control">
+          {% for r in role %}
+          
+                <option value="pathologist">{{r.name}}</option>
+                {% endfor %}
+
+        </select>
+    </div>
+
+
+
+      
+
+      <button type="submit" class="btn"><i class="fa fa-sign-in"></i> Signup</button>
+      <div class="sign-up">
+        <a href="{% url 'loginpage' %}">Already have an account? Login</a>
+      </div>
+    </form>
+  </div>
+
+ 
+  
+  <!-- Other Information Section -->
+  <section class="other_info_section py-5 bg-light">
+    <div class="container">
+      <div class="row">
+        <!-- Vision -->
+        <div class="col-md-4">
+          <h3>Our Vision</h3>
+          <p>
+            To be a leading healthcare provider, delivering world-class services that improve the lives of our patients.
+          </p>
+        </div>
+        <!-- Mission -->
+        <div class="col-md-4">
+          <h3>Our Mission</h3>
+          <p>
+            To deliver exceptional healthcare with compassion, innovation, and excellence.
+          </p>
+        </div>
+        <!-- Values -->
+        <div class="col-md-4">
+          <h3>Our Values</h3>
+          <p>
+            We prioritize patient care, uphold integrity, and strive for continuous improvement.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer_section">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 col-lg-3 footer_col">
+          <div class="footer_contact">
+            <h4>
+              Reach at..
+            </h4>
+            <div class="contact_link_box">
+              <a href="">
+                <i class="fa fa-map-marker" aria-hidden="true"></i>
+                <span>
+                  kakkanad,Eranakulam
+                </span>
+              </a>
+              <a href="">
+                <i class="fa fa-phone" aria-hidden="true"></i>
+                <span>
+                  Call +91 9447233710
+                </span>
+              </a>
+              <a href="">
+                <i class="fa fa-envelope" aria-hidden="true"></i>
+                <span>
+                  appolloekm@gmail.com
+                </span>
+              </a>
+            </div>
+          </div>
+          <div class="footer_social">
+            <a href="">
+              <i class="fa fa-facebook" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-twitter" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-linkedin" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-instagram" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 footer_col">
+          <div class="footer_detail">
+            <h4>
+              About
+            </h4>
+            <p>
+              <p>
+                Our hospital is committed to providing top-notch medical care with a focus on compassion and excellence. With a team of experienced doctors and cutting-edge technology, we ensure our patients receive the best possible treatment.
+              </p>
+              
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-2 mx-auto footer_col">
+          <div class="footer_link_box">
+            <h4>
+              Links
+            </h4>
+            <div class="footer_links">
+              <a class="" href="index.html">
+                Home
+              </a>
+              <a class="active" href="about.html">
+                About
+              </a>
+              <a class="" href="departments.html">
+                Departments
+              </a>
+              <a class="" href="doctors.html">
+                Doctors
+              </a>
+              <a class="" href="contact.html">
+                Contact Us
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 footer_col ">
+          <h4>
+            Newsletter
+          </h4>
+          <form action="#">
+            <input type="email" placeholder="Enter email" />
+            <button type="submit">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>
+          &copy; <span id="displayYear"></span> All Rights Reserved By
+          <a href="https://html.design/">Appollo Hospital<br><br></a>
+           
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- footer section -->
+
+  <!-- jQery -->
+  <script type="text/javascript" src="/static/js/jquery-3.4.1.min.js"></script>
+  <!-- popper js -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous">
+  </script>
+  <!-- bootstrap js -->
+  <script type="text/javascript" src="/static/js/bootstrap.js"></script>
+  <!-- owl slider -->
+  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js">
+  </script>
+  <!-- custom js -->
+  <script type="text/javascript" src="/static/js/custom.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js" integrity="sha384-oOpE/ZRbA4W6l9TIL75mzPOj+f5QsN2N4o7EAz7v1Qb2LvVKKDdv/1+SKw+4Rmri" crossorigin="anonymous"></script>
+
+  <script>
+    $(document).ready(function () {
+        const csrfToken = $("input[name=csrfmiddlewaretoken]").val();
+        let validationStatus = {
+            firstName: false,
+            lastName: false,
+            email: false,
+            username: false,
+            password: false,
+            confirmPassword: false,
+            phoneNumber: false,
+        };
+
+        // Function to validate a field
+        function validateField(field, value, confirmPassword = null) {
+            return $.ajax({
+                url: "{% url 'ajax_validate_fields_pathologist' %}",
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": csrfToken
+                },
+                data: {
+                    field: field,
+                    value: value,
+                    confirm_password: confirmPassword
+                }
+            });
+        }
+
+        // Function to check if all validations have passed
+        function checkAllValid() {
+            const allValid = Object.values(validationStatus).every(status => status === true);
+            if (allValid) {
+                $("button[type=submit]").prop("disabled", false);
+            } else {
+                $("button[type=submit]").prop("disabled", true);
+            }
+        }
+
+        // Handle input events for the fields
+        $("#firstName,#lastName, #email, #username, #password, #confirmPassword, #phoneNumber").on("input", function () {
+            const field = $(this).attr("id");
+            const value = $(this).val();
+            const confirmPassword = $("#confirmPassword").val(); // Get value of confirm password
+            const inputField = $("#" + field);
+            const errorElement = inputField.next(".invalid-feedback");
+
+            // Handle empty fields
+            if (value.trim() === "") {
+                validationStatus[field] = false;
+                inputField.removeClass("is-valid").addClass("is-invalid");
+                if (!errorElement.length) {
+                    inputField.after('<div class="invalid-feedback">This field cannot be empty.</div>');
+                } else {
+                    errorElement.text("This field cannot be empty.");
+                }
+                checkAllValid();
+                return;
+            }
+
+            // Handle confirmPassword validation first
+            if (field === "confirmPassword") {
+                validateConfirmPassword(); // Validate confirm password first
+                return; // Skip further checks for confirm password
+            }
+
+            // Validate password after confirmPassword check
+            if (field === "password") {
+                // Validate password only if confirm password matches
+                validateConfirmPassword(); // Check if confirm password matches now
+                validatePassword(); // Now validate password
+                return; // Skip further checks for the password field
+            }
+
+            // Validate other fields via AJAX
+            validateField(field, value, confirmPassword).done(function (response) {
+                if (response.valid) {
+                    validationStatus[field] = true;
+                    inputField.removeClass("is-invalid").addClass("is-valid");
+                    if (errorElement.length) {
+                        errorElement.text(""); // Clear error message
+                    }
+                } else {
+                    validationStatus[field] = false;
+                    inputField.removeClass("is-valid").addClass("is-invalid");
+                    if (!errorElement.length) {
+                        inputField.after('<div class="invalid-feedback">' + response.message + '</div>');
+                    } else {
+                        errorElement.text(response.message); // Update error message
+                    }
+                }
+                checkAllValid(); // Recheck all validations
+            });
+        });
+
+        // Function to validate the confirm password field
+        function validateConfirmPassword() {
+            const password = $("#password").val();
+            const confirmPassword = $("#confirmPassword").val();
+            const confirmPasswordField = $("#confirmPassword");
+            const errorElement = confirmPasswordField.next(".invalid-feedback");
+
+            // Confirm password should only be validated after password is valid
+            if (password === confirmPassword) {
+                validationStatus.confirmPassword = true;
+                confirmPasswordField.removeClass("is-invalid").addClass("is-valid");
+                if (errorElement.length) {
+                    errorElement.text(""); // Clear error message
+                }
+            } else {
+                validationStatus.confirmPassword = false;
+                confirmPasswordField.removeClass("is-valid").addClass("is-invalid");
+                if (!errorElement.length) {
+                    confirmPasswordField.after('<div class="invalid-feedback">Passwords do not match.</div>');
+                } else {
+                    errorElement.text("Passwords do not match.");
+                }
+            }
+
+            checkAllValid(); // Recheck all validations
+        }
+
+        // Function to validate password field after confirmPassword check
+        function validatePassword() {
+            const password = $("#password").val();
+            const passwordField = $("#password");
+            const errorElement = passwordField.next(".invalid-feedback");
+
+            validateField("password", password).done(function (response) {
+                if (response.valid) {
+                    validationStatus.password = true;
+                    passwordField.removeClass("is-invalid").addClass("is-valid");
+                    if (errorElement.length) {
+                        errorElement.text(""); // Clear error message
+                    }
+                } else {
+                    validationStatus.password = false;
+                    passwordField.removeClass("is-valid").addClass("is-invalid");
+                    if (!errorElement.length) {
+                        passwordField.after('<div class="invalid-feedback">' + response.message + '</div>');
+                    } else {
+                        errorElement.text(response.message); // Update error message
+                    }
+                }
+                checkAllValid(); // Recheck all validations
+            });
+        }
+
+
+        // Handle DOB separately (optional field)
+        $("#dob").on("input", function () {
+            const field = $(this).attr("id");
+            const value = $(this).val();
+            const inputField = $("#" + field);
+
+            // If DOB is empty, mark it as valid since it's optional
+            if (value.trim() === "") {
+                validationStatus[field] = true; // It's valid if empty
+                inputField.removeClass("is-invalid").addClass("is-valid");
+            } else {
+                validationStatus[field] = true; // Valid if any value is entered
+                inputField.removeClass("is-invalid").addClass("is-valid");
+            }
+
+            checkAllValid(); // Recheck all validations
+        });
+
+        // Initially disable the submit button
+        $("button[type=submit]").prop("disabled", true);
+    });
+    function validateMobileNumber(input) {
+      input.value = input.value.replace(/[^0-9]/g, ''); // This will remove non-digits
+    }
+    function validateName(input) {
+      input.value = input.value.replace(/[^\p{L}\s]/gu, '');
+    }
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

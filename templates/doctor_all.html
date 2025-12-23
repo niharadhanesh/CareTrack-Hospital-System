@@ -1,0 +1,184 @@
+{% extends "dashboard_admin.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<style>
+    h1, h3 {
+        text-align: center;
+        padding: 1%;
+    }
+
+    .pagination-controls {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        padding: 0 20px;
+        font-size: 0.9rem;
+    }
+
+    .pagination-info {
+        color: #333;
+        font-size: 0.9rem;
+    }
+
+    .pagination {
+        display: flex;
+        list-style: none;
+        padding: 10px;
+        margin: 0;
+    }
+
+    .pagination .page-item {
+        margin: 0 5px;
+    }
+
+    .pagination .page-link {
+        padding: 8px 12px;
+        color: #333;
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .pagination .page-link:hover {
+        color: white;
+        background-color: #178066;
+        border-color: #178066;
+    }
+
+    .page-item.active .page-link {
+        color: white;
+        background-color: #178066;
+        border-color: #178066;
+    }
+
+    .page-item.disabled .page-link {
+        color: #6c757d;
+        background-color: #e9ecef;
+        border-color: #dee2e6;
+        cursor: not-allowed;
+    }
+    .table-wrapper .action-buttons {
+        text-align: center;
+    }
+    
+    .table-wrapper .action-buttons a {
+        display: inline-block;
+        margin: 0 5px;
+        padding: 6px 12px;
+        font-size: 0.9rem;
+        color: white;
+        text-decoration: none;
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+    
+    .table-wrapper .action-buttons a.approve-btn {
+        background-color: #178066;
+        border: 1px solid #178066;
+    }
+    
+    .table-wrapper .action-buttons a.reject-btn {
+        background-color: red;
+        border: 1px solid red;
+    }
+    
+    .table-wrapper .action-buttons a:hover {
+        opacity: 0.9;
+    }
+
+    table {
+        width: 100%;
+        min-width: 950px;
+    }
+    
+    table th,
+    table td {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border-color);
+        text-align:center;
+    }
+    .table-wrapper {
+        overflow-x: auto;
+        margin-bottom: 20px;
+    }
+
+    
+</style>
+
+<div class="main-content">
+    {% if doctors %}
+        <h1>Doctors</h1>
+        <div class="table-wrapper table table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Firstname</th>
+                        <th>Lastname</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorTable">
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td>{{ start_index|add:forloop.counter0 }}</td>
+                            <td>{{ doctor.first_name }}</td>
+                            <td>{{ doctor.last_name }}</td>
+                            <td>{{ doctor.username }}</td>
+                            <td>{{ doctor.email }}</td>
+                            <td>{{ doctor.phone_number }}</td>
+                            <td class="action-buttons">
+                                <a href="{% url 'doctor_reject1' doctor.id %}" class="reject-btn">Cancel Contract</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    <div class="pagination-controls">
+        <div class="pagination-info">
+            Page {{ doctors.number }} of {{ doctors.paginator.num_pages }}
+        </div>
+    
+        <div>
+            <ul class="pagination">
+                {% if doctors.has_previous %}
+                    <li class="page-item">
+                        <a href="?page={{ doctors.previous_page_number }}" class="page-link">&lt;</a> 
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&lt;</span> 
+                    </li>
+                {% endif %}
+    
+                <li class="page-item active">
+                    <span class="page-link">{{ doctors.number }}</span> 
+                </li>
+    
+                {% if doctors.has_next %}
+                    <li class="page-item">
+                        <a href="?page={{ doctors.next_page_number }}" class="page-link">&gt;</a> 
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&gt;</span> 
+                    </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    {% else %}
+    <h3>No Doctors</h3>
+{% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,2014 @@
+{% extends base_template %}
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<!-- Bootstrap 5.3 CSS -->
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 20px;
+        margin-top: 15px;;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .modal {
+        z-index: 1050 !important; /* Bootstrap's default modal z-index */
+    }
+    .modal-backdrop {
+        z-index: 1049 !important; /* Ensure the backdrop is behind the modal */
+    }
+    
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .header h1 {
+        font-size: 24px;
+        color: #333;
+    }
+
+    .add-button {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .add-button:hover {
+        background-color: #0056b3;
+    }
+
+    .filter-section {
+        margin-bottom: 20px;
+    }
+
+    .filter label {
+        font-size: 14px;
+        color: #333;
+        margin-right: 10px;
+    }
+
+    .filter select {
+        padding: 5px 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .table-section .search-bar {
+        margin-bottom: 10px;
+    }
+
+    .table-section .search-bar input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+    }
+
+    table th,
+    table td {
+        border: none;
+    padding: 20px 20px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(223, 223, 223); 
+    }
+
+    table th {
+        background-color: #f4f4f4;
+        border-bottom: 2px solid rgb(218, 218, 218);
+    }
+    
+
+    
+
+
+
+     
+    .delete-btn{
+
+        color:red;
+    }
+
+    .btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+
+    .fas {
+        margin-right: 5px; /* Space between icon and potential text, if needed */
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .header h1 {
+            margin-bottom: 10px;
+        }
+
+        .add-button {
+            align-self: flex-end;
+        }
+
+        table th,
+        table td {
+            font-size: 12px;
+            padding: 8px;
+        }
+    }
+
+    
+    #fields input[type="date"],
+#fields textarea {
+    width: 93% !important;  /* Force inputs to stay full width */
+      /* Set a reasonable minimum width */
+}
+
+
+
+@media (max-width: 768px){
+    #fields input[type="date"],
+#fields textarea {
+    width: 95% !important;  /* Force inputs to stay full width */
+      /* Set a reasonable minimum width */
+}
+
+}
+
+@media (max-width: 768px) {
+    
+    
+
+.add-modal{
+    
+    width: 100% !important;
+    
+    
+    left:0;
+   
+   
+    
+
+}
+
+.add-modal-content {
+    
+   
+
+    width: 90% !important;
+   
+  top:45% !important;
+
+    
+    
+    
+}
+
+    
+}
+
+.add-modal{
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1;
+    min-width: 90% !important;
+    left: 0;
+    top: 0;
+    
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5); /* Overlay background */
+
+}
+
+.add-modal-content {
+    background-color: #fefefe;
+    margin: 10% auto; /* Remove the default margin */
+
+    width: 43%;
+    
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+    /* Center the modal content */
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+    
+
+
+    .modal-header {
+        background-color: #007bff;
+        color: white;
+        
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        width: 100%;
+        height: 50px;
+        
+    }
+
+    .modal-header h7 {
+        margin: 0;
+    padding: 2px 20px;
+    }
+
+    .modal-header .close {
+        color: white;
+        font-size: 20px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .edit-type-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+   
+    .type-buttons label {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        background-color: #e3e3e3;
+        border-radius: 5px;
+        cursor: pointer;
+        width: 210 px !important;
+        
+    }
+
+    .type-buttons input {
+        margin-right: 5px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    textarea {
+        width: 100%;
+        height: 60px;
+        resize: none;
+    }
+
+   
+
+    .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 40px;
+        height: 20px;
+    }
+
+    .toggle-switch input {
+        display: none;
+    }
+
+    .toggle {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        border-radius: 20px;
+        transition: 0.4s;
+    }
+
+    .toggle:before {
+        position: absolute;
+        content: "";
+        height: 14px;
+        width: 14px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.4s;
+    }
+
+    input:checked + .toggle {
+        background-color: #007bff;
+    }
+
+    input:checked + .toggle:before {
+        transform: translateX(20px);
+    }
+
+    .type-buttons {
+    display: flex;
+    gap: 10px; /* Space between buttons */
+    display: inline-block;
+    width: 93% !important;
+}
+
+.type-buttons input[type="radio"] {
+    display: none; /* Hide the default radio button */
+}
+
+.type-buttons label {
+    padding: 10px; 
+    padding-left: 10px;
+    border: 2px solid #ccc; 
+    border-radius: 5px; 
+    cursor: pointer;
+    background-color: #f9f9f9; 
+    transition: all 0.3s ease; 
+    font-size: 16px; 
+    text-align: center;
+    
+}
+
+/* On hover */
+.type-buttons label:hover {
+    background-color: #e6f7ff; /* Light blue background */
+    border-color: #007bff; /* Blue border */
+}
+
+/* When selected */
+.type-buttons input[type="radio"]:checked + label {
+    border-color: #007bff; /* Light blue border for selected */
+    background-color: #f0faff; /* Slightly blue background */
+    color: #007bff; /* Blue text for selected */
+    font-weight: bold; /* Highlight the selected button */
+}
+
+@media (max-width: 768px){
+.type-buttons {
+        flex-direction: column;
+        gap: 8px;
+        width: 100% !important;
+        
+    }
+
+    .type-buttons label {
+        width: 94% !important;
+        text-align: center;
+        
+    }
+}
+
+    @media screen and (max-width: 768px) {
+
+        
+
+    
+    .modal-header {
+        background-color: #208cff;
+        color: white;
+        
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        width: 100%;
+        height: 50px;
+        
+    }
+      
+        .modal-header h2 {
+          font-size: 1.2em;
+        }
+      
+        .form-group label {
+          font-size: 0.9em;
+        }
+      
+        
+      }
+      .modal-footer {
+    display: flex;
+    justify-content: flex-end; /* Push button to the right */
+    align-items: center;
+    padding: 10px;
+    width: 100%;
+    flex-wrap: wrap; /* Ensures button doesn't overflow */
+}
+@media screen and (max-width: 768px) {
+
+
+}
+/* Button styles */
+.save-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    margin: 0; /* Remove extra margins */
+}
+
+/* Responsive Fix */
+@media (max-width: 768px) {
+    .modal-footer {
+        justify-content: center; /* Center button on smaller screens */
+    }
+    .save-button {
+        font-size: 14px;
+        padding: 8px 16px;
+        width: auto; /* Prevent button from stretching */
+    }
+}
+
+      
+      /* For even smaller screens (e.g., mobile phones) */
+  
+
+      .export-icons button {
+    margin-left: 10px;
+    padding: 8px 8px !important;
+    border-radius: 5px;
+    
+    font-size: 16px;
+    color: black;
+}
+@media(max-width: 768px){
+    .export-icons button {
+        margin-bottom: 20% !important;
+}
+
+}
+.export-icons .btn:hover,
+.export-icons .btn:focus
+ {
+    background-color: transparent !important; /* Prevent background color change */
+    border-color: transparent !important;    /* Prevent border color change */
+    box-shadow: none !important;              /* Prevent box-shadow */
+}
+
+/* Ensure the icons are black */
+.export-icons .btn i {
+    color: black !important; /* Ensures icons are black */
+}
+.export-icons button i {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+
+
+    
+    
+
+    .editmodal-header {
+        background-color: #208cff;
+        color: white;
+        
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top-left-radius: 10px;
+        border-top-right-radius: 10px;
+        width: 100%;
+        height: 50px;
+        
+    }
+
+    @media screen and (max-width: 768px) {
+        
+       
+      
+        .editmodal-header h2 {
+          font-size: 1.2em;
+        }
+      
+        .form-group label {
+          font-size: 0.9em;
+        }
+      
+        
+      }
+/* Custom rectangular radio buttons */
+
+.edit-type-buttons label.custom-radio {
+    display: inline-block;
+    padding: 10px 40px;
+    border: 2px solid #ccc;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #f9f9f9;
+    transition: all 0.3s ease;
+    font-size: 16px;
+    text-align: center;
+    min-width: 100px;
+}
+
+
+.edit-type-buttons label.custom-radio:hover {
+    background-color: #e6f7ff;
+    border-color: #007bff;
+}
+
+/* Selected state */
+.edit-type-buttons input[type="radio"]:checked + label.custom-radio {
+    border-color: #007bff;
+    background-color: #f0faff;
+    color: #007bff;
+    font-weight: bold;
+}
+
+/* Style for table header row */
+thead tr {
+    background-color: #f8f9fa; 
+}
+
+
+.editmodal-footer {
+        display: flex;
+        justify-content: flex-end;
+        padding: 10px;
+    }
+
+    .edit-submit-btn {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+
+    @media (max-width: 768px) {
+        .editmodal-footer {
+            justify-content: center; /* Center the button on smaller screens */
+        }
+
+        .edit-submit-btn {
+            display: flex !important;
+        align-items: center !important; /* Keep icon and text aligned */
+        justify-content: center;
+        gap: 3px; /* Add small space between icon and text */
+        width: auto; /* Keep natural width */
+        padding: 8px 5px; /* Adjust padding for better alignment */
+             /* margin-right: 30% !important; */
+            
+        }
+    }
+
+
+@media (max-width: 768px) {
+        .custom-radio {
+            margin-top: 10px; /* Add margin-top for mobile view */
+        }
+    }
+/* Active state */
+.edit-submit-btn:active {
+    background-color: #004080; /* Even darker blue when clicked */
+    transform: scale(0.98); /* Slight shrink effect */
+}
+@media (max-width: 768px) {
+    .search-bar {
+        width: 100%; /* Makes the search bar full width on smaller screens */
+    }
+   
+   
+}
+
+
+.pagination {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 2px !important;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item {
+    border-radius: 5px;
+    
+    color: #4d4d4d;
+}
+
+.page-item.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item a {
+    padding: 8px 10px !important;
+    
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    
+}
+
+
+
+/* .page-item a:focus {
+    outline: none;
+} */
+
+.page-item i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item .bi {
+    display: inline-block;
+    margin: 0;
+}
+.edit-btn{
+    
+    background-color: white;
+    color: #007bff;
+
+}
+
+    .pagination .page-numberlink {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        color:white;
+        background-color: #848484;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .pagination .page-link {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        color:#848484;
+        background-color:white;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .full-width-line {
+    border: 1px solid #ccc; /* Line color */
+    width: calc(100% + 40px); /* Expands beyond container padding */
+    margin: 10px -20px; /* Negative margin cancels out container padding */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+
+
+.required {
+    color: red;
+}
+
+
+/* Remove hover effects for left & right pagination buttons */
+.pagination .page-item a:hover {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: inherit !important; 
+}
+
+/* Remove hover effect for the icons inside the buttons */
+.pagination .page-item a:hover i {
+    color: inherit !important; 
+}
+
+
+
+
+
+
+
+
+ 
+
+
+.apply-filter-btn {
+    height: 40px; /* Same height as select box */
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex; /* Make icon and text appear side by side */
+    align-items: center; /* Center vertically */
+    gap: 6px;
+}
+
+@media (max-width: 768px) {
+    .type-filter form {
+        display: flex;
+        flex-wrap: nowrap; /* Prevents wrapping */
+        justify-content: space-between; /* Ensures proper spacing */
+        align-items: center; /* Aligns vertically */
+        width: 100%;
+    }
+    .type-filter {
+        flex-direction: row; /* Stack elements on small screens */
+        justify-content: space-between;
+        width: 100%; /* Center-align elements */
+    }
+
+    .filter-select {
+        max-width: 80%;
+        margin-right: 10px; /* Full width on small screens */
+    }
+
+    .apply-filter-btn {
+        white-space: nowrap; /* Prevents button text from wrapping */
+        flex-shrink: 0;
+        margin-bottom: 20px; /* Prevents button from shrinking too much */
+    }
+}
+.filter-heading {
+    
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+
+.page-link:focus, .page-link:active {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+
+
+.add-modal-close {
+    color: white;
+    float: right;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .from-date-field,
+    .to-date-field,
+    .single-date-field,
+    .form-group textarea {
+        width: 95% !important;
+        display: inline-block;
+    }
+}
+
+@media (max-width: 768px) {
+    .edit-modal-dialog {
+        /* Reduce modal width in mobile */
+        width: 100% !important;
+        
+        margin-right: 10% !important;
+        /* display: flex !important;
+    align-items: center !important;
+    justify-content: center !important; */
+    min-height: 60vh; /* Ensures full viewport height */
+    margin: 5% auto !important; /* Centers horizontally */
+    right: 40%;
+    bottom: 10%;
+        
+    }
+    .edit-modal-content {
+        
+        margin-right: 200px !important;
+        width: 90% !important;
+        position: absolute;
+        /* max-width: 500px; */
+    top: 30%;
+    left:45%;
+    
+        
+    }
+
+    /* Align radio buttons vertically in mobile view */
+    .edit-type-buttons {
+        flex-direction: column;
+        gap: 2px !important;
+        width: 95% !important;
+        margin-top: -10px !important;
+    }
+
+    .edit-type-buttons label {
+        width: 95% !important;
+        text-align: center;
+    }
+    .single-date-field input,
+    .from-date-field input,
+    .to-date-field input,
+    #edit-description {
+        width: 95% !important;
+    }
+}
+/* Align radio buttons in a single row for desktop */
+@media (min-width: 992px) {
+    .edit-modal-dialog {
+        max-width: 900px !important;
+    }
+    .edit-modal-content{
+        background-color: #fff;
+        margin: 10% auto;
+        
+        
+        border-radius: 10px;
+        width: 60%;
+        min-width: 600px;
+        position: relative;
+    }
+
+    .edit-type-buttons {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .edit-type-buttons label {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        background-color: #e3e3e3;
+        border-radius: 5px;
+        cursor: pointer;
+        
+    }
+}
+
+/* Adjust input fields */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+/* Style the container */
+.add-description-container {
+    margin-left: 20px;
+    font-weight: bold;
+}
+
+/* Label styling */
+.add-description-label {
+    color: black;
+    font-weight: bold;
+}
+
+/* Textarea styling */
+.add-description-field {
+    height: 120px;
+    margin-bottom: 10px;
+    margin-top: 10px;
+    width: 93% !important;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    resize: none; /* Prevent resizing */
+}
+
+/* Responsive styling for smaller screens */
+@media (max-width: 895px) {
+    .add-description-field {
+        width: 95% !important; /* Make it full width on mobile */
+        font-size: 14px;
+        height: 100px;
+        
+        
+    }
+    .add-description-container {
+    margin-top: -5px;
+}
+
+}
+
+
+
+
+</style>
+
+<div class="container">
+    <div class="header">
+        <h1>Annual Calendar</h1>
+        <button class="add-button" onclick="openModal()" style="font-weight: bold;">+ Add</button>
+    </div>
+    <hr class="full-width-line">
+
+
+<!-- Type Filter -->
+<!-- Type Filter -->
+<!-- Type Filter -->
+<!-- Type Filter -->
+
+<h8 class="filter-heading" style="color: black;">Type<span class="required">*</span></h8>
+<!-- 
+<div class="type-filter mt-2 d-flex align-items-center">
+    <form method="get" action="{% url 'calendar_view' %}" class="d-flex flex-wrap">
+        <div class="form-group me-2">
+            <select name="type" class="form-control filter-select" style="width: 250px;">
+                <option value="">-- Select Type --</option>
+                <option value="Activity" {% if selected_type == 'Activity' %}selected{% endif %}>Activity</option>
+                <option value="Holiday" {% if selected_type == 'Holiday' %}selected{% endif %}>Holiday</option>
+                <option value="Vacation" {% if selected_type == 'Vacation' %}selected{% endif %}>Vacation</option>
+            </select>
+        </div>
+        <button type="submit" class="apply-filter-btn">Search</button>
+    </form>
+</div> -->
+<div class="type-filter mt-2 d-flex align-items-center">
+    <form method="get" action="{% url 'calendar_view' %}" class="d-flex flex-wrap w-90 gap-2">
+        <div class="form-group flex-grow-1" style="width: 250px;">
+            <select name="type" class="form-control filter-select">
+                <option value="">-- Select Type --</option>
+                <option value="Activity" {% if selected_type == 'Activity' %}selected{% endif %}>Activity</option>
+                <option value="Holiday" {% if selected_type == 'Holiday' %}selected{% endif %}>Holiday</option>
+                <option value="Vacation" {% if selected_type == 'Vacation' %}selected{% endif %}>Vacation</option>
+            </select>
+        </div>
+        <!-- <button type="submit" class="apply-filter-btn btn btn-primary">Search</button> -->
+        <button type="submit" class="apply-filter-btn btn btn-primary">
+            <i class="bi bi-search"></i>
+            <span>Search</span>
+        </button>
+        
+    </form>
+</div>
+
+
+
+
+
+    <!-- Modal -->
+    <div id="calendarModal" class="modal add-modal">
+        <div class="modal-content add-modal-content" style="margin: 10% auto;">
+          <!-- Modal Header -->
+          <div class="modal-header" style="background-color: #208cff;">
+            <h4 style="font-weight: bold;margin-top: 10px;">Add Calendar</h4>
+            <span class="close" onclick="closeModal()" style="font-size: 1.5rem;
+                            font-weight: bold;">&times;</span>
+          </div>
+      
+          
+          
+              <!-- Modal Body -->
+              <form id="calendarForm" method="POST" action="{% url 'save_calendar_event' %}">
+                {% csrf_token %}
+                <div class="form-group" style="margin-left: 20px;">
+                  <label for="type" style="margin-left: 5px;font-weight: bold;margin-top: 15px;color: black;">Type<span class="required">*</span></label>
+                  
+                  <div class="type-buttons d-flex flex-wrap gap-2  mt-3">
+                    <input 
+                        type="radio" 
+                        class="form-control" 
+                        name="type" 
+                        id="holiday" 
+                        value="Holiday" 
+                        onclick="showFields('holiday')" 
+                        required>
+                        <label class="btn btn-outline-dark" style="color: black;width: 210px;font-weight: bold;" for="holiday">Holiday</label>
+
+                
+                    <input 
+                        type="radio" 
+                        class="form-control" 
+                        name="type" 
+                        id="activity" 
+                        value="Activity" 
+                        onclick="showFields('activity')" 
+                        required>
+                    <label class="btn btn-outline-dark" style="color: black;width: 210px;font-weight: bold;" for="activity">Activity</label>
+                
+                    <input 
+                        type="radio" 
+                        class="form-control" 
+                        name="type" 
+                        id="vacation" 
+                        value="Vacation" 
+                        onclick="showFields('vacation')" 
+                        required>
+                    <label class="btn btn-outline-dark" style="color: black;width: 210px;font-weight: bold;" for="vacation">Vacation</label>
+                </div>
+                </div>
+          
+                <div id="fields" style="margin-left: 20px;font-weight: bold;">
+                  <!-- Fields will appear dynamically here -->
+                </div>
+          
+                <div class="add-description-container">
+                    <label for="description" class="add-description-label">Description<span class="required">*</span></label><br>
+                    <textarea name="description" class="form-control add-description-field" required></textarea>
+                </div>
+                
+          
+                <div class="modal-footer" style="margin-top: 10px;">
+                    <button type="submit" class="save-button"><i class="bi bi-check-circle-fill me-2"></i> Save</button>
+                </div>
+                
+              </form>
+            </div>
+          </div>
+          
+          
+
+
+
+          <div class="table-section">
+             <!-- Pagination -->
+   
+            <div class="d-flex justify-content-between align-items-center mb-3" style="
+            padding: 10px;
+            background-color: #f8f9fa;
+            margin-bottom: 30px;
+            margin-top: 20px;
+            border-radius: 5px;
+            box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);height: 70px;">
+                <!-- Search Bar -->
+                <div class="search-bar" style="margin-top: 2%;width: 40%;">
+                    <input type="text" id="search" name="search" class="form-control" placeholder="Search...">
+                </div>
+                
+                <!-- Icons for Excel, PDF, and Print -->
+                <div class="export-icons d-flex" style="margin-top: 10px;">
+
+                    <form method="get" action="{% url 'export_to_pdf' %}" style="display: inline;">
+                        <input type="hidden" name="type" value="{{ selected_type }}">
+                        <input type="hidden" name="page" value="{{ page_obj.number }}">
+                      <input type="hidden" name="sorted_data" id="sortedDataPdfInput" value="">
+                        <button class="btn pdf-button" style="margin-top: 15px;color: black;">
+                            <i class="fas fa-file-pdf icon-large"></i>
+                        </button>
+                    </form>
+
+                    <form method="get" action="{% url 'calendar_excel' %}" style="display: inline;">
+                        
+                        <input type="hidden" name="page" value="{{ page_obj.number }}">
+                        <input type="hidden" name="type" value="{{ selected_type }}">
+                        <input type="hidden" name="sorted_data" id="sortedDataExcelInput" value="">
+                        
+                        <button class="btn " style="margin-top: 15px;color:#848484;">
+                            <i class="fa fa-file-excel" style="color: black;"></i>
+                        </button>
+                    </form>
+                    
+                    
+                    
+                   
+                    
+                    <button class="btn btn-outline-secondary" style="margin-top: 15px;color: black;" onclick="printItemStoreTable()">
+                        <i class="fa fa-print"></i>
+                    </button>
+                </div>
+            </div>
+            
+            
+            <div class="table-responsive" id="print-section">
+                <table class="table table-bordered" id="events-table">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th style=" background-color: #f4f4f4; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">Date <button onclick="sortDateTable()" id="sortButtonDate" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconDate" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button></th>
+                            <th style=" background-color: #f4f4f4; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">Type <button onclick="sortTable(1, 'sortButtonType', 'text')" id="sortButtonType" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconType" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button></th>
+                            <th style=" background-color: #f4f4f4; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">Description <button onclick="sortTable(2, 'sortButtonDesc', 'text')" id="sortButtonDesc" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconDesc" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button></th>
+                            <th style=" background-color: #f4f4f4; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">Created By</th>
+                            
+                            <th style=" background-color: #f4f4f4; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); " class="no-print actions-column">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for event in events %}
+                        <tr class="table-row">
+                            <td style=" border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">{{ event.date }}</td>
+                            <td style=" border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">{{ event.type }}</td>
+                            <td style=" 
+                            border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            word-wrap: break-word; 
+                            overflow-wrap: break-word; 
+                            white-space: normal; /* Allows text to wrap */
+                            max-width: 300px; /* Adjust width to limit line length */
+                            border-bottom: 1px solid rgb(223, 223, 223);">
+                            {{ event.description }}
+                        </td>
+                        
+                            <td style=" border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            border-bottom: 1px solid rgb(223, 223, 223); ">{{ event.created_by }}</td>
+                            <!-- <td>{{ event.front_site }}</td> -->
+                            <td class="no-print actions-column" style="display: flex; align-items: center; border: none;
+                            padding: 20px 20px;
+                            text-align: left;
+                            white-space: nowrap;
+                            ">
+                            <a href="#" class="edit-calendar-btn" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#editCalendarModal"
+                            data-id="{{ event.id }}"
+                            data-type="{{ event.type }}"
+                            data-date="{{ event.date|date:'Y-m-d' }}"
+                            data-end-date="{{ event.end_date|date:'Y-m-d' }}"
+                            data-description="{{ event.description }}">
+                             <i class="fa fa-edit text-primary" style="font-size: 1.0rem;padding-right: 5px;"></i>
+                         </a>
+                         
+                                
+                                <form method="post" action="{% url 'delete_c' event.id %}" onclick="return confirmDelete();" >
+                                    {% csrf_token %}
+                                    <button type="submit" class="delete-btn btn"  style="background: none; border: none; padding: 0;">
+                                        <i class="fas fa-trash-alt text-danger" style="font-size: 1.0rem;"></i>
+                                    </button>
+                                </form>
+                                
+                                <script>
+                                    function confirmDelete() {
+                                        return confirm("Are you sure you want to delete this event?");
+                                    }
+                                </script>
+                                
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No events found.</td>
+                        </tr>
+                        
+                    </tbody>
+                    {% endfor %}
+                </table>
+            </div>
+                <nav aria-label="Page navigation" class="d-flex justify-content-end mt-3">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}" style="background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" style="background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+            
+                        <li class="page-item active">
+                            <a class="page-numberlink" href="?page={{ page_obj.number }}" style="pointer-events: none;">{{ page_obj.number }}</a>
+                        </li>
+                        
+            
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}"  style="background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#" style="background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            
+                
+                <div class="modal fade" id="editCalendarModal" tabindex="-1" aria-labelledby="edit-calendar-modalLabel" aria-hidden="true">
+                    <div class="modal-dialog edit-modal-dialog">
+                        <div class="modal-content edit-modal-content" style="overflow-x: hidden;">
+                
+                            <!-- Modal Header -->
+                            <div class="modal-header text-white" style="background-color: #208cff;">
+                                <h5 class="modal-title" id="edit-calendar-modalLabel" style="font-weight: bold">Edit Calendar</h5>
+                                <!-- <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="font-size: 1.5rem; font-weight: bold;">&times;</button> -->
+                                <span class="add-modal-close" onclick="closeEditModal()" data-bs-dismiss="modal" style="font-size: 1.5rem;
+                            font-weight: bold;">&times;</span>
+                            </div>
+                
+                            <!-- Modal Body -->
+                            <div class="modal-body">
+                                <form method="POST" action="{% url 'edit_calendar_event' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="id" id="edit-event-id">
+                
+                                    <!-- Event Type -->
+                                    <div class="form-group">
+                                        <label for="type" class="form-label typelabel" style="font-weight: bold;color: black;margin-left: 10px;">Type<span class="required">*</span></label>
+                                        <div class="edit-type-buttons d-flex flex-wrap gap-4" style="margin-left: 10px;">
+                                            <input type="radio" name="type" id="edit_holiday" value="Holiday" class="form-control" style="display: none;width: 500px;">
+                                            <label for="edit_holiday" class="custom-radio" style="width: 210px;color: black;font-weight: bold;">Holiday</label>
+                
+                                            <input type="radio" name="type" id="edit_activity" value="Activity" class="form-control" style="display: none;">
+                                            <label for="edit_activity" class="custom-radio" style="width: 210px;color: black;font-weight: bold;">Activity</label>
+                
+                                            <input type="radio" name="type" id="edit_vacation" value="Vacation" class="form-control" style="display: none;">
+                                            <label for="edit_vacation" class="custom-radio" style="width: 210px;color: black;font-weight: bold;">Vacation</label>
+                                        </div>
+                                    </div>
+                
+                                    <!-- Single Date Field (For Activity & Holiday) -->
+                                    <div class="form-group single-date-field" style="margin-left: 10px;">
+                                        <label for="edit-date" class="form-label" style="font-weight: bold;color: black;;">Date<span class="required">*</span></label>
+                                        <input type="date" name="date" id="edit-date" class="form-control date-input">
+                                    </div>
+                
+                                    <!-- From Date (For Vacation) -->
+                                    <div class="form-group from-date-field" style="margin-left: 10px;">
+                                        <label for="edit-start-date" class="form-label" style="font-weight: bold;color: black;">From Date<span class="required">*</span></label>
+                                        <input type="date" name="start_date" id="edit-start-date" class="form-control date-input">
+                                    </div>
+                
+                                    <!-- To Date (For Vacation) -->
+                                    <div class="form-group to-date-field" style="margin-left: 10px;">
+                                        <label for="edit-end-date" class="form-label" style="font-weight: bold;color: black;">To Date<span class="required">*</span></label>
+                                        <input type="date" name="end_date" id="edit-end-date" class="form-control">
+                                    </div>
+                
+                                    <!-- Description -->
+                                    <div class="form-group" style="margin-left: 10px;">
+                                        <label for="edit-description" class="form-label" style="font-weight: bold;color: black;">Description<span class="required">*</span></label>
+                                        <textarea name="description" id="edit-description" class="form-control" style="height: 120px;"></textarea>
+                                    </div>
+                
+                                    <!-- Save Button -->
+                                    <div class="modal-footer d-flex justify-content-end">
+                                        <button type="submit" class="edit-submit-btn">
+                                            <i class="bi bi-check-circle-fill me-2"></i> Save Changes
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+   
+      
+   
+
+
+            </div>
+        
+            
+   
+          
+      
+        
+
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</div>
+<script>
+    
+function closeEditModal() {
+    document.getElementById("editCalendarModal").style.display = "none";
+}
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll(".edit-calendar-btn").forEach(button => {
+            button.addEventListener("click", function() {
+                // Get event details from data attributes
+                const eventId = this.getAttribute("data-id");
+                const eventType = this.getAttribute("data-type");
+                const eventDate = this.getAttribute("data-date");
+                const startDate = this.getAttribute("data-start-date");
+                const endDate = this.getAttribute("data-end-date");
+                const description = this.getAttribute("data-description");
+    
+                // Populate the modal fields
+                document.getElementById("edit-event-id").value = eventId;
+                document.getElementById("edit-date").value = eventDate;
+                document.getElementById("edit-start-date").value = startDate;
+                document.getElementById("edit-end-date").value = endDate;
+                document.getElementById("edit-description").value = description;
+    
+                // Select correct radio button for event type
+                document.getElementById("edit_holiday").checked = eventType === "Holiday";
+                document.getElementById("edit_activity").checked = eventType === "Activity";
+                document.getElementById("edit_vacation").checked = eventType === "Vacation";
+    
+                // Show or hide date fields based on type
+                toggleEndDateField(eventType);
+            });
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Get references to the date fields
+        const singleDateField = document.querySelector(".single-date-field");
+        const fromDateField = document.querySelector(".from-date-field");
+        const toDateField = document.querySelector(".to-date-field");
+    
+        // Get references to radio buttons
+        const holidayRadio = document.getElementById("edit_holiday");
+        const activityRadio = document.getElementById("edit_activity");
+        const vacationRadio = document.getElementById("edit_vacation");
+    
+        // Get input fields
+        const singleDateInput = document.getElementById("edit-date");
+        const fromDateInput = document.getElementById("edit-start-date");
+        const toDateInput = document.getElementById("edit-end-date");
+    
+        function toggleDateFields() {
+            // Hide all fields initially
+            singleDateField.style.display = "none";
+            fromDateField.style.display = "none";
+            toDateField.style.display = "none";
+    
+            if (holidayRadio.checked || activityRadio.checked) {
+                // Show single date field
+                singleDateField.style.display = "block";
+            } else if (vacationRadio.checked) {
+                // Show from-date and to-date fields
+                fromDateField.style.display = "block";
+                toDateField.style.display = "block";
+    
+                // If switching from a single-date event to vacation, copy the date to 'From Date'
+                if (singleDateInput.value && !fromDateInput.value) {
+                    fromDateInput.value = singleDateInput.value;
+                }
+            }
+        }
+    
+        // Add event listeners to radio buttons
+        [holidayRadio, activityRadio, vacationRadio].forEach(radio => {
+            radio.addEventListener("change", toggleDateFields);
+        });
+    
+        // Function to handle modal opening with correct fields
+        function handleEventClick(eventType, eventDate, eventEndDate = "") {
+            // Set the correct radio button
+            if (eventType === "Holiday") {
+                holidayRadio.checked = true;
+            } else if (eventType === "Activity") {
+                activityRadio.checked = true;
+            } else if (eventType === "Vacation") {
+                vacationRadio.checked = true;
+            }
+    
+            // Set date fields based on type
+            if (eventType === "Holiday" || eventType === "Activity") {
+                singleDateInput.value = eventDate;
+            } else if (eventType === "Vacation") {
+                fromDateInput.value = eventDate;
+                toDateInput.value = eventEndDate;
+            }
+    
+            // Apply the changes immediately when modal opens
+            toggleDateFields();
+        }
+    
+        // Run toggleDateFields() when the modal is shown
+        document.getElementById("editCalendarModal").addEventListener("show.bs.modal", function () {
+            toggleDateFields(); // Ensure the correct fields are visible when the modal opens
+        });
+        document.getElementById("editCalendarModal").addEventListener("shown.bs.modal", function () {
+            toggleDateFields();
+        });
+    
+        // Example: If using FullCalendar, call `handleEventClick(event.type, event.date, event.endDate)` when an event is clicked.
+    });
+    
+    </script>
+{% comment %} <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".edit-calendar-btn").forEach(button => {
+            button.addEventListener("click", function () {
+                document.getElementById("edit-event-id").value = this.getAttribute("data-id");
+                document.querySelector(`input[name="type"][value="${this.getAttribute("data-type")}"]`).checked = true;
+                document.getElementById("date").value = this.getAttribute("data-date");
+                document.getElementById("end_date").value = this.getAttribute("data-end-date");
+                document.getElementById("description").value = this.getAttribute("data-description");
+    
+                // Handle visibility of date fields based on type selection
+                toggleEndDateField();
+            });
+        });
+    });
+    
+</script> {% endcomment %}
+<script>
+    function updateDateFields(type) {
+    const singleDateField = document.querySelector(".single-date-field"); // For "Activity" & "Holiday"
+    const fromDateField = document.querySelector(".from-date-field"); // For "Vacation"
+    const toDateField = document.querySelector(".to-date-field"); // For "Vacation"
+
+    // Hide all first
+    singleDateField.style.display = "none";
+    fromDateField.style.display = "none";
+    toDateField.style.display = "none";
+
+    // Show relevant fields based on type
+    if (type === "Activity" || type === "Holiday") {
+        singleDateField.style.display = "block";
+    } else if (type === "Vacation") {
+        fromDateField.style.display = "block";
+        toDateField.style.display = "block";
+    }
+}
+
+// Add event listener to radio buttons
+document.querySelectorAll("input[name='type']").forEach(radio => {
+    radio.addEventListener("change", function() {
+        updateDateFields(this.value);
+    });
+});
+
+// Ensure fields are set correctly when modal opens
+document.addEventListener("DOMContentLoaded", function() {
+    const selectedType = document.querySelector("input[name='type']:checked");
+    if (selectedType) {
+        updateDateFields(selectedType.value);
+    }
+});
+
+</script>
+
+
+<script>
+     
+    function sortTable(columnIndex, buttonId) {
+        const table = document.getElementById("events-table");
+        const tbody = table.getElementsByTagName("tbody")[0];
+
+        if (!tbody) {
+            console.error("❌ No <tbody> found!");
+            return;
+        }
+
+        const rows = Array.from(tbody.rows);
+        const sortButton = document.getElementById(buttonId);
+        const sortIcon = document.getElementById(buttonId.replace("sortButton", "sortIcon"));
+        const sortDirection = sortButton.getAttribute("data-sort");
+        const isAscending = sortDirection === "asc";
+
+        rows.sort((a, b) => {
+            const textA = a.cells[columnIndex].innerText.toLowerCase();
+            const textB = b.cells[columnIndex].innerText.toLowerCase();
+
+            if (textA < textB) return isAscending ? -1 : 1;
+            if (textA > textB) return isAscending ? 1 : -1;
+            return 0;
+        });
+
+        tbody.innerHTML = "";
+        rows.forEach(row => tbody.appendChild(row));
+
+        // Toggle sort direction
+        sortButton.setAttribute("data-sort", isAscending ? "desc" : "asc");
+
+        // Update icon direction
+        sortIcon.className = isAscending ? "bi bi-caret-up-fill" : "bi bi-caret-down-fill";
+
+         // Extract sorted data and store it in a hidden input
+         const sortedData = rows.map(row => 
+            Array.from(row.cells).map(cell => cell.innerText.trim()).join(",")
+        ).join("|"); // Use "|" as a row separator
+
+        document.getElementById("sortedDataPdfInput").value = sortedData;
+        document.getElementById("sortedDataExcelInput").value = sortedData;
+        console.log(sortedData)
+    }
+</script>
+
+
+
+
+<script>
+    function sortDateTable() {
+        const table = document.getElementById("events-table");
+        const tbody = table.getElementsByTagName("tbody")[0];
+
+        if (!tbody) {
+            console.error("❌ No <tbody> found!");
+            return;
+        }
+
+        const rows = Array.from(tbody.rows);
+        const sortButton = document.getElementById("sortButtonDate");
+        const sortIcon = document.getElementById("sortIconDate");
+        const sortDirection = sortButton.getAttribute("data-sort");
+        const isAscending = sortDirection === "asc";
+
+        console.log("🔄 Sorting in", isAscending ? "Ascending" : "Descending", "order");
+
+        rows.forEach(row => {
+    console.log("📌 Before Sort:", row.cells[0].innerText.trim(), "➡ Parsed as:", parseCustomDate(row.cells[0].innerText.trim()));
+});
+
+rows.sort((a, b) => {
+    let dateA = parseCustomDate(a.cells[0].innerText.trim());
+    let dateB = parseCustomDate(b.cells[0].innerText.trim());
+
+    return isAscending ? dateA - dateB : dateB - dateA;
+});
+
+
+        console.log("✅ After Sorting:");
+        rows.forEach(row => console.log(row.cells[2].innerText.trim()));
+
+        tbody.innerHTML = "";
+        rows.forEach(row => tbody.appendChild(row));
+
+        // Toggle sort direction
+        sortButton.setAttribute("data-sort", isAscending ? "desc" : "asc");
+
+        // Update icon direction
+        sortIcon.className = isAscending ? "bi bi-caret-up-fill" : "bi bi-caret-down-fill";
+        const sortedData = rows.map(row => 
+            Array.from(row.cells).map(cell => cell.innerText.trim()).join(",")
+        ).join("|"); // Use "|" as a row separator
+
+        document.getElementById("sortedDataPdfInput").value = sortedData;
+        document.getElementById("sortedDataExcelInput").value = sortedData;
+    }
+
+    function parseCustomDate(dateStr) {
+    const months = {
+        "Jan.": 0, "Feb.": 1, "Mar.": 2, "Apr.": 3, "May.": 4, "Jun.": 5,
+        "Jul.": 6, "Aug.": 7, "Sep.": 8, "Oct.": 9, "Nov.": 10, "Dec.": 11
+    };
+
+    console.log("🔍 Parsing Date:", dateStr);
+
+    // Extracting month, day, and year using regex
+    const match = dateStr.match(/^([A-Za-z]+)\.\s*(\d+),\s*(\d+)$/);
+    if (!match) {
+        console.error("❌ Date format error:", dateStr);
+        return 0;
+    }
+
+    const month = months[match[1] + "."];
+    const day = parseInt(match[2]);
+    const year = parseInt(match[3]);
+
+    if (isNaN(day) || isNaN(year) || month === undefined) {
+        console.error("❌ Invalid Date Conversion:", dateStr, "Parsed:", { month, day, year });
+        return 0;
+    }
+
+    const sortedDate = new Date(year, month, day).getTime();
+    console.log("✔ Converted Date:", dateStr, "➡", sortedDate);
+
+    return sortedDate;
+    
+}
+
+</script>
+
+
+
+<script>
+     function openModal() {
+  document.getElementById("calendarModal").style.display = "block";
+  document.querySelectorAll("input[name='type']").forEach(radio => {
+            radio.checked = false;
+        });
+}
+</script>
+<!-- <script>
+
+
+
+</script> -->
+<script>
+    function showFields(type) {
+        const fields = document.getElementById("fields");
+        fields.innerHTML = ""; // Clear previous fields
+
+        if (type === "activity" || type === "holiday") {
+            fields.innerHTML = `
+            
+                <label for="date" style="color: black;">Date<span class="required">*</span></label><br>
+                <input type="date" name="date" style="margin-top:10px;" class="form-control add-date-field" required><br>
+            `;
+        } else if (type === "vacation") {
+            fields.innerHTML = `
+                <label for="start_date" style="color: black;">From Date<span class="required">*</span></label><br>
+                <input type="date" name="start_date" class="form-control add-date-field" style="margin-top:10px;" required><br>
+
+                <label for="end_date" style="color: black;">To Date<span class="required">*</span></label><br>
+                <input type="date" name="end_date" class="form-control add-date-field" style="margin-top:10px;" required><br>
+            `;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById("calendarModal").style.display = "none";
+        document.getElementById("calendarForm").reset(); 
+
+        // Remove only the date fields but keep the description field
+        document.getElementById("fields").innerHTML = "";
+
+        // Uncheck radio buttons
+        document.querySelectorAll("input[name='type']").forEach(radio => {
+            radio.checked = false;
+        });
+    }
+</script>
+
+
+
+
+<script>
+
+    
+
+    document.getElementById("search").addEventListener("keyup", function() {
+        let filter = this.value.toUpperCase();
+        let rows = document.querySelectorAll("table tbody tr");
+
+        rows.forEach(row => {
+            let columns = row.querySelectorAll("td");
+            let match = false;
+            columns.forEach(col => {
+                if (col.textContent.toUpperCase().includes(filter)) {
+                    match = true;
+                }
+            });
+
+            row.style.display = match ? "" : "none";
+        });
+    });
+
+
+    function printTable() {
+    // Get the content of the table
+    var printContents = document.getElementById('print-section').innerHTML;
+
+    // Open a new window for printing
+    var printWindow = window.open('', '', 'height=600, width=800');
+
+    // Write the table content in the new window
+    printWindow.document.write('<html><head><title>Print Calendar</title>');
+    printWindow.document.write('<style>');
+    printWindow.document.write(`
+    body{
+    font-size: 18px; /* Increased base font size */
+            line-height: 1.6;
+    }
+        table {
+            width: 100%;
+             border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+             h3 {
+                text-align: center;
+                font-size: 26px; 
+                font-weight: bold;
+                margin-bottom: 20px;
+            }
+        table, th, td {
+            border: 1px solid black !important;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .no-print, 
+    .actions-column {
+        display: none !important;
+    }
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            .no-print, 
+    .actions-column {
+        display: none !important;
+    }
+        }
+    `);
+    printWindow.document.write('</style></head><body>');
+    printWindow.document.write('<h3>Calendar List</h3>');
+    printWindow.document.write(printContents);
+    printWindow.document.write('</body></html>');
+
+    // Close the document to finish loading the content
+    printWindow.document.close();
+
+    // Trigger the print dialog
+    printWindow.print();
+}
+
+
+</script>
+
+
+
+
+<script>
+    function printsecond(tableId) {
+        const table = document.getElementById(tableId);
+
+        // Temporarily hide the "Action" column using a class
+        const actionCells = table.querySelectorAll("thead th:last-child, tbody td:last-child");
+        actionCells.forEach(cell => cell.classList.add("hidden-for-print"));
+
+        // Temporarily hide all sort icons during print
+        const sortIcons = table.querySelectorAll("thead th i");
+        sortIcons.forEach(icon => icon.style.display = 'none');
+
+        // Add print styles dynamically
+        const printStyle = document.createElement("style");
+        printStyle.innerHTML = `
+            @media print {
+                body * { visibility: hidden; }
+                #${tableId}, #${tableId} * { visibility: visible; }
+                #printTitle { visibility: visible; position: absolute; top: 0; left: 70; margin: 0 0 10px 0; font-size: 18px; }
+                #${tableId} {
+                    position: absolute;
+                    top: 60px;
+                    left: 0;
+                    width: 100% !important;
+                    border-collapse: collapse;
+                    
+                }
+                
+                th, td {
+                    border: 1px solid black !important;
+                    padding: 8px;
+                    text-align: left;
+                    font-size: 18px !important;
+                }
+                .hidden-for-print {
+                    display: none !important;
+                }
+            }
+        `;
+        document.head.appendChild(printStyle);
+
+        // Add a title for the print (with inline center style)
+        const printTitle = document.createElement("h1");
+        printTitle.id = "printTitle";
+        printTitle.textContent = "TPA Management List";
+        printTitle.style.textAlign = "center";  // ✅ This will center the heading
+        printTitle.style.fontSize = "24px";    // ✅ Set a large font size
+        printTitle.style.fontWeight = "bold";  // ✅ Make it bold
+        table.parentElement.insertBefore(printTitle, table);
+
+        // Trigger the print
+        window.print();
+
+        // Cleanup: Remove the print styles and temporary elements
+        printStyle.remove();
+        printTitle.remove();
+        actionCells.forEach(cell => cell.classList.remove("hidden-for-print"));
+        sortIcons.forEach(icon => icon.style.display = '');
+    }
+</script>
+
+
+
+
+
+<script>
+    
+
+    
+</script>
+<script>
+    document.getElementById('search').addEventListener('keyup', function () {
+    // Get the search input value
+    let filter = this.value.toUpperCase();
+    
+    // Get the table and its rows
+    let table = document.querySelector('#print-section table');
+    let rows = table.getElementsByTagName('tr');
+
+    // Loop through all rows except the first one (header)
+    for (let i = 1; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName('td');
+        let match = false;
+
+        // Check each cell in the row
+        for (let j = 0; j < cells.length - 1; j++) { // Exclude the Action column
+            let cell = cells[j];
+            if (cell && cell.innerText.toUpperCase().indexOf(filter) > -1) {
+                match = true;
+                break;
+            }
+        }
+
+        // Show or hide the row based on the match
+        rows[i].style.display = match ? '' : 'none';
+    }
+});
+
+</script>
+
+    <script>
+    const rowsPerPage = 10; // Number of rows to show per page
+    const table = document.getElementById("events-table");
+    const rows = table.getElementsByClassName("table-row");
+    const totalPages = Math.ceil(rows.length / rowsPerPage); // Calculate the total number of pages
+
+    // Initially hide all rows
+    function hideRows() {
+        for (let row of rows) {
+            row.style.display = 'none';
+        }
+    }
+
+    // Display rows for a specific page
+    function showPage(pageNumber) {
+        hideRows();
+        const startIndex = (pageNumber - 1) * rowsPerPage;
+        const endIndex = Math.min(startIndex + rowsPerPage, rows.length);
+        for (let i = startIndex; i < endIndex; i++) {
+            rows[i].style.display = '';
+        }
+    }
+
+    // Change page when the user clicks a page number
+    function changePage(pageNumber) {
+        showPage(pageNumber);
+        highlightActivePage(pageNumber);
+    }
+
+    // Highlight the active page button
+    function highlightActivePage(pageNumber) {
+        const buttons = document.getElementsByClassName('page-btn');
+        for (let button of buttons) {
+            button.classList.remove('active');
+        }
+        document.querySelector(`#pagination button:nth-child(${pageNumber})`).classList.add('active');
+    }
+
+    // Initially show the first page
+    document.addEventListener('DOMContentLoaded', () => {
+        showPage(1);
+        highlightActivePage(1);
+    });
+
+
+</script>
+
+<script>
+    function toggleEndDateField() {
+        const vacationRadio = document.getElementById("edit_vacation");
+        const endDateField = document.getElementById("end-date-field");
+
+        // Log the current state of the "Vacation" radio button
+        console.log("Vacation Radio Checked:", vacationRadio.checked);
+
+        if (vacationRadio.checked) {
+            console.log("Displaying the End Date field.");
+            endDateField.style.display = "block";
+        } else {
+            console.log("Hiding the End Date field.");
+            endDateField.style.display = "none";
+        }
+    }
+
+    // Ensure the field is initialized correctly when the page loads
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("Page Loaded. Initializing End Date Field...");
+        toggleEndDateField();
+    });
+</script>
+<script>
+    
+    function printItemStoreTable() {
+        const originalTable = document.getElementById("events-table");
+        const printTable = document.createElement("table");
+        printTable.style.borderCollapse = "collapse";
+        printTable.style.width = "100%";
+        
+        printTable.innerHTML = `
+            <thead>
+                <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Date</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Type</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Description</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Created by</th>
+                    
+                </tr>
+            </thead>
+            <tbody>
+                ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                    .map(row => {
+                        const cells = row.querySelectorAll("td");
+                        if (cells.length > 1) {
+                            return `<tr style="border: 1px solid #ddd;">
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[0].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[1].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[2].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[3].innerText.trim()}</td>
+                               
+                            </tr>`;
+                        } else if (row.classList.contains("no-records")) {
+                            return `<tr style="border: 1px solid #ddd;">
+                                <td colspan="2" style="text-align: center; padding: 12px; font-size: 20px; color: #555; background-color: #f9f9f9;">
+                                    ${cells[0].innerText.trim()}
+                                </td>
+                            </tr>`;
+                        }
+                        return '';
+                    })
+                    .join("")}
+            </tbody>
+        `;
+        
+        const printWindow = window.open('', '', 'height=600,width=900');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>Calendar List</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #ddd; padding: 10px; font-size: 20px; } /* Increased font size */
+                        th { background-color: #f2f2f2; text-align: left; }
+                        tr:nth-child(even) { background-color: #f9f9f9; }
+                    </style>
+                </head>
+                <body>
+                    <h1 style="text-align: center; ">Calendar List</h1>
+                    ${printTable.outerHTML}
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+    
+</script>
+
+
+{% endblock %}

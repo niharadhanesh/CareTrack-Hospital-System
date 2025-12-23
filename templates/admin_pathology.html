@@ -1,0 +1,1783 @@
+{% extends base_template %}
+
+{% block content %}
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .row {
+        margin-right: -15px;
+        margin-left: -15px;
+        margin-bottom: -5px;
+    }
+
+    .card-header h5 {
+        font-size: 1.25rem;
+        margin-bottom: 0;
+    }
+    .table-responsive {
+       
+        overflow-x: hidden;/* Smooth scrolling on touch devices */
+} /* Prevents horizontal scrolling */
+    
+
+.container-fluid, .row {
+    overflow-x: hidden;
+}
+
+
+
+    @media (max-width: 600px) {
+        .toolbar {
+            flex-direction: column;
+            align-items: center;
+        }
+        .toolbar-left, .toolbar-right {
+            flex: 1 100%;
+            margin-bottom: 10px;
+        }
+        .toolbar-right {
+            justify-content: flex-start;
+        }
+        .toolbar-right select {
+            width: 100%;
+        }
+        .toolbar-right button {
+            margin-bottom: 5px;
+        }
+    }
+
+    /* Medium screens (e.g., tablets) */
+    @media (max-width: 768px) {
+        .toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .toolbar-left, .toolbar-right {
+            flex: 1 100%;
+            margin-bottom: 10px;
+        }
+        .toolbar-right {
+            justify-content: flex-start;
+        }
+        .toolbar-right select {
+            width: 100%;
+        }
+        .toolbar-right button {
+            margin-bottom: 5px;
+        }
+    }
+
+    /* Larger screens */
+    @media (min-width: 769px) {
+        .toolbar {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .toolbar-left {
+            flex: 1;
+            max-width: 300px; /* Adjust search bar width */
+        }
+        .toolbar-right {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+    }
+    .pagination-controls {
+        /* margin-top: 10px; */
+        margin-right: 20px;
+    }
+
+    .pagination {
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 0;
+    }
+
+    .pagination .page-item {
+        margin: 0 2px;
+    }
+
+    /* .pagination .page-link {
+        padding: 4px 8px;
+        font-size: 16px;
+        color: #333;
+        background-color: transparent;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .page-item.active .page-link {
+        background-color: #666;
+        border-color: #666;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+    } */
+
+    /* .page-item .page-link:hover {
+        background-color: #ddd;
+        color: #333;
+        border: 1px solid #ddd;
+        text-decoration: none;
+    } */
+
+    /* .page-item.disabled .page-link {
+        color: #aaa;
+        pointer-events: none;
+        background-color: transparent;
+        border: 1px solid transparent;
+    } */
+
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+    .btn-success, .btn-primary {
+        font-size: 1.1rem;
+    }
+
+    .error-modal {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+    }
+
+    .error-modal-content.card {
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        text-align: center;
+    }
+
+    .btn-close-messages {
+        background-color: #178066;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin-top: 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn-close-messages:hover {
+        background-color: #145f52;
+    }
+
+    #exportExcel, #exportPdf, #printTable{
+        color: black;
+    }
+
+    .list-group-item.active {
+        background-color: white;
+        color: #007bff;
+        font-weight: bold;
+    }
+
+    .list-group-item.active a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    .arrow-head {
+        font-size: 9px;
+        color: #333;
+        vertical-align: middle;
+        line-height: 1;
+        margin: 0;
+        padding: 0
+    }
+
+    .arrow-head.active {
+        color: #007bff;
+    }
+
+    th .d-flex {
+        white-space: nowrap;
+        gap: 2px;
+    }
+
+    th .flex-column {
+        margin-left: 2px;
+    }
+
+    th .flex-column a {
+        margin: 0;
+        padding: 0;
+        line-height: 0.5;
+    }
+
+    @media (max-width: 768px) {
+        .col-md-2 {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .col-md-10 {
+            width: 100%;
+        }
+
+        .card-header h5 {
+            font-size: 1rem;
+        }
+
+        .form-control {
+            margin-bottom: 10px;
+        }
+
+        .d-flex {
+            flex-direction: row !important;
+        }
+
+        .d-flex .me-2 {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+
+        .d-flex button {
+            width: auto;
+        }
+
+        .pagination-controls {
+            margin-top: 15px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.9rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+    @media (max-width: 992px) {
+    #pagination-dropdown {
+        width: 80px; /* Reduce dropdown width */
+        font-size: 0.85rem; /* Reduce font size */
+        padding: 2px 5px;
+    }
+    
+    .col-8.d-flex {
+        flex-wrap: wrap; /* Allow wrapping */
+    }
+
+    .col-8 .form-control {
+        flex: 1;
+        min-width: 120px; /* Ensure input field has a minimum width */
+    }
+    }
+
+    @media (max-width: 576px) {
+    #pagination-dropdown {
+        width: 70px; /* Further reduce dropdown width */
+        font-size: 0.8rem; 
+    }
+    
+    .col-8 {
+        width: 100%;
+    }
+
+    .col-4 {
+        width: 100%;
+        justify-content: flex-start !important;
+    }
+
+    .col-4.d-flex {
+        flex-wrap: wrap;
+        gap: 5px; /* Add spacing between elements */
+    }
+
+    .btn.btn-sm {
+        padding: 4px 6px; /* Reduce button padding */
+        font-size: 0.8rem; /* Reduce button text size */
+    }
+    }
+    #sortIcon{
+        color: #a5a5a5;
+    }
+    .btn-view{
+        color: gray;
+        margin-right: 15px;
+    }
+    .btn-edit{
+        color: #007bff;
+        margin-right: 15px;
+    }
+    .btn-delete{
+        color: #df3535;
+    }
+    .btn-remove{
+        color: #df3535;
+    }
+    @media (max-width: 1200px) {
+        .modal-dialog {
+         max-width: 70%;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .modal-dialog {
+            max-width: 80%;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .modal-dialog {
+            max-width: 85%;
+        }
+        .modal-body .row > div {
+            margin-bottom: 10px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .modal-dialog {
+            max-width: 95%;
+        }
+        .modal-body {
+            padding: 15px;
+        }
+        .modal-footer {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .modal-footer .btn {
+            width: 100%;
+            margin-top: 5px;
+        }
+        .modal-xl{
+            max-width: 95%;
+        }
+    }
+    .modal-footer{
+            display: flex;
+            justify-content: right;
+            padding: 0px 20px 0px 20px;
+    }
+        
+        .modal-footer button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .modal-footer button:hover {
+            background-color: #0056b3;
+        }
+        @media (min-width: 992px) { /* Large screens */
+        .modal-dialog {
+            max-width: 70%; /* Adjust width as needed */
+        }
+        }
+
+        @media (min-width: 1200px) { /* Extra-large screens */
+        .modal-dialog {
+            max-width: 70%; /* Adjust for wider screens */
+        }
+        }
+        @media (min-width: 992px) { /* Large screens */
+        .modal-xl {
+            max-width: 85%; /* Adjust width as needed */
+        }
+        }
+
+        @media (min-width: 1200px) { /* Extra-large screens */
+        .modal-xl {
+            max-width: 85%; /* Adjust for wider screens */
+        }
+        }
+        .responsive-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 400px; /* Ensures a minimum width for better readability */
+        }
+
+        .responsive-table th, .responsive-table td {
+            padding: 14px 8px;
+            text-align: left;
+            white-space: nowrap;
+            border-bottom: 1px solid rgb(223, 223, 223);
+        }   
+
+        .responsive-table th {
+            background-color: #f4f4f4;
+            border-bottom: 2px solid rgb(218, 218, 218);
+        }
+        .custom-modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background-color: rgba(0, 0, 0, 0.5); /* Overlay background */
+        }
+        
+        .custom-modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 0;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 1100px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+            position: relative;
+            padding-bottom: 20px;
+            overflow-y: auto; /* Make the modal scrollable if content exceeds height */
+            overflow-x: hidden;
+        }
+        
+        .custom-modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+            background-color: #208cff;
+            padding: 10px 10px 10px 20px;
+            border-radius: 5px 5px 0 0;
+            position: relative;
+        }
+        .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+
+    .pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    /* margin-top: 8px; */
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    /* background-color: #f8f9fa; */
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    /* color: #4d4d4d; */
+    color:#848484;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+
+.page-number1{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+}
+
+        .modal-body {
+            padding: 1rem;
+        }
+        .detail-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+        }
+        .detail-row > div {
+            flex: 1;
+            display: flex;
+        }
+        .detail-row label {
+            font-weight: bold;
+            margin-right: 0.5rem;
+            color: black;
+            white-space: nowrap;
+        }
+        .category-row {
+            display: flex;
+            margin-bottom: 0.5rem;
+        }
+        .category-row > div {
+            flex: 1;
+        }
+        .category-row .category-details {
+            display: flex;
+            align-items: baseline;
+        }
+        .category-row .category-details label {
+            font-weight: bold;
+            margin-right: 0.5rem;
+            color: black;
+        }
+        .parameter-header {
+            display: flex;
+            font-weight: bold;
+            border-bottom: 1px solid #dee2e6;
+            margin-top: 1rem;
+        }
+        .parameter-row {
+            display: flex;
+        }
+        .parameter-header > div,
+        .parameter-row > div {
+            flex: 1;
+            padding: 0.25rem 0;
+        }
+        @media (max-width: 768px) {
+            .detail-row,
+            .category-row {
+                flex-direction: column;
+            }
+        }
+        @media screen and (max-width: 768px) {
+    .table-responsive {
+        overflow-x: auto; /* Allows scrolling only in small screens */
+        -webkit-overflow-scrolling: touch; /* Smooth scrolling for mobile */
+    }
+        }
+        /* Ensure dropdown always opens downward */
+.test-parameter {
+    position: relative;
+}
+
+/* Prevent dropdown from opening upward */
+.test-parameter:focus {
+    overflow: visible !important;
+}
+
+/* Prevent dropdown from being clipped inside the modal */
+.modal-body {
+    overflow: visible !important;
+    position: relative;
+}
+
+/* Increase dropdown's z-index so it's above other elements */
+.test-parameter {
+    z-index: 1050; 
+}
+
+</style>
+
+
+<div class="container-fluid">
+   
+    
+
+    
+   
+
+    <div class="card mt-5">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: white;">
+            <h5 class="mb-2 mt-2">Pathology Test</h5>
+           
+            <button class="btn text-light btn-sm d-flex align-items-center pe-3" 
+            style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;"
+            onclick="openModal()"><i class="bi bi-plus me-1" style="font-size: 1.2rem; font-weight: 900;"></i> Add Pathology Test</button>
+        </div>
+        <div class="card-header m-3">
+            <div class="row align-items-center">
+                <div class="col-8 d-flex">
+                    <input type="text" class="form-control" id="searchBar" placeholder="Search..." value="{{ query|default:'' }}" onkeyup="filterTable()">
+                    <!-- <button class="btn btn-sm  me-3" id="searchButton">search</button> -->
+                    <!-- <input type="text" class="form-control" id="searchBar" placeholder="Search..." value="{{ query|default:'' }}" onkeyup="searchTable()"> -->
+                </div>
+                <div class="col-4 text-end d-flex justify-content-end mt-2 mt-md-0">
+                    <select
+                        id="pagination-dropdown"
+                        name="records_per_page" onchange="changeRecordsPerPage()"
+                    >
+                     
+        <option value="50" {% if records_per_page == "50" %}selected{% endif %}>50</option>
+        <option value="100" {% if records_per_page == "100" %}selected{% endif %}>100</option>
+        <option value="all" {% if records_per_page == "all" %}selected{% endif %}>All</option>
+                    </select>
+                    <button class="btn btn-sm me-2" id="exportExcel" onclick="exportToExcel()">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </button>
+                    <button class="btn btn-sm me-2" id="exportPdf" onclick="exportToPDF()">
+                        <i class="fa fa-file-pdf icon-large"></i>
+                    </button>
+                    <button class="btn btn-sm" id="printTable" onclick="printTable()">
+                        <i class="fa fa-print icon-large"></i>
+                    </button>
+                </div> 
+            </div>
+        </div>
+        <div class="table-responsive m-3">
+            <table id="data-table" class="table  table-border responsive-table">
+                <thead>
+                <tr class="bg- p-2">
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Test Name
+                        <button onclick="sortTable(0)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Short Name
+                        <button onclick="sortTable(1)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Test Type
+                        <button onclick="sortTable(2)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon"  class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Category 
+                        <button onclick="sortTable(3)" style="background: none;border: none;cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th  style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Sub Category
+                        <button onclick="sortTable(4)" data-sort="asc" style="background: none;border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">
+                        Method
+                        <button onclick="sortTable(1)" style="background: none; border: none; cursor: pointer;">
+                            <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                        </button>
+                        </div>
+                    </th>
+                    <th style="width: 150px;">
+                        <div class="d-flex align-items-center">Report Days</div></th>
+                    <th style="width: 150px;"><div class="d-flex align-items-center">Tax(%)</div></th>
+                    <th style="width: 150px;"><div class="d-flex align-items-center">Charge</div></th>
+                    <th style="width: 150px;"><div class="d-flex align-items-center">Amount</div></th>
+                    <th style="width: 150px;"><div class="d-flex align-items-center">Action</div></th>
+                </tr>
+                </thead>
+                <tbody>
+                    {% if pathologytest %}
+                        {% for r in pathologytest %}
+                        <tr>
+                            <td>{{ r.test_name }}</td>
+                            <td>{{ r.short_name }}</td>
+                            <td>{{ r.test_type }}</td>
+                            <td>{{ r.category_name }}</td>
+                            <td>{{ r.sub_category }}</td>
+                            <td>{{ r.method }}</td>
+                            <td>{{ r.report_days }}</td>
+                            <td>{{ r.tax }}</td>
+                            <td>{{ r.standard_charge }}</td>
+                            <td>{{ r.amount }}</td>
+                            <td>
+                        <!-- style="display: inline-block;margin-right: 5px;" -->
+                        <div class="d-flex align-items-center">
+                            <a class="btn-view" data-bs-toggle="modal" data-bs-target="#viewpathologytest{{r.id}}"><i class="fa-solid fa-bars"></i></a>
+                            <a class="btn-edit" data-bs-toggle="modal" data-bs-target="#editpathologytest{{r.id}}"><i class="fa fa-edit"></i></a>
+                            <!-- <a class="btn-edit" onclick="openEditModal({{ r.id }})"><i class="fa fa-edit"></i></a> -->
+                            <a href="{% url 'delete_pathologytest_details' r.id %}" class="btn-delete" onclick="return confirmDelete(event)"><i class="fa-solid fa-trash-can"></i></a>
+                        </div>
+                    </td>
+                </tr>
+              
+                </tbody>
+                <div class="modal fade" id="viewpathologytest{{r.id}}" tabindex="-1" role="dialog" aria-labelledby="moreDetailsModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-xl viewtest" role="document">
+                        <div class="modal-content custom-modal-content">
+                            <div class="modal-header custom-modal-header">
+                                <h5 class="modal-title text-light" id="moreDetailsModalLabel" style="display: flex;flex:1;">Test Details</h5>
+                                <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                                </button> -->
+                                <button class="close text-light" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="detail-row">
+                                    <div>
+                                        <label>Test Name:</label>
+                                        {{r.test_name}}
+                                    </div>
+                                    <div>
+                                        <label>Short Name:</label>
+                                        {{r.short_name}}
+                                    </div>
+                                </div>
+            
+                                <div class="detail-row">
+                                    <div>
+                                        <label>Test Type:</label>
+                                        {{r.test_type}}
+                                    </div>
+                                    <div>
+                                        <label>Report Days:</label>
+                                        {{r.report_days}}
+                                    </div>
+                                </div>
+            
+                                <div class="category-row">
+                                    <div>
+                                        <div class="category-details">
+                                            <label>Category Name:</label>
+                                            {{r.category_name}}
+                                        </div>
+                                        <div class="category-details">
+                                            <label>Subcategory:</label>
+                                            {{r.sub_category}}
+                                        </div>
+                                    </div>
+                                    <div class="category-details">
+                                        <label>Method:</label>
+                                        {{r.method}}
+                                    </div>
+                                </div>
+            
+                                <div class="detail-row">
+                                    <div>
+                                        <label>Charge Name:</label>
+                                        {{r.charge_name}}
+                                    </div>
+                                    <div>
+                                        <label>Charge Category:</label>
+                                        {{r.charge_category}}
+                                    </div>
+                                </div>
+            
+                                <div class="detail-row">
+                                    <div>
+                                        <label>Tax Category:</label>
+                                        pathology Tax
+                                    </div>
+                                    <div>
+                                        <label>Tax(%):</label>
+                                        {{r.tax}}
+                                    </div>
+                                </div>
+            
+                                <div class="detail-row">
+                                    <div>
+                                        <label>Standard Charge:</label>
+                                        {{r.standard_charge}}
+                                    </div>
+                                    <div>
+                                        <label>Amount:</label>
+                                        {{r.amount}}
+                                    </div>
+                                </div>
+            
+                                <div class="parameter-header">
+                                    <div>Test Parameter Name</div>
+                                    <div>Reference Range</div>
+                                    <div>Unit</div>
+                                </div>
+            
+                                {% for rtpara in r.parameters.all %}
+                                <div class="parameter-row">
+                                    <div>{{ rtpara.name }}</div>
+                                    <div>{{ rtpara.reference_range_from }} - {{ rtpara.reference_range_to }}</div>
+                                    <div>{{ rtpara.unit.name }}</div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center">No Parameters Available</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="text-center">No Tests available.</td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+            </table>
+        </div>
+      
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="page-number">
+                Page {{ page_object.number }} of {{ page_object.paginator.num_pages }}
+            </div>
+
+            <div class="pagination-controls">
+                <nav aria-label="Page navigation">
+                    <div class="pagination1">
+                        {% if page_object.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.previous_page_number }}&records_per_page={{ records_per_page }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="page-number1">
+                            <span style="margin: 0px 10px;">{{ page_object.number }}</span>
+                        </div>
+                        
+                        {% if page_object.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.next_page_number }}&records_per_page={{ records_per_page }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>        
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal custom-modal" id="addpathologytest" tabindex="-1" role="dialog" aria-labelledby="moreDetailsModalLabel" aria-hidden="true">
+
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header custom-modal-header">
+                <h5 class="modal-title text-light" id="moreDetailsModalLabel">Add Test Details</h5>
+               
+                <button class="close" onclick="closeModal()">&times;</button>
+            </div>
+            <form action="{% url 'add_pathology_test' %}" method="post" id="formadd">
+                {% csrf_token %}
+                <div class="modal-body">
+                  
+                        <div class="row">
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Test Name</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control input-sm form-control-sm" name="pname" required>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Short Name</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control input-sm form-control-sm" name="sname" required>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Test Type</strong><b style="color: red;"></b></label>
+                                <input type="text" class="form-control input-sm form-control-sm " name="ptype" required>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label  style="color: black;"><strong>Category Name</strong><b style="color: red;">*</b></label>
+                                <select class="form-control input-sm form-control-sm " name="cname" required>
+                                    <option value="" disabled selected>Select</option>
+                                    {% for c in categoryname %}
+                                    <option value="{{ c.id }}">{{ c.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label  style="color: black;"><strong>Sub Category</strong><b style="color: red;"></b></label>
+                                <input type="text" class="form-control input-sm form-control-sm" name="subcategory" required>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label  style="color: black;"><strong>Method</strong><b style="color: red;"></b></label>
+                                <input type="text" class="form-control input-sm form-control-sm" name="method" required>
+                            </div>
+
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Report Days</strong><b style="color: red;">*</b></label>
+                                <input type="number" class="form-control input-sm form-control-sm" name="days" required>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Charge Category</strong><b style="color: red;">*</b></label>
+                                <select class="form-control  input-sm form-control-sm" id="addchargecategory" name="ccategory" required>
+                                    <option value="" disabled selected>Select</option>
+                                    {% for c in chargecategories %}
+                                        <option value="{{c.id}}">{{ c.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Charge Name</strong><b style="color: red;">*</b></label>
+                                <select id="addchargename" class="form-control input-sm form-control-sm" name="chargename" required>
+                                    <option value="" disabled selected>Select</option>
+                                </select>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Tax(%)</strong><b style="color: red;"></b></label>
+                                <input type="text" class="form-control bg-light input-sm form-control-sm" id="tax" name="tax" readonly>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label  style="color: black;"><strong>Standard Charge</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control bg-light input-sm form-control-sm" id="standardcharge" name="scharge" readonly>
+                            </div>
+                            <div class="col-lg-3 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Amount</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control bg-light input-sm form-control-sm" id="amount" name="amt" readonly>
+                            </div>
+                        </div>
+
+
+                        <hr>
+                        <div id="parameterTableBody">
+                            <div class="row">
+                                <div class="col-lg-4 col-md-6 col-sm-12">
+                                    <label style="color: black;"><strong>Test Parameter Name</strong><b style="color: red;">*</b></label>
+                                    <select class="form-control test-parameter" id="addtestparameter" name="testpara[]" required>
+                                        <option value="" disabled selected>Select</option>
+                                        {% for t in testparameter %}
+                                        <option value="{{ t.name }}" 
+                                                data-range="{{ t.reference_range_from }} - {{ t.reference_range_to }}" 
+                                                data-unit="{{ t.unit.name }}">
+                                            {{ t.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-12">
+                                    <label  style="color: black;"><strong>Reference Range</strong><b style="color: red;">*</b></label>
+                                    <input type="text" class="form-control bg-light  reference-range" id="addrange" name="range[]" readonly>
+                                </div>
+                                <div class="col-lg-4 col-md-6 col-sm-12">
+                                    <label style="color: black;"><strong>Unit</strong><b style="color: red;">*</b></label>
+                                    <div class="d-flex">
+                                        <input type="text" class="form-control bg-light unit" id="addunit" name="unit[]" readonly>
+                                        <button type="button" class="btn btn-lg btn-remove remove-row">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" id="addRowButton" class="btn text-light btn-sm d-flex align-items-center mb-1" style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;">
+                            <i class="bi bi-plus me-1" style="font-size: 1rem; font-weight: 900;"></i> Add
+                        </button>
+                       
+                </div>
+                <div class="modal-footer">
+                    <button type="submit">
+                        <i class="bi bi-check-circle-fill"></i> Save
+                    </button>
+                </div>
+            </form>
+        </div>
+    <!-- </div> -->
+</div>
+{% for r in pathologytest %}
+<div class="modal" id="editpathologytest{{r.id}}" tabindex="-1" role="dialog" aria-labelledby="editTestModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content custom-modal-content">
+            <div class="modal-header custom-modal-header">
+                <h5 class="modal-title text-light" id="editTestModalLabel">Edit Test Details</h5>
+                <button class="close text-light" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+            </div>
+            <form action="{% url 'edit_test_detail' r.id %}" method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row p-1">
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Test Name</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control input-sm form-control-sm" value="{{r.test_name}}" name="tname" required>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Short Name</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control input-sm form-control-sm" value="{{r.short_name}}" name="sname" required>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Test Type</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control input-sm form-control-sm" value="{{r.test_type}}" name="ttype" required>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Category Name</strong><b style="color: red;">*</b></label>
+                            <select class="form-control  input-sm form-control-sm" name="cname" required>
+                                <option value="{{r.category_name}}">{{r.category_name}}</option>
+                                {% for c in categoryname %}
+                                    <option value="{{c.category_name}}">{{c.category_name}}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Sub Category</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control  input-sm form-control-sm" value="{{r.sub_category}}" name="subcategory" required>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Report Days</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control  input-sm form-control-sm" value="{{r.report_days}}" name="days" required>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Charge Category</strong><b style="color: red;">*</b></label>
+                            <select class="form-control input-sm form-control-sm charge-category" name="ccategory" data-modal-id="{{r.id}}" required>
+                                {% for c in chargecategories %}
+                                    <option value="{{ c.id }}" {% if c.id == r.charge_category.id %}selected{% endif %}>{{ c.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Charge Name</strong><b style="color: red;">*</b></label>
+                            <select class="form-control input-sm form-control-sm charge-name" name="chargename" data-modal-id="{{r.id}}" required>
+                                <option value="">Select Charge Name</option>
+                                {% for cname in charges %}
+                                    <option value="{{ cname.id }}" {% if cname.charge_name == r.charge_name %}selected{% endif %}>
+                                        {{ cname.charge_name }}
+                                    </option>
+                                {% empty %}
+                                    <option disabled>No charge names available</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        
+                        
+                        
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Tax(%)</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control  input-sm form-control-sm bg-light tax-field" value="{{r.tax}}" name="tax" data-modal-id="{{r.id}}" readonly>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Standard Charge</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control  input-sm form-control-sm bg-light standard-charge" value="{{r.standard_charge}}" name="scharge" data-modal-id="{{r.id}}" readonly>
+                        </div>
+                        <div class="col-lg-3 col-md-6 col-sm-12">
+                            <label style="color: black;"><strong>Amount</strong><b style="color: red;">*</b></label>
+                            <input type="text" class="form-control  input-sm form-control-sm bg-light amount-field" value="{{r.amount}}" name="amt" data-modal-id="{{r.id}}" readonly>
+                        </div>
+                    </div>
+                    <hr>
+
+                    <div id="testparam">
+                        {% for param in r.parameters.all %}
+                        <div class="row p-1 form-group">
+                            <div class="col-lg-4 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Test Parameter Name</strong><b style="color: red;">*</b></label>
+                                <select class="form-control test-parameter-select" name="testpara[]" required>
+                                    <option value="" disabled>Select</option>
+                                    {% for t in testparameter %}
+                                        <option value="{{ t.id }}" 
+                                            data-range="{{ t.reference_range_from }} - {{ t.reference_range_to }}"
+                                            data-unit="{{ t.unit.name }}"
+                                            {% if t.id == param.id %}selected{% endif %}>
+                                            {{ t.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Reference Range</strong><b style="color: red;">*</b></label>
+                                <input type="text" class="form-control bg-light reference-range" 
+                                       value="{{ param.reference_range_from }} - {{ param.reference_range_to }}" 
+                                       name="range[]" readonly>
+                            </div>
+                            <div class="col-lg-4 col-md-6 col-sm-12">
+                                <label style="color: black;"><strong>Unit</strong><b style="color: red;">*</b></label>
+                                <div class="d-flex">
+                                    <input type="text" class="form-control bg-light unit-input" 
+                                           value="{{ param.unit.name }}" name="unit[]" readonly>
+                                    <button type="button" class="btn btn-lg btn-remove remove-row">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center mb-2">No parameters added yet. Use the Add button below to add parameters.</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <button type="button" id="editaddRowButton" class="btn text-light btn-sm d-flex align-items-center pe-3" style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;">
+                        <i class="bi bi-plus me-1" style="font-size: 1.2rem; font-weight: 900;"></i> Add
+                    </button>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="m-3">
+                        <i class="bi bi-check-circle-fill"></i> Save Changes
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+    document.getElementById("addchargecategory").addEventListener("change", function () {
+    const categoryId = this.value; // Get selected category ID
+    const chargeNameDropdown = document.getElementById("addchargename");
+    const taxField= document.getElementById("tax");
+    const standardChargeField= document.getElementById("standardcharge");
+    const amountField = document.getElementById("amount");
+
+    console.log("Selected Category ID:", categoryId);
+
+    if (categoryId) {
+        // Clear existing options
+        chargeNameDropdown.innerHTML = '<option value="" disabled selected>Select</option>';
+
+        // Make AJAX request to fetch charge names
+        fetch(`/get-charge-names?categoryId=${categoryId}`)
+            .then(response => response.json())
+            .then(data => {
+                // Populate the dropdown with charge names
+                data.forEach(item => {
+                    const option = document.createElement("option");
+                    option.value = item.id;
+                    option.textContent = item.charge_name;
+                    option.dataset.tax = item.tax_percentage || 0;
+                    option.dataset.standardCharge = item.standard_charge || 0;
+                    chargeNameDropdown.appendChild(option);
+                });
+
+            })
+            .catch(error => console.error("Error fetching charge names:", error));
+    }
+    });
+</script>
+
+<!-- Event listener for charge name selection -->
+<script>
+document.getElementById("addchargename").addEventListener("change", function () {
+    const selectedOption = this.options[this.selectedIndex];
+    const tax = parseFloat(selectedOption.dataset.tax) || 0;
+    const standardCharge = parseFloat(selectedOption.dataset.standardCharge) || 0;
+    
+    document.getElementById("tax").value = tax.toFixed(2);
+    document.getElementById("standardcharge").value = standardCharge.toFixed(2);
+    document.getElementById("amount").value = (standardCharge * (1 + tax / 100)).toFixed(2);
+});
+</script>
+
+<script>
+    $('#editpathologytest{{ r.id }}').on('shown.bs.modal', function () {
+    // Ensure select options load properly when modal opens
+    $('.test-parameter-select').trigger('change');
+});
+
+</script>
+<script>
+    function sortTableDescending() {
+    let table = document.getElementById("data-table").getElementsByTagName("tbody")[0];
+    let rows = Array.from(table.rows);
+
+    rows.sort((a, b) => {
+        let idA = parseInt(a.cells[0].textContent.trim());
+        let idB = parseInt(b.cells[0].textContent.trim());
+        return idB - idA; // Sort in descending order
+    });
+
+    rows.forEach(row => table.appendChild(row)); // Reorder rows
+}
+
+</script>
+
+    </script>
+    <script>
+        $(document).ready(function () {
+    $("#addtestparameter").on("click", function () {
+        $(this).attr("data-bs-auto-close", "outside");
+    });
+});
+
+    </script>
+    <script>
+        $(document).ready(function () {
+    $("#addtestparameter").select2({
+        dropdownParent: $("#addpathologytest") // Ensures dropdown is inside modal
+    });
+});
+
+    </script>
+    
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("addtestparameter").addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+
+        // Get values from the selected option
+        const referenceRange = selectedOption.getAttribute("data-range") || "";
+        const unitValue = selectedOption.getAttribute("data-unit") || "";
+
+        // Update input fields, but do NOT modify the dropdown
+        document.getElementById("addrange").value = referenceRange;
+        document.getElementById("addunit").value = unitValue;
+    });
+});
+
+
+document.getElementById("addRowButton").addEventListener("click", function () {
+    refreshTestParameterDropdown();
+});
+
+</script>
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Handle test parameter selection (only update existing fields)
+    document.getElementById("addtestparameter").addEventListener("change", function () {
+        const selectedOption = this.options[this.selectedIndex];
+
+        // Fetch values from selected <option> attributes
+        const referenceRange = selectedOption.getAttribute("data-range") || "";
+        const unitValue = selectedOption.getAttribute("data-unit") || "";
+
+        // Update the corresponding input fields (DO NOT ADD A ROW)
+        document.getElementById("addrange").value = referenceRange;
+        document.getElementById("addunit").value = unitValue;
+    });
+
+    // Add new row only when clicking the "Add" button
+    document.getElementById("addRowButton").addEventListener("click", function () {
+        const tableBody = document.querySelector("#parameterTableBody");
+
+        // Create a new row as a div
+        const newRow = document.createElement('div');
+        newRow.classList.add('row', 'form-group', 'mt-2');
+
+        newRow.innerHTML = `
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <label style="color: black;"><strong>Test Parameter</strong><b style="color: red;">*</b></label>
+                <select class="form-control test-parameter w-100" name="testpara[]">
+                    <option value="" disabled selected>Select</option>
+                    {% for t in testparameter %}
+                        <option value="{{ t.id }}" data-range="{{ t.reference_range_from }} - {{ t.reference_range_to }}" data-unit="{{ t.unit.name }}">
+                            {{ t.name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <label style="color: black;"><strong>Reference range</strong><b style="color: red;">*</b></label>
+                <input type="text" class="form-control reference-range bg-light w-100" name="range[]" readonly>
+            </div>
+            <div class="col-lg-4 col-md-6 col-sm-12">
+                <label style="color: black;"><strong>Unit</strong><b style="color: red;">*</b></label>
+                <div class="d-flex">
+                    <input type="text" class="form-control unit bg-light w-100" name="unit[]" readonly>
+                    <button type="button" class="btn btn-lg btn-remove ml-4 remove-row">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+
+        // Append the new row inside the modal body
+        tableBody.appendChild(newRow);
+
+        // Attach event listener AFTER adding to DOM
+        let testParamSelect = newRow.querySelector('.test-parameter');
+        testParamSelect.addEventListener('change', function () {
+            let selectedOption = this.options[this.selectedIndex];
+            newRow.querySelector('.reference-range').value = selectedOption.getAttribute('data-range') || '';
+            newRow.querySelector('.unit').value = selectedOption.getAttribute('data-unit') || '';
+        });
+
+        // Attach remove functionality
+        newRow.querySelector('.remove-row').addEventListener('click', function () {
+            newRow.remove();
+        });
+    });
+});
+</script
+
+
+
+<!-- Deleting pop up box -->
+<script>
+    function confirmDelete(event) {
+        // Display the confirmation dialog
+        const userConfirmed = confirm("Are you sure you want to delete this?");
+        // If the user cancels, prevent the default action (navigation)
+        if (!userConfirmed) {
+            event.preventDefault();
+        }
+        return userConfirmed;
+    }
+</script>
+
+
+
+<script>
+  
+    function exportToExcel() {
+    const table = document.getElementById('data-table');
+    const rows = Array.from(table.rows);
+    
+    const csvContent = rows.map(row => {
+        const cells = Array.from(row.cells);
+        const filteredCells = cells.slice(0, -1); // Exclude the last column (Action)
+        return filteredCells.map(cell => `"${cell.innerText}"`).join(",");
+    }).join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/.xlsx" });
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'pathologytest.xlsx';
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+   
+    function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const text = " Pathology Test";
+    const pageWidth = doc.internal.pageSize.getWidth(); // Get page width
+    const textWidth = doc.getTextWidth(text); // Get text width
+    const xPosition = (pageWidth - textWidth) / 2; // Center align
+
+    doc.text(text, xPosition, 10);
+
+    // Extract table data
+    const table = document.getElementById("data-table");
+    const rows = Array.from(table.rows);
+
+    const headers = [];
+    const data = [];
+    const columnCount = rows[0].cells.length - 1; // Exclude last column (action column)
+
+    // Get headers (excluding the last column)
+    rows[0].querySelectorAll("th").forEach((th, index) => {
+        if (index < columnCount) headers.push(th.innerText.trim());
+    });
+
+    // Get row data (excluding the last column)
+    rows.slice(1).forEach(row => {
+        const rowData = [];
+        row.querySelectorAll("td").forEach((td, index) => {
+            if (index < columnCount) rowData.push(td.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Generate PDF with autoTable
+    doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20,
+        tableWidth: 'auto',
+        margin: { left: 10, right: 10 },
+        styles: {
+            halign: 'center',
+            valign: 'middle',
+            fontSize: 10
+        },
+        headStyles: {
+            fillColor: [0, 0, 128],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        theme: 'grid'
+    });
+
+    // Open in a new window and trigger download
+    const pdfBlob = doc.output("blob");
+    const url = URL.createObjectURL(pdfBlob);
+    window.open(url, "_blank");
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Pathologytest.pdf';
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+
+function printTable() {
+    const table = document.getElementById('data-table');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    // Clone the table to modify it without affecting the original
+    const clonedTable = table.cloneNode(true);
+    
+    // Remove the Action column (assuming it's the last column)
+    const headers = clonedTable.querySelectorAll("th");
+    headers.forEach((th, index) => {
+        if (th.innerText.toLowerCase().includes("action")) {
+            clonedTable.querySelectorAll("tr").forEach(row => {
+                if (row.cells.length > index) {
+                    row.deleteCell(index);
+                }
+            });
+        }
+    });
+
+    const newWindow = window.open('', '_blank');
+
+    newWindow.document.write(`
+        <html>
+        <head>
+            <title style="display: flex; justify-content: flex-end; margin-bottom: 10px;">Pathology test</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                h2 { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                th { background-color: #f2f2f2; font-weight: bold; }
+                @media print {
+                    body { margin: 0; padding: 0; }
+                    table { width: 100%; }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>Pathology Test</h2>
+            ${clonedTable.outerHTML}
+            <script>
+                window.onload = function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); }
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    newWindow.document.close();
+}
+
+
+
+</script>
+
+<script>
+    function changeRecordsPerPage() {
+        let selectedValue = document.getElementById("pagination-dropdown").value;
+        window.location.href = "?page=1&records_per_page=" + selectedValue;
+    }
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".charge-category").forEach(function (categoryDropdown) {
+        categoryDropdown.addEventListener("change", function () {
+            const modalId = this.dataset.modalId;
+            const chargeNameDropdown = document.querySelector(`.charge-name[data-modal-id="${modalId}"]`);
+            const taxField = document.querySelector(`.tax-field[data-modal-id="${modalId}"]`);
+            const standardChargeField = document.querySelector(`.standard-charge[data-modal-id="${modalId}"]`);
+            const amountField = document.querySelector(`.amount-field[data-modal-id="${modalId}"]`);
+
+            const categoryId = this.value;
+
+            if (categoryId) {
+                chargeNameDropdown.innerHTML = '<option value="" disabled selected>Select</option>';
+
+                fetch(`/get-charge-names?categoryId=${categoryId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        data.forEach(item => {
+                            const option = document.createElement("option");
+                            option.value = item.id;
+                            option.textContent = item.charge_name;
+                            option.dataset.tax = item.tax_percentage || 0;
+                            option.dataset.standardCharge = item.standard_charge || 0;
+                            chargeNameDropdown.appendChild(option);
+                        });
+                    })
+                    .catch(error => console.error("Error fetching charge names:", error));
+            }
+        });
+    });
+
+    document.querySelectorAll(".charge-name").forEach(function (chargeDropdown) {
+        chargeDropdown.addEventListener("change", function () {
+            const modalId = this.dataset.modalId;
+            const selectedOption = this.options[this.selectedIndex];
+
+            const taxField = document.querySelector(`.tax-field[data-modal-id="${modalId}"]`);
+            const standardChargeField = document.querySelector(`.standard-charge[data-modal-id="${modalId}"]`);
+            const amountField = document.querySelector(`.amount-field[data-modal-id="${modalId}"]`);
+
+            const tax = parseFloat(selectedOption.dataset.tax) || 0;
+            const standardCharge = parseFloat(selectedOption.dataset.standardCharge) || 0;
+
+            taxField.value = tax.toFixed(2);
+            standardChargeField.value = standardCharge.toFixed(2);
+            amountField.value = (standardCharge * (1 + tax / 100)).toFixed(2);
+        });
+    });
+});
+</script>
+
+
+<script>
+    // Attach event listener to each test parameter select dropdown
+    document.querySelectorAll('.test-parameter-select').forEach(function (element) {
+        element.addEventListener("change", function () {
+            const testId = this.value; // Get the selected test parameter ID
+            const row = this.closest('.form-group'); // Get the row that contains the select dropdown
+            const range = row.querySelector(".reference-range"); // Get the corresponding reference range input
+            const unit = row.querySelector(".unit-input"); // Get the corresponding unit input
+
+            console.log("Selected Test ID:", testId);
+
+            if (testId) {
+                // Clear existing values
+                range.value = '';
+                unit.value = '';
+
+                // Make AJAX request to fetch test parameter data
+                fetch(`/get-test-parameters?Id=${testId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.length > 0) {
+                            // Set the values for reference range and unit based on the fetched data
+                            range.value = data[0].reference_range || '';
+                            unit.value = data[0].unit__unit || '';
+                        }
+                    })
+                    .catch(error => console.error("Error fetching test parameters:", error));
+            }
+        });
+    });
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // Attach event listener for all "Add Row" buttons
+    document.querySelectorAll("#editaddRowButton").forEach(button => {
+        button.addEventListener("click", function () {
+            const modal = this.closest(".modal");
+            const container = modal.querySelector("#testparam");
+
+            // Create a new row
+            const newRow = document.createElement("div");
+            newRow.classList.add("row", "p-1", "form-group");
+            newRow.innerHTML = `
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <label style="color: black;"><strong>Test Parameter Name</strong><b style="color: red;">*</b></label>
+                    <select class="form-control test-parameter-select" name="testpara[]" required>
+                        <option value="" disabled selected>Select</option>
+                        ${Array.from(document.querySelectorAll(".test-parameter-select option"))
+                            .map(opt => `<option value="${opt.value}" data-range="${opt.dataset.range || ''}" data-unit="${opt.dataset.unit || ''}">${opt.textContent}</option>`)
+                            .join('')}
+                    </select>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <label style="color: black;"><strong>Reference Range</strong><b style="color: red;">*</b></label>
+                    <input type="text" class="form-control bg-light reference-range" name="range[]" readonly>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-12">
+                    <label style="color: black;"><strong>Unit</strong><b style="color: red;">*</b></label>
+                    <div class="d-flex">
+                        <input type="text" class="form-control bg-light unit-input" name="unit[]" readonly>
+                        <button type="button" class="btn btn-lg btn-remove remove-row">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Append new row
+            container.appendChild(newRow);
+        });
+    });
+
+    // Attach event listener for dynamic select changes (Event Delegation)
+    document.addEventListener("change", function (event) {
+        if (event.target.classList.contains("test-parameter-select")) {
+            const selectedOption = event.target.options[event.target.selectedIndex];
+            const row = event.target.closest(".row");
+            row.querySelector(".reference-range").value = selectedOption.getAttribute("data-range") || "";
+            row.querySelector(".unit-input").value = selectedOption.getAttribute("data-unit") || "";
+        }
+    });
+
+    // Attach event listener for remove row buttons (Event Delegation)
+    document.addEventListener("click", function (event) {
+        if (event.target.closest(".remove-row")) {
+            event.target.closest(".row").remove();
+        }
+    });
+});
+
+
+</script>
+
+<script>
+   $(document).ready(function () {
+    $("#addtestparameter").on("click", function () {
+        $(this).css("position", "relative").css("z-index", "9999");
+    });
+});
+
+
+</script>
+
+
+<script>
+    function filterTable() {
+    let input = document.getElementById("searchBar").value.toLowerCase();
+    let table = document.getElementById("data-table");
+    let rows = table.getElementsByTagName("tr");
+    
+    for (let i = 1; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName("td");
+        let match = false;
+        
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(input)) {
+                match = true;
+                break;
+            }
+        }
+        rows[i].style.display = match ? "" : "none";
+    }
+}
+
+function sortTable(columnIndex) {
+    let table = document.getElementById("data-table");
+    let rows = Array.from(table.getElementsByTagName("tr")).slice(1);
+    let isAscending = table.dataset.sortOrder !== "asc";
+    
+    rows.sort((a, b) => {
+        let cellA = a.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+        let cellB = b.getElementsByTagName("td")[columnIndex].innerText.trim().toLowerCase();
+        
+        if (!isNaN(cellA) && !isNaN(cellB)) {
+            return isAscending ? cellA - cellB : cellB - cellA;
+        }
+        return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+    });
+    
+    rows.forEach(row => table.appendChild(row));
+    table.dataset.sortOrder = isAscending ? "asc" : "desc";
+}
+</script>
+
+
+<script>
+    $(document).ready(function () {
+    $('[id^="editpathologytest"]').on('hidden.bs.modal', function (event) {
+        event.preventDefault();
+        // setTimeout(function () {
+        //     location.reload();
+        // }, 100);
+        $(this).find('form')[0].reset()
+    });
+});
+</script>
+
+
+
+<!-- Modal Opening and Closing -->
+<script>
+    function openModal() {
+        document.getElementById('addpathologytest').style.display = 'flex';
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('addpathologytest');
+        modal.style.display = 'none';
+
+        // Reset the form inside the modal
+        const form = modal.querySelector('#formadd'); // Ensure you use the correct form ID
+
+        if (form) {
+            form.reset();
+        }
+    }
+
+    // Close modal when clicking outside of it
+    window.onclick = function(event) {
+            const modal = document.getElementById('addpathologytest');
+            if (event.target === modal) {
+                closeModal();
+            }
+    };
+
+    
+</script>
+
+
+
+
+{% endblock content %}

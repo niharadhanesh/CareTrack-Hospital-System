@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Prescription</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <style>
+        .modal-footer1 {
+            position: sticky;
+            bottom: 0;
+            width: 100%;
+            background: #f8f9fa; /* Light background */
+            padding: 10px;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1); /* Light shadow for effect */
+        }
+        
+        .container {
+            width: 100%;
+            max-width: none;
+        }
+        .modal-footer1 button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .modal-footer1 button:hover {
+            background-color: #0056b3;
+        }
+
+        .file-preview {
+            display: none;
+            margin-top: 10px;
+        }
+        .file-preview span {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* Close Button */
+.close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+       
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    } 
+
+        /* Style the container */
+.dropdown-container {
+    position: relative;
+    
+}
+
+
+/* Style the input field */
+.dropdown-container .form-control {
+    cursor: pointer;
+    background-color: #fff;
+}
+
+/* Custom dropdown list */
+.dropdown-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none; /* Hidden by default */
+    z-index: 1050;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.dropdown-item {
+    padding: 8px;
+    cursor: pointer;
+    border-bottom: none;
+}
+
+
+
+.dropdown-item:hover {
+    background-color: #f0f0f0;
+}
+
+.medicine-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.medicine-row .col-md-1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 0; /* Ensure it does not push left sections */
+    padding-right: 0;
+    min-width: 50px; /* Prevent wrapping issues */
+    max-width: 50px; /* Keep it small and aligned */
+    flex: 0 0 auto; /* Ensures the column does not grow */
+}
+
+.remove-medicine {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: none;
+    border: none;
+}
+
+.medicine-row .col-md-2 {
+    flex: 1; /* Ensures proper spacing without pushing */
+}
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .row {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .col-md-10, .col-md-2 {
+                width: 100%;
+            }
+
+            .medicine-row .col-md-1,
+            .medicine-row .col-md-2,
+            .medicine-row .col-md-3 {
+                width: 100%;
+            }
+
+            .modal-footer1 {
+                flex-direction: column;
+                align-items: center;
+            }
+        
+            .d-flex.flex-wrap {
+                flex-direction: column;
+            }
+
+            
+        }
+    </style>
+</head>
+<body>
+    <div class="container" style="padding: 0; margin: 0;">
+        <div class="d-flex justify-content-between align-items-center text-white border-bottom p-2" style="background-color: #007bff;">
+            <h4 >Add Prescription</h4>
+            <a href="{% url 'opd' %}"><button class="btn close">&times;</button></a>
+        </div>
+        <form action="" method="post" id="prescriptionAdd" enctype="multipart/form-data">
+            {% csrf_token %}
+        <div class="container mt-3 p-3" style="padding: 0; margin: 0;">
+            <div class="row">
+                    <!-- Left Section -->
+                    <div class="col-md-10">
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Header Note<span class="text-danger">*</span></strong></label>
+                            <div class="border p-3">
+                            <select id="headerHeadingDropdown" class="btn btn-light btn-sm" onchange="applyHeading('headerEditor', this.value)">
+                                <option value="p">Normal text</option>
+                                <option value="h1">Heading 1</option>
+                                <option value="h2">Heading 2</option>
+                                <option value="h3">Heading 3</option>
+                                <option value="h4">Heading 4</option>
+                                <option value="h5">Heading 5</option>
+                                <option value="h6">Heading 6</option>
+                            </select>
+                            <button id="headerBoldBtn" class="btn btn-light btn-sm" onclick="toggleFormat('headerEditor', 'bold' ,event)"><b>B</b></button>
+                            <button id="headerItalicBtn" class="btn btn-light btn-sm" onclick="toggleFormat('headerEditor', 'italic' , event)"><i>I</i></button>
+                            <button id="headerUnderlineBtn" class="btn btn-light btn-sm" onclick="toggleFormat('headerEditor', 'underline' , event)"><u>U</u></button>
+                            <button id="headerUlBtn" class="btn btn-light btn-sm" onclick="toggleFormat('headerEditor', 'insertUnorderedList' , event)"><i class="bi bi-list-ul"></i></button>
+                            <button id="headerOlBtn" class="btn btn-light btn-sm" onclick="toggleFormat('headerEditor', 'insertOrderedList' , event)"><i class="bi bi-list-ol"></i></button>
+                            <button id="headerSmallTextBtn" class="btn btn-light btn-sm" onclick="toggleSmallText('headerEditor' , event)">Small</button>
+                            <div id="headerEditor" class="form-control mt-2"  contenteditable="true" onfocus="setActiveEditor('headerEditor')" onmouseup="updateToolbar('headerEditor')" onkeyup="updateToolbar('headerEditor')" oninput="updateHiddenInput('headerEditor', 'header_note')">
+                                <br> 
+                            </div>
+                            <input type="hidden" id="header_note" name="header_note">
+                            </div>
+                        </div>
+            
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Finding Category<span class="text-danger">*</span></strong></label>
+                                <select class="form-select" id="finding-category" name="finding_category">
+                                    <option value="">Select Category</option>
+                                    {% for category in categories %}
+                                        <option value="{{ category.id }}">{{ category.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <span class="text-danger error-message"></span>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Finding List<span class="text-danger">*</span></strong></label>
+                                <select class="form-select" id="finding-list" name="finding_list">
+                                    <option value="">Select Finding</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Finding Description<span class="text-danger">*</span></strong></label>
+                                <textarea class="form-control" id="finding-description" name="finding_description" rows="3" readonly></textarea>
+                            </div>
+                        </div>
+            
+                        <div class="row mt-3 g-2 medicine-row">
+                            <div class="col-md-2 dropdown-container">
+                                <label class="form-label"><strong>Medicine Category<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control dropdown-toggle category-input" placeholder="Select Category" readonly>
+                                <input type="hidden" name="medicine_category[]" class="category-value">
+                                <ul class="dropdown-list">
+                                    {% for i in medicine_category %}
+                                        <li class="dropdown-item" data-value="{{ i.id }}">{{ i.medicine_category }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-2 dropdown-container">
+                                <label class="form-label"><strong>Medicine<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control dropdown-toggle medicine-input" placeholder="Select Medicine" readonly>
+                                <input type="hidden" name="medicine[]" class="medicine-value">
+                                <ul class="dropdown-list">
+                                    {% for i in medicine %}
+                                        <li class="dropdown-item" data-value="{{ i.id }}">{{ i.medicine_name }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-2 dropdown-container">
+                                <label class="form-label"><strong>Dose<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control dropdown-toggle dose-input" placeholder="Select" readonly>
+                                <input type="hidden" name="dose[]" class="dose-value">
+                                <ul class="dropdown-list dose-list"></ul>
+                            </div>
+                            
+                            <div class="col-md-2 dropdown-container">
+                                <label class="form-label"><strong>Dose Interval<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control dropdown-toggle interval-input" placeholder="Select Interval" readonly>
+                                <input type="hidden" name="interval[]" class="interval-value">
+                                <ul class="dropdown-list">
+                                    {% for i in interval %}
+                                        <li class="dropdown-item" data-value="{{ i.id }}">{{ i.interval }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-2 dropdown-container">
+                                <label class="form-label"><strong>Dose Duration<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control dropdown-toggle duration-input" placeholder="Select Duration" readonly>
+                                <input type="hidden" name="duration[]" class="duration-value">
+                                <ul class="dropdown-list">
+                                    {% for i in duration %}
+                                        <li class="dropdown-item" data-value="{{ i.id }}">{{ i.duration }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label"><strong>Instruction<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="instruction[]">
+                            </div>
+                            <div class="col-md-1 d-flex align-items-center mt-4">
+                                <button type="button" class="btn border-0 remove-medicine p-0" style="background: none;">
+                                    <i class="bi bi-x" style="color: red; font-size: 2.0rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <button type="button" id="add-medicine" class="btn btn-primary mt-3">+ Add Medicine</button>
+                    
+                        <div class="container mt-4">
+                            <label class="form-label"><strong>Attach Document</strong></label>
+                            <input type="file" class="form-control" id="fileInput">
+                            <div id="fileActions" class="mt-2" style="display: none;">
+                                <a href="#" id="toggleFileView" style="text-decoration: none; color: gray;">View current Files</a>
+                                <div id="filePreview" class="file-preview">
+                                    
+                                    <button type="button" class="btn border-0 btn-sm ms-2" id="removeFile"><span id="fileName"></span><i class="bi bi-x" style="color: rgb(152, 14, 14); font-size: 1.5rem;"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                    <div class="mt-3">
+                        <label class="form-label"><strong>Footer Note<span class="text-danger">*</span></strong></label>
+                        <div class="border p-2">
+                            <select id="footerHeadingDropdown" class="btn btn-light btn-sm" onchange="applyHeading('footerEditor', this.value)">
+                                <option value="p">Normal text</option>
+                                <option value="h1">Heading 1</option>
+                                <option value="h2">Heading 2</option>
+                                <option value="h3">Heading 3</option>
+                            </select>
+                            <button id="footerBoldBtn" class="btn btn-light btn-sm" onclick="toggleFormat('footerEditor', 'bold' , event)"><b>B</b></button>
+                            <button id="footerItalicBtn" class="btn btn-light btn-sm" onclick="toggleFormat('footerEditor', 'italic' , event)"><i>I</i></button>
+                            <button id="footerUnderlineBtn" class="btn btn-light btn-sm" onclick="toggleFormat('footerEditor', 'underline' ,event)"><u>U</u></button>
+                            <button id="footerUlBtn" class="btn btn-light btn-sm" onclick="toggleFormat('footerEditor', 'insertUnorderedList' ,event)"><i class="bi bi-list-ul"></i></button>
+                            <button id="footerOlBtn" class="btn btn-light btn-sm" onclick="toggleFormat('footerEditor', 'insertOrderedList' , event)"><i class="bi bi-list-ol"></i></button>
+                            <button id="footerSmallTextBtn" class="btn btn-light btn-sm" onclick="toggleSmallText('footerEditor' , event)">Small</button>
+                            <div id="footerEditor"  class="form-control mt-2"  contenteditable="true" onfocus="setActiveEditor('footerEditor')" onmouseup="updateToolbar('footerEditor')" onkeyup="updateToolbar('footerEditor')" oninput="updateHiddenInput('footerEditor', 'footer_note')">
+                                <br> 
+                            </div>
+                            <input type="hidden" id="footer_note" name="footer_note">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-2">
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Pathology</strong></label>
+                        <select class="form-select" name="pathology">
+                            <option value="">Select</option>
+                            {% for i in pathology %}
+                                <option value="{{ i.id }}">{{ i.test_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Radiology</strong></label>
+                        <select class="form-select" name="radiology">
+                            <option value="">Select</option>
+                            {% for i in radiology %}
+                                <option value="{{ i.id }}">{{ i.test_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+            
+            
+                    <div class="mb-3">
+                        <label class="form-label"><strong>Notification To</strong></label>
+                        <div class="d-flex flex-column">
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="admin"> Admin
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="accountant"> Accountant
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="doctor"> Doctor
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="pharmacist"> Pharmacist
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="pathologist"> Pathologist
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="radiologist"> Radiologist
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="superadmin"> Super Admin
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="receptionist"> Receptionist
+                            </div>
+                            <div>
+                                <input type="checkbox" name="notification_staff" value="nurse"> Nurse
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+                
+            <div class="modal-footer1 d-flex justify-content-end gap-2">
+                <button type="submit" class="btn" id="save-print-btn">
+                    <i class="bi bi-printer"></i> Save & Print
+                </button>
+                <button type="submit" class="btn">
+                    <i class="bi bi-check-circle-fill"></i> Save
+                </button>
+            </div>
+        </div>
+        </form>
+    </div>
+
+    <!-- Custom Alert Modal -->
+<div id="customAlertModal" class="modal fade" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Warning</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p id="customAlertMessage">Please fill all required fields before saving.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">OK</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("fileInput");
+        const fileActions = document.getElementById("fileActions");
+        const toggleFileView = document.getElementById("toggleFileView");
+        const filePreview = document.getElementById("filePreview");
+        const fileNameSpan = document.getElementById("fileName");
+        const removeFile = document.getElementById("removeFile");
+
+        let selectedFile = null;
+
+        fileInput.addEventListener("change", function () {
+            if (fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                fileNameSpan.textContent = selectedFile.name;
+                fileActions.style.display = "block";
+                toggleFileView.textContent = "View current Files";
+                filePreview.style.display = "none";
+            }
+        });
+
+        toggleFileView.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (filePreview.style.display === "none") {
+                filePreview.style.display = "block";
+                toggleFileView.textContent = "Hide current Files";
+            } else {
+                filePreview.style.display = "none";
+                toggleFileView.textContent = "View current Files";
+            }
+        });
+
+        fileNameSpan.addEventListener("click", function () {
+            if (selectedFile) {
+                const objectURL = URL.createObjectURL(selectedFile);
+                window.open(objectURL, "_blank");  // Opens image in a new tab
+            }
+        });
+
+        removeFile.addEventListener("click", function () {
+            if (confirm("Are you sure you want to remove this file?")) {
+                fileInput.value = "";
+                fileActions.style.display = "none";
+                filePreview.style.display = "none";
+                selectedFile = null;
+            }
+        });
+    });
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.getElementById("prescriptionAdd");
+    const savePrintBtn = document.getElementById("save-print-btn");
+    const saveBtn = document.getElementById("save-btn");
+    
+    if (!form) return;
+
+    function showError(input, message) {
+        let errorSpan = input.parentNode.querySelector(".error-message");
+
+        if (!errorSpan) {
+            errorSpan = document.createElement("span");
+            errorSpan.classList.add("text-danger", "error-message");
+            input.parentNode.appendChild(errorSpan);
+        }
+
+        errorSpan.textContent = message;
+        input.classList.add("is-invalid");
+    }
+
+    function hideError(input) {
+        let errorSpan = input.parentNode.querySelector(".error-message");
+        if (errorSpan) {
+            errorSpan.remove(); // ✅ Remove the error message completely when the field is valid
+        }
+        input.classList.remove("is-invalid");
+    }
+
+    function validateField(input) {
+        const value = input.value.trim();
+
+        if (!value || (input.tagName === "SELECT" && input.value === "default")) {
+            showError(input, "This field is required.");
+            return false;
+        } else {
+            hideError(input);
+            return true;
+        }
+    }
+
+    function validateForm() {
+    let isValid = true;
+
+    form.querySelectorAll("input, select, textarea").forEach(input => {
+        if (
+            input.name === "pathology" || 
+            input.name === "radiology" || 
+            input.type === "file" || 
+            input.hasAttribute("readonly") // ✅ Skip readonly fields
+        ) {
+            return;
+        }
+
+        if (!validateField(input)) isValid = false;
+    });
+
+    return isValid;
+}
+
+    form.addEventListener("submit", function (event) {
+        if (!validateForm()) {
+            event.preventDefault();
+        }
+    });
+
+    form.addEventListener("input", function (event) {
+    if (event.target.matches("input:not([type='hidden']), textarea, select")) {
+        hideError(event.target); // ✅ Remove error instantly on typing
+    }
+});
+
+// ✅ Ensure dropdown changes remove errors
+form.addEventListener("change", function (event) {
+    if (event.target.matches("select")) {
+        hideError(event.target);
+    }
+});
+
+// ✅ Remove error on focus (for text fields)
+form.addEventListener("focus", function (event) {
+    if (event.target.matches("input, textarea")) {
+        hideError(event.target);
+    }
+}, true);
+    
+// ✅ Hide error when user types in contenteditable divs
+["headerEditor", "footerEditor"].forEach(id => {
+        const editor = document.getElementById(id);
+        if (editor) {
+            editor.addEventListener("input", function () {
+                hideError(this);
+            });
+        }
+    });
+
+    savePrintBtn.addEventListener("click", function (event) {
+    event.preventDefault();
+    
+    if (!validateForm()) {
+        document.getElementById("customAlertMessage").textContent = "Please fill all required fields before saving.";
+        let alertModal = new bootstrap.Modal(document.getElementById("customAlertModal"));
+        alertModal.show();
+        return;
+    }
+
+    let formData = new FormData(form);
+    fetch(form.action, {
+        method: "POST",
+        body: formData,
+        headers: { "X-Requested-With": "XMLHttpRequest" }
+    })
+    .then(response => response.text()) // Get raw response first
+    .then(text => {
+        console.log("Raw Server Response:", text); // Log raw response
+
+        try {
+            let data = JSON.parse(text); // Attempt JSON parsing
+            console.log("Parsed JSON Response:", data);
+            
+            if (data.success) {
+                console.log("Prescription saved successfully. Proceeding to print...");
+                generatePrintView(() => {
+                    window.location.href = "/opd"; // Redirect after print or cancel
+                });
+            } else {
+                alert("Error saving prescription. Please try again.");
+            }
+        } catch (error) {
+            console.error("JSON Parse Error:", error);
+            alert("Invalid server response. Please check backend.");
+        }
+    })
+    .catch(error => {
+        console.error("Fetch error:", error);
+        alert("An error occurred while saving.");
+    });
+});
+
+// Print Function
+function generatePrintView(callback) {
+    console.log("Print function triggered");
+
+    // Save original HTML content
+    let originalContent = document.body.innerHTML;
+    // if (!printWindow) {
+    //     alert("Popup blocked! Please allow pop-ups and try again.");
+    //     return;
+    // }
+
+    function getSelectedTextOrDefault(elementNameOrId) {
+        let element = document.getElementById(elementNameOrId) || document.querySelector(`[name="${elementNameOrId}"]`);
+        if (element && element.tagName === "SELECT") {
+            return element.selectedIndex > 0 ? element.options[element.selectedIndex].text : "No Test";
+        }
+        return "No Test";
+    }
+
+    let pathology = getSelectedTextOrDefault("pathology");
+    let radiology = getSelectedTextOrDefault("radiology");
+
+    let pathologySection = pathology ? `<label>Pathology:</label> <span class="value">${pathology}</span><br><br>` : "";
+    let radiologySection = radiology ? `<label>Radiology:</label> <span class="value">${radiology}</span>` : "";
+
+    let printContent = `
+    <html>
+    <head>
+        <title>Prescription</title>
+        <style>
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            margin: 0;
+            color: #333;
+        }
+        .header, .footer {
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+            padding: 10px;
+        }
+        .prescription-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        .section {
+            flex: 1;
+            min-width: 48%;
+        }
+        .section label {
+            font-weight: bold;
+            color: #555;
+            display: inline-block;
+            width: 150px;
+        }
+        .value {
+            display: inline-block;
+            width: calc(100% - 160px);
+            vertical-align: top;
+        }
+        .medicines-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .medicines-table th, .medicines-table td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        .medicines-table th {
+            background-color: #f2f2f2;
+            text-transform: uppercase;
+        }
+        @media print {
+            body {
+                margin: 0;
+                padding: 10px;
+            }
+            .prescription-section {
+                flex-direction: column;
+            }
+            .section {
+                min-width: 100%;
+            }
+            .medicines-table {
+                font-size: 12px;
+            }
+        }
+    </style>
+    </head>
+    <body>
+        <div class="header">${getElementValue("header_note")}</div>
+        <div class="prescription-section">
+            <div class="section">
+                <label>Finding Category:</label> <span class="value">${getSelectedText("finding_category")}</span><br><br>
+                <label>Finding List:</label> <span class="value">${getSelectedText("finding_list")}</span><br><br>
+                <label>Description:</label> <span class="value">${getElementValue("finding_description")}</span>
+            </div>
+            ${pathologySection || radiologySection ? `
+            <div class="section">
+                ${pathologySection}
+                ${radiologySection}
+            </div>` : ""}
+        </div>
+        <h3>Medicines</h3>
+        <table class="medicines-table">
+            <tr>
+                <th>Category</th>
+                <th>Medicine</th>
+                <th>Dose</th>
+                <th>Interval</th>
+                <th>Duration</th>
+                <th>Instruction</th>
+            </tr>
+            ${generateMedicineRows()}
+        </table>
+        <div class="footer">${getElementValue("footer_note")}</div>
+        <script>
+            window.onafterprint = function() { 
+                window.close();
+                if (window.opener && typeof window.opener.redirectAfterPrint === 'function') {
+                    window.opener.redirectAfterPrint();
+                }
+            };
+            setTimeout(() => { window.print(); }, 500);
+        <\/script>
+    </body>
+    </html>
+    `;
+
+    document.body.innerHTML = printContent;
+    window.print();
+
+    // Restore original content after printing
+    setTimeout(() => {
+        document.body.innerHTML = originalContent;
+        location.reload();
+    }, 1000);
+}
+
+
+});
+
+// ✅ Improved function to handle <textarea> and <input> properly
+function getElementValue(nameOrId) {
+    let element = document.getElementById(nameOrId) || document.querySelector(`[name="${nameOrId}"]`);
+    if (!element) return "[Not Provided]"; // Default fallback if element is missing
+
+    return element.tagName === "TEXTAREA" || element.tagName === "INPUT" ? element.value.trim() : element.textContent.trim();
+}
+
+// Function to get selected text from a dropdown
+function getSelectedText(elementNameOrId) {
+    let element = document.getElementById(elementNameOrId) || document.querySelector(`[name="${elementNameOrId}"]`);
+    
+    if (element && element.tagName === "SELECT") {
+        return element.options[element.selectedIndex]?.text || "";
+    }
+    return "";
+}
+
+// Function to generate medicine table rows
+function generateMedicineRows() {
+    let rows = "";
+    let medicines = document.querySelectorAll(".medicine-input");
+
+    medicines.forEach((med, index) => {
+        rows += `
+            <tr>
+                <td>${getInputValue(".category-input", index)}</td>
+                <td>${getInputValue(".medicine-input", index)}</td>
+                <td>${getInputValue(".dose-input", index)}</td>
+                <td>${getInputValue(".interval-input", index)}</td>
+                <td>${getInputValue(".duration-input", index)}</td>
+                <td>${getInputValue("input[name='instruction[]']", index)}</td>
+            </tr>
+        `;
+    });
+
+    return rows;
+}
+
+// Function to get text from visible input fields
+function getInputValue(selector, index) {
+    let elements = document.querySelectorAll(selector);
+    return elements[index] ? elements[index].value.trim() || "[Not Provided]" : "[Not Provided]";
+}
+
+
+
+// Function to get selected text from an array of elements
+function getSelectedTextFromArray(name, index) {
+    let elements = document.getElementsByName(name);
+    if (elements[index] && elements[index].tagName === "SELECT") {
+        return elements[index].options[elements[index].selectedIndex]?.text || "";
+    }
+    return elements[index] ? elements[index].value.trim() : "";
+}
+
+// Function to get selected notification checkboxes
+function getSelectedNotifications() {
+    let selected = document.querySelectorAll("input[name='notification_staff']:checked");
+    return selected.length ? Array.from(selected).map(el => el.nextSibling.textContent.trim()).join(", ") : "None";
+}
+
+</script>
+          
+
+<!-- header and footer section -->
+    <script>
+        function updateHiddenInput(editorId, inputId) {
+            let editor = document.getElementById(editorId);
+            let input = document.getElementById(inputId);
+            input.value = editor.innerHTML;
+            console.log("Updating input:", input.value);  // Debugging log
+        }
+        </script>
+    <script>
+        let activeEditor = null;
+    
+        function setActiveEditor(editorId) {
+            activeEditor = editorId;
+        }
+    
+        function toggleFormat(editorId, command, event) {
+            if (event) event.preventDefault(); // Prevent accidental form submission
+            let editor = document.getElementById(editorId);
+            editor.focus();
+            document.execCommand(command, false, null);
+            updateToolbar(editorId);
+        }
+    
+        function applyHeading(editorId, heading, event) {
+            if (event) event.preventDefault();
+            let editor = document.getElementById(editorId);
+            editor.focus();
+            document.execCommand("formatBlock", false, heading);
+            updateToolbar(editorId);
+        }
+    
+        function toggleSmallText(editorId, event) {
+            if (event) event.preventDefault();
+            let selection = window.getSelection();
+            if (!selection.rangeCount) return;
+        
+            let range = selection.getRangeAt(0);
+            let parentNode = range.commonAncestorContainer.parentNode;
+            let smallTextBtn = document.getElementById(editorId === 'headerEditor' ? "headerSmallTextBtn" : "footerSmallTextBtn");
+        
+            if (parentNode.tagName === "SMALL") {
+                let span = document.createElement("span");
+                span.innerHTML = parentNode.innerHTML;
+                parentNode.replaceWith(span);
+                smallTextBtn.classList.remove("active");
+            } else {
+                let smallTag = document.createElement("small");
+                smallTag.appendChild(range.extractContents());
+                range.insertNode(smallTag);
+                smallTextBtn.classList.add("active");
+            }
+        }
+    
+        function updateToolbar(editorId) {
+            let selection = window.getSelection();
+            if (!selection.rangeCount) return;
+            let parentNode = selection.getRangeAt(0).commonAncestorContainer.parentNode;
+    
+            document.getElementById(editorId === 'headerEditor' ? "headerBoldBtn" : "footerBoldBtn").classList.toggle("active", document.queryCommandState("bold"));
+            document.getElementById(editorId === 'headerEditor' ? "headerItalicBtn" : "footerItalicBtn").classList.toggle("active", document.queryCommandState("italic"));
+            document.getElementById(editorId === 'headerEditor' ? "headerUnderlineBtn" : "footerUnderlineBtn").classList.toggle("active", document.queryCommandState("underline"));
+            document.getElementById(editorId === 'headerEditor' ? "headerUlBtn" : "footerUlBtn").classList.toggle("active", document.queryCommandState("insertUnorderedList"));
+            document.getElementById(editorId === 'headerEditor' ? "headerOlBtn" : "footerOlBtn").classList.toggle("active", document.queryCommandState("insertOrderedList"));
+            document.getElementById(editorId === 'headerEditor' ? "headerSmallTextBtn" : "footerSmallTextBtn").classList.toggle("active", parentNode.tagName === "SMALL");
+    
+            // Update dropdown selection
+            let dropdownId = editorId === 'headerEditor' ? "headerHeadingDropdown" : "footerHeadingDropdown";
+            if (["H1", "H2", "H3" , "H4" , "H5" , "H6" , "P"].includes(parentNode.tagName)) {
+                document.getElementById(dropdownId).value = parentNode.tagName.toLowerCase();
+            } else {
+                document.getElementById(dropdownId).value = "p";
+            }
+        }
+    </script>
+    
+    <style>
+        .btn.active {
+            background-color: #007bff !important;
+            color: white !important;
+        }
+    </style>
+<!-- Store findings in a JavaScript array -->
+<script>
+    var findings = [
+        {% for finding in findings %}
+            {id: {{ finding.id }}, name: "{{ finding.name }}", category_id: {{ finding.category.id }}, description: "{{ finding.description|escapejs }}"},
+        {% endfor %}
+    ];
+
+    // Update Finding List when Category is selected
+    document.getElementById('finding-category').addEventListener('change', function() {
+        var categoryId = parseInt(this.value);
+        var findingList = document.getElementById('finding-list');
+        findingList.innerHTML = '<option value="">Select Finding</option>';
+
+        var filteredFindings = findings.filter(f => f.category_id === categoryId);
+
+        filteredFindings.forEach(function(finding) {
+            var option = document.createElement('option');
+            option.value = finding.id;
+            option.textContent = finding.name;
+            findingList.appendChild(option);
+        });
+
+        // Clear description when category changes
+        document.getElementById('finding-description').value = "";
+    });
+
+    // Show Description when Finding is selected
+    document.getElementById('finding-list').addEventListener('change', function() {
+        var findingId = parseInt(this.value);
+        var selectedFinding = findings.find(f => f.id === findingId);
+
+        document.getElementById('finding-description').value = selectedFinding ? selectedFinding.description : "";
+    });
+</script>
+
+
+<!-- Store medicine dosages in JavaScript array -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const addMedicineButton = document.getElementById("add-medicine");
+        const medicineContainer = document.querySelector(".medicine-row");
+        const medicineParent = medicineContainer.parentNode;
+        
+        // Medicine dosages data
+        const dosages = [
+            {% for dosage in dosages %}
+                { id: {{ dosage.id }}, medicine_category_id: {{ dosage.medicine_category.id }}, dose: "{{ dosage.dose }}", unit: "{{ dosage.unit.unit_name }}" },
+            {% endfor %}
+        ];
+    
+        function setupDropdownHandlers(row) {
+            row.querySelectorAll(".dropdown-container").forEach(container => {
+                const inputField = container.querySelector(".dropdown-toggle");
+                const hiddenInput = container.querySelector("input[type='hidden']");
+                const dropdownList = container.querySelector(".dropdown-list");
+    
+                inputField.addEventListener("click", function () {
+                    dropdownList.style.display = "block";
+                });
+    
+                dropdownList.querySelectorAll(".dropdown-item").forEach(item => {
+                    item.addEventListener("click", function () {
+                        inputField.value = this.textContent;
+                        hiddenInput.value = this.dataset.value;
+                        dropdownList.style.display = "none";
+    
+                        // Update dose dropdown if category is selected
+                        if (inputField.classList.contains("category-input")) {
+                            updateDoseDropdown(hiddenInput.value, row);
+                        }
+                    });
+                });
+    
+                document.addEventListener("click", function (event) {
+                    if (!container.contains(event.target)) {
+                        dropdownList.style.display = "none";
+                    }
+                });
+            });
+        }
+    
+        function updateDoseDropdown(categoryId, row) {
+            const doseList = row.querySelector(".dose-list");
+            const doseInput = row.querySelector(".dose-input");
+            const doseHiddenInput = row.querySelector(".dose-value");
+    
+            // Clear existing dose list
+            doseList.innerHTML = "";
+            doseInput.value = "";
+            doseHiddenInput.value = "";
+    
+            // Filter and populate new doses based on category
+            const filteredDosages = dosages.filter(d => d.medicine_category_id == categoryId);
+            filteredDosages.forEach(dosage => {
+                let item = document.createElement("li");
+                item.classList.add("dropdown-item");
+                item.dataset.value = dosage.id;
+                item.textContent = `${dosage.dose} (${dosage.unit})`;
+                doseList.appendChild(item);
+    
+                // Attach event listener to select dose
+                item.addEventListener("click", function () {
+                    doseInput.value = item.textContent;
+                    doseHiddenInput.value = item.dataset.value;
+                    doseList.style.display = "none";
+                });
+            });
+        }
+    
+        function addMedicineRow() {
+            const newMedicineRow = medicineContainer.cloneNode(true);
+            
+            // Reset input fields
+            newMedicineRow.querySelectorAll("input, select").forEach(element => {
+                element.value = "";
+            });
+    
+            setupDropdownHandlers(newMedicineRow);
+    
+            // Attach event listener to remove button
+            newMedicineRow.querySelector(".remove-medicine").addEventListener("click", function () {
+                newMedicineRow.remove();
+            });
+    
+            medicineParent.insertBefore(newMedicineRow, addMedicineButton);
+        }
+    
+        setupDropdownHandlers(medicineContainer);
+        addMedicineButton.addEventListener("click", addMedicineRow);
+
+        // ** Attach remove button event listener to default row **
+    const defaultRemoveButton = medicineContainer.querySelector(".remove-medicine");
+    if (defaultRemoveButton) {
+        defaultRemoveButton.addEventListener("click", function () {
+            medicineContainer.remove();
+        });
+    }
+        
+    });
+    </script>
+    
+
+</body>
+</html>

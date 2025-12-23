@@ -1,0 +1,1327 @@
+{% extends template_name %}
+{% block content %} 
+
+<style>
+ 
+ body {
+  zoom: 1; /* Ensures it stays at 100% */
+}
+html {
+  font-size: 16px;
+}
+@media (max-width: 1366px) {
+    .left-panel { width: 180px; }
+    .right-panel { flex: 1 1 550px; }
+}
+
+@media (max-width: 1280px) {
+    .left-panel { width: 160px; }
+    .right-panel { flex: 1 1 500px; }
+}
+
+
+  .layout-container {
+    display: flex;
+    gap: 1px;
+    padding: 0;
+    width: 100%;
+    min-height: 600px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.left-panel {
+    width: 200px;
+    max-width: 100%;
+    background: white;
+    min-width: 200px; 
+    flex-shrink: 0;
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+}
+
+.right-panel {
+    flex: 1 1 600px;
+        min-width: 300px;
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    overflow-x: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+
+}
+
+.menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    color: #333;
+    font-size: 16px;
+    transition: background-color 0.2s, color 0.2s; /* Smooth transition for hover */
+    border-bottom: 1px solid #ddd; /* Add a divider between items */
+
+}
+
+.menu-item.active {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+.header {
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.title {
+    font-size: 22px;
+    color: #333;
+    font-weight: 500;
+}
+
+.add-btn {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-btn::before {
+    content: "+ ";
+}
+
+.controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+
+
+.utility-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.utility-btn i {
+    font-size: 25px;
+}
+
+.utility-btn {
+    padding: 6px 8px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.utility-btn:hover {
+    background: #f8f9fa;
+}
+
+.cstm_table {
+    margin-top: 15px;
+    width: 100%;
+    border-collapse: collapse;
+    display: table;
+    white-space: nowrap;
+    min-width: 300px;
+
+}
+
+.cstm_table th,
+.cstm_table td {
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 16px;
+}
+.cstm_table td.action-column ,
+.cstm_tabletd.action-cell {
+font-size: 14px;
+}
+.cstm_table th.action-column, td.action-cell {
+    text-align: right; /* Ensures right alignment */
+    width: 120px; /* Adjust as needed */
+    min-width: 100px; /* Prevents it from shrinking */
+    white-space: nowrap; /* Keeps icons in one row */
+}
+.cstm_table thead th {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 16px;
+    background: #f4f4f4; /* Same as search background */
+    border-bottom: 2px solid #dee2e6; /* Thicker border for consistency */
+}
+
+.cstm_table th.category-name, 
+.cstm_tabletd.category-name {
+    text-align: left;
+    padding-left: 15px; 
+    font-size: 16px;/* Ensures text is aligned */
+}
+
+.cstm_table th.action-cell {
+    font-size: 17px;
+    color: #060000;
+    text-align: center;
+    width: 150px; /* Set a consistent width */
+    white-space: nowrap;
+}
+
+.cstm_table td.action-cell {
+    text-align: center;
+    padding-right: 10px;
+}
+.cstm_table tbody tr {
+    border-bottom: 1px solid #dee2e6; /* Ensures consistency in row lines */
+}
+
+
+.action-cell {
+    text-align: center;
+    width: auto;
+    padding-right: 10px;
+}
+
+.search{
+        margin: 0 2px;
+    }
+
+
+
+.action-btn:hover {
+    opacity: 1;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: #6c757d;
+    flex-wrap: wrap;
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-btn {
+    padding: 5px;
+    color: #6c6c6c;
+    text-decoration: none;
+    font-size: 20px; /* Adjust arrow size */
+    border: none !important; /* Force remove border */
+    outline: none !important; /* Remove focus outline */
+    background: none;
+    cursor: pointer;
+}
+
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-btn2 {
+    background: #3d3d3da1; /* Background for page number */
+    color: #f6f3f3;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 1024px) {
+    .layout-container {
+        flex-direction: column;
+    }
+
+    .left-panel {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+    }
+
+    .right-panel {
+        width: 100%;
+    }
+
+    .controls-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .utility-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .layout-container {
+        padding: 10px;
+    }
+
+    .left-panel {
+        margin: 0 auto;
+        width: 100%;
+        text-align: center;
+    }
+
+    .menu-item {
+        text-align: center;
+    }
+
+    .header {
+        flex-direction: column;
+        height: auto;
+        text-align: center;
+        border-bottom: none;
+        margin: 10px 0;
+    }
+
+    .title {
+        margin-bottom: 15px;
+    }
+
+    .add-btn {
+        width: 80%;
+        max-width: 300px;
+        margin: 10px auto;
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: none;
+    }
+
+    .search-box {
+        text-align: center;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .utility-buttons {
+        justify-content: center;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    .table-container {
+        margin-top: 20px;
+    }
+
+    .action-cell {
+        text-align: center;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .pagination {
+        justify-content: center;
+    }
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+   
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    
+}
+
+.close-btn {
+    cursor: pointer;
+    font-size: 24px;
+  color: #f9f7f7;
+}
+
+.modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-body label {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #060000;
+    font-weight: bold;
+}
+
+.modal-body input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    width: 100%;
+}
+
+.modal-footer {
+    padding: 15px;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-footer button {
+    background: #007FFF;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.modal-footer button:hover {
+    background: #045ebe;
+}
+
+.modal-footer button i {
+    font-size: 18px;
+}
+
+/* Additional Utility Classes */
+.hidden {
+    display: none;
+}
+
+.category-name {
+    margin-left: 5px;
+    font-size: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #060000;
+}
+
+.category-name .sortable {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    font-size: 17px;
+    padding-right: 4px;
+}
+
+.category-name .sortable i {
+    margin-left: 5px;
+}
+.action-buttons{
+    font-size: 16px;
+}
+.edit-btn i {
+    color: #0056b3;
+    border: none;
+    background: none;
+}
+
+.delete-btn i {
+    color: red;
+    border: none;
+    background: white;
+}
+
+  
+        .hidden {
+            display: none;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .cstm_table table {
+            border-collapse: collapse;
+        }
+       
+        
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+        .page-btn {
+            cursor: pointer;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+        }
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        @media (max-width: 768px) {
+    .card-header .row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-header .col-8,
+    .card-header .col-4 {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-header .col-8 {
+        order: 1; /* Move search input to the top */
+    }
+
+    .card-header .col-4 {
+        order: 2; /* Move icons below the search input */
+        display: flex;
+        justify-content: center; /* Center the icons horizontally */
+        margin-top: 10px; /* Add spacing between search input and icons */
+    }
+
+    .card-header .col-4 .btn {
+        margin: 5px; /* Add spacing between icons */
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+        margin-bottom: 10px; /* Add space between search input and icons */
+    }
+
+    .utility-buttons {
+        justify-content: center; /* Center the utility buttons */
+    }
+}
+.fa-trash-can, .fa-trash-alt {
+    font-size: 18px; /* Adjust as needed */
+    color: red; /* Change color */
+}
+
+.save-btn i {
+    background-color: rgb(245, 245, 247); /* Blue circle */
+    color: #007FFF;  /* White check icon */
+    border-radius: 50%; /* Make it round */
+    padding: 5px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.form-control:focus, .modal-body input:focus {
+    border-color: #007FFF;
+    box-shadow: 0 0 0 3px rgba(0, 127, 255, 0.25);
+    outline: none;
+}
+
+.sortable i.fa-sort-down {
+    font-size: 20px;
+    color: #6c757d;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+.sortable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.sortable i {
+    font-size: 20px;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+@media print {
+    .table-container th,
+    .table-container td {
+        text-align: center;
+        padding: 12px 8px;
+    }
+    
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+}
+
+/* Modal input styling */
+.modal-body input {
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    font-size: 16px;
+    width: 100%;
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+@keyframes highlightNew {
+    0% { background-color: rgba(0, 127, 255, 0.1); }
+    100% { background-color: transparent; }
+}
+
+.highlight-new {
+    animation: highlightNew 1s ease;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #printSection, #printSection * {
+        visibility: visible;
+    }
+    #printSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+}
+
+#unitBody tr:first-child {
+    animation: highlightNew 1s ease;
+}
+
+@keyframes highlightNew {
+    0% { background-color: #f0f7ff; }
+    100% { background-color: transparent; }
+}
+
+/* Center utility buttons in responsive view */
+@media (max-width: 768px) {
+    .col-4.text-end {
+        justify-content: center !important;
+        margin: 10px 0;
+        width: 100%;
+    }
+    
+    .card-header .row {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .card-header .col-8 {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .utility-buttons {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 10px;
+        padding: 10px 0;
+    }
+    
+    .btn {
+        margin: 0 5px;
+    }
+}
+
+</style>
+{% csrf_token %}  
+<div class="layout-container">
+    <div class="left-panel">
+        <a href="{% url 'radiology_category' %}">  <div class="menu-item active">Radiology Category</div></a>
+<a href="{% url 'radiology_unit' %}"> 
+           <div class="menu-item">Unit</div>
+</a>              
+<a href="{% url 'radiology_parameter' %}">  <div class="menu-item">Radiology Parameter</div>
+</a>            </div>
+
+    <div class="right-panel">
+        <div class="header">
+            <h2 class="title">Radiology Category List</h2>
+            <button class="add-btn" id="openModal">Add Radiology Category</button>
+        </div>
+        <div class="card-header utility-btn" style="border-bottom: none; background-color: white;">
+            <div class="row align-items-center search" style="background-color: #f4f4f4;">
+                <div class="col-8 d-flex">
+                    <input type="text" class="form-control mt-2" placeholder="Search..." onkeyup="searchTable()">
+                    <button class="btn btn-outline-secondary" type="button" id="clearSearch" style="display: none;">×</button>
+                </div>
+                <div class="col-4 text-end d-flex justify-content-end mt-3 mt-md-0 utility-bs">
+                    <button class="btn me-2" onclick="exportToPDF()">
+                        <i class="fa fa-file-pdf icon-large  text-dark"></i>
+                    </button>
+                    <button class="btn  me-2" onclick="exportToExcel()">
+                        <i class="fa fa-file-excel icon-large text-dark"></i>
+                    </button>
+                    <button class="btn " onclick="printTable()">
+                        <i class="fa fa-print icon-large text-dark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>       
+         <div class="table-container tab">
+            <table id="categoryTable" class="cstm_table" style="border: none;border-bottom: 1px solid #dee2e6;">
+                <thead>
+                    <tr>
+                        <th class="category-name" >
+                            <div class="sortable" onclick="sortTable()">
+                                Category Name 
+                                <i class="fas fa-sort" id="sort-arrow"></i>
+                            </div>
+                        </th>
+                        <th class="action-cell">Action</th>
+                    </tr>
+                </thead>
+                
+                <tbody id="categoryBody">
+                    {% for category in categories %}
+                    <tr>
+                        <!-- Add class 'category-name' to td to align content left -->
+                        <td class="category-name">{{ category.category_name }}</td>
+                        <td class="action-cell">
+                            <div class="action-buttons">
+                            <button class="edit-btn" data-id="{{ category.id }}" data-name="{{ category.category_name }}" style="border: none; background: none; padding: 0;">
+                                <i class="fa fa-edit text-primary"></i>                            </button>
+                                <button class="delete-btn" data-id="{{ category.id }}" style="border: none; background: none; padding: 0;">
+                                    <i class="fas fa-trash-alt text-danger ms-2"></i>
+                           
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                </table>
+
+        <div class="footer">
+            <div id="recordInfo">Records: 0 of 0</div>
+            <div class="pagination">
+                <button class="page-btn" id="prevPage" disabled>                          
+                      <i class="bi bi-caret-left-fill"></i>
+                </button>
+                <span class="page-btn2" id="currentPage">1</span>
+                <button class="page-btn" id="nextPage" disabled>
+                    <i class="bi bi-caret-right-fill"></i>
+
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal" id="categoryModal">
+    <div class="modal-content">
+        <!-- Modal Header -->
+        <div class="modal-header">
+            <div  style="margin: 0px 10px;">Add Radiology Category</div>
+            <span class="close-btn" id="closeModal">&times;</span>
+        </div>
+
+        <!-- Modal Body -->
+        <div class="modal-body">
+            <label for="categoryInput">Category Name <span style="color: red;">*</span></label>
+            <input type="text" id="categoryInput" placeholder="Enter Category Name" required>
+            <!-- Add this div for error messages -->
+            <div id="errorMessage" style="color: red; margin-top: 10px; display: none;"></div>
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="modal-footer">
+            <button class="save-btn" id="saveCategory">
+                <i class="fas fa-check"></i> Save
+            </button>
+        </div>
+    </div>
+</div>
+<div class="modal" id="editCategoryModal">
+<div class="modal-content">
+<!-- Modal Header -->
+<div class="modal-header">
+    <div  style="margin: 0px 10px;">Edit Radiology Category</div>
+    <span class="close-btn" id="closeEditModal">&times;</span>
+</div>
+
+<div class="modal-body">
+    <label for="editCategoryInput">Category Name <span style="color: red;">*</span></label>
+    <input type="text" id="editCategoryInput" placeholder="Enter Category Name" required>
+    <div id="editErrorMessage" style="color: red; margin-top: 10px;"></div>
+</div>
+
+<!-- Modal Footer -->
+<div class="modal-footer">
+    <button class="save-btn"id="saveEditCategory">
+        <i class="fas fa-check"></i> Save Changes
+    </button>
+</div>
+</div>
+</div>
+<script>
+
+let categories = [];
+const maxItemsPerPage = 10;
+let currentPage = 1;
+let sortOrder = 'asc';
+
+// Modal handling for Add Category
+document.getElementById("openModal").addEventListener("click", function() {
+    document.getElementById("categoryModal").style.display = "flex";
+    document.getElementById("categoryInput").value = ""; // Clear input
+    document.getElementById("errorMessage").style.display = "none"; // Clear any error messages
+});
+
+document.getElementById("closeModal").addEventListener("click", function() {
+    document.getElementById("categoryModal").style.display = "none";
+});
+
+// Modal handling for Edit Category
+document.getElementById("closeEditModal").addEventListener("click", function() {
+    document.getElementById("editCategoryModal").style.display = "none";
+});
+
+// Close modals when clicking outside
+window.addEventListener("click", function(event) {
+    if (event.target === document.getElementById("categoryModal")) {
+        document.getElementById("categoryModal").style.display = "none";
+    }
+    if (event.target === document.getElementById("editCategoryModal")) {
+        document.getElementById("editCategoryModal").style.display = "none";
+    }
+});
+
+// Get CSRF token
+function getCSRFToken() {
+    const tokenElement = document.querySelector('[name=csrfmiddlewaretoken]');
+    return tokenElement ? tokenElement.value : '';
+}
+
+// Add Category
+document.getElementById("saveCategory").addEventListener("click", function() {
+    let categoryInput = document.getElementById("categoryInput");
+    let errorMessage = document.getElementById("errorMessage");
+    let categoryName = categoryInput.value.trim();
+
+    // Validation
+    if (!categoryName) {
+        errorMessage.textContent = "Please enter a category name.";
+        errorMessage.style.display = "block";
+        return;
+    }
+
+    // Clear previous error
+    errorMessage.style.display = "none";
+
+    // Create form data
+    const formData = new FormData();
+    formData.append('category_name', categoryName);
+    formData.append('csrfmiddlewaretoken', getCSRFToken());
+
+    // Show loading state
+    const saveButton = this;
+    saveButton.disabled = true;
+    saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+    fetch("/radiology-category/", {
+        method: "POST",
+        body: formData,
+        credentials: 'same-origin'
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            categoryInput.value = "";
+            document.getElementById("categoryModal").style.display = "none";
+            window.location.reload();
+        } else {
+            errorMessage.textContent = data.error || "Category already exists.";
+            errorMessage.style.display = "block";
+        }
+    })
+    .catch(error => {
+        errorMessage.textContent = "An error occurred while saving.";
+        errorMessage.style.display = "block";
+    })
+    .finally(() => {
+        saveButton.disabled = false;
+        saveButton.innerHTML = '<i class="fas fa-check"></i> Save ';
+    });
+});
+
+// Edit Category
+// Edit Category Handler
+document.querySelectorAll('.edit-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const categoryId = this.getAttribute('data-id');
+        const categoryName = this.getAttribute('data-name');
+        
+        const editModal = document.getElementById('editCategoryModal');
+        const editInput = document.getElementById('editCategoryInput');
+        const editErrorMessage = document.getElementById('editErrorMessage');
+        const saveEditBtn = document.getElementById('saveEditCategory');
+        
+        // Reset form state
+        editInput.value = categoryName;
+        editErrorMessage.textContent = '';
+        editModal.style.display = 'flex';
+        
+        // Remove any existing event listeners
+        const newSaveEditBtn = saveEditBtn.cloneNode(true);
+        saveEditBtn.parentNode.replaceChild(newSaveEditBtn, saveEditBtn);
+        
+        // Add new event listener
+        newSaveEditBtn.addEventListener("click", function() {
+            const newCategoryName = editInput.value.trim();
+            
+            // Clear previous error
+            editErrorMessage.textContent = '';
+            
+            // Validate input
+            if (!newCategoryName) {
+                editErrorMessage.textContent = "Please enter a category name.";
+                return;
+            }
+
+            // Show loading state
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const formData = new FormData();
+            formData.append('category_name', newCategoryName);
+            formData.append('csrfmiddlewaretoken', getCSRFToken());
+
+            fetch(`/radiology-category/${categoryId}/edit/`, {
+                method: "POST",
+                body: formData,
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    editModal.style.display = 'none';
+                    window.location.reload();
+                } else {
+                    // Display error in red text
+                    editErrorMessage.textContent = data.error || "This category already exists.";
+                }
+            })
+            .catch(error => {
+                editErrorMessage.textContent = "This category already exists.";
+            })
+            .finally(() => {
+                // Reset button state
+                this.disabled = false;
+                this.innerHTML = '<i class="fas fa-check"></i> Save changes';
+            });
+        });
+    });
+});
+
+// Clear error when typing
+document.getElementById('editCategoryInput').addEventListener('input', function() {
+    document.getElementById('editErrorMessage').textContent = '';
+});
+
+// Clear error when closing modal
+document.getElementById('closeEditModal').addEventListener('click', function() {
+    document.getElementById('editCategoryModal').style.display = 'none';
+    document.getElementById('editErrorMessage').textContent = '';
+});
+
+// Close modal if clicking outside
+window.addEventListener('click', function(event) {
+    const editModal = document.getElementById('editCategoryModal');
+    if (event.target === editModal) {
+        editModal.style.display = 'none';
+        document.getElementById('editErrorMessage').textContent = '';
+    }
+});
+// Delete Category
+document.querySelectorAll('.delete-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const categoryId = this.getAttribute('data-id');
+        if (confirm("Are you sure you want to delete this category?")) {
+            fetch(`/radiology-category/${categoryId}/delete/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken()
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    this.closest('tr').remove();
+                    updateTable(); // Update pagination after deletion
+                } else {
+                    alert(data.error || "Error deleting category.");
+                }
+            })
+            .catch(error => alert("Error: " + error));
+        }
+    });
+});
+
+// Pagination
+function updateTable() {
+    const tableBody = document.getElementById("categoryBody");
+    const rows = tableBody.getElementsByTagName("tr");
+    const totalItems = rows.length;
+    const totalPages = Math.ceil(totalItems / maxItemsPerPage);
+    
+    // Hide all rows first
+    Array.from(rows).forEach((row, index) => {
+        const startIndex = (currentPage - 1) * maxItemsPerPage;
+        const endIndex = startIndex + maxItemsPerPage;
+        
+        if (index >= startIndex && index < endIndex) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+
+    // Update pagination display
+    const recordInfo = document.getElementById("recordInfo");
+    recordInfo.textContent = `Page ${currentPage} of ${totalPages}`;
+
+    // Update pagination buttons
+    document.getElementById("prevPage").disabled = currentPage === 1;
+    document.getElementById("nextPage").disabled = currentPage >= totalPages;
+    document.getElementById("currentPage").textContent = currentPage;
+}
+
+// Pagination event listeners
+document.getElementById("prevPage").addEventListener("click", function() {
+    if (currentPage > 1) {
+        currentPage--;
+        updateTable();
+    }
+});
+
+document.getElementById("nextPage").addEventListener("click", function() {
+    const tableBody = document.getElementById("categoryBody");
+    const totalPages = Math.ceil(tableBody.getElementsByTagName("tr").length / maxItemsPerPage);
+    if (currentPage < totalPages) {
+        currentPage++;
+        updateTable();
+    }
+});
+
+// Search functionality
+function searchTable() {
+    const input = document.querySelector('.form-control');
+    const filter = input.value.toLowerCase();
+    const table = document.getElementById('categoryTable');
+    const rows = table.getElementsByTagName('tr');
+    let visibleRows = 0;
+
+    for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        let found = false;
+        
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].textContent.toLowerCase().includes(filter)) {
+                found = true;
+                visibleRows++;
+                break;
+            }
+        }
+        rows[i].style.display = found ? '' : 'none';
+    }
+
+    // Reset pagination to first page when searching
+    currentPage = 1;
+    updateTable();
+}
+
+// Sort functionality
+// let sortOrder = null; // No sorting initially
+
+function sortTable() {
+    let table = document.getElementById("categoryTable");
+    let tbody = table.querySelector("tbody");
+    let rows = Array.from(tbody.querySelectorAll("tr"));
+    let sortArrow = document.getElementById("sort-arrow");
+
+    if (sortOrder === "asc") {
+        sortOrder = "desc";
+        rows.sort((a, b) => b.cells[0].textContent.localeCompare(a.cells[0].textContent));
+        sortArrow.className = "fas fa-sort-up"; // Show up arrow
+    } else {
+        sortOrder = "asc";
+        rows.sort((a, b) => a.cells[0].textContent.localeCompare(b.cells[0].textContent));
+        sortArrow.className = "fas fa-sort-down"; // Show down arrow
+    }
+
+    // Append sorted rows
+    tbody.innerHTML = "";
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+// Ensure only down arrow is visible initially
+document.addEventListener("DOMContentLoaded", function () {
+    let sortArrow = document.getElementById("sort-arrow");
+    sortArrow.className = "fas fa-sort-down"; // Default to down arrow
+});
+
+function toggleSortOrder() {
+    const arrow = document.getElementById('sort-arrow');
+    if (sortOrder === 'asc') {
+        sortOrder = 'desc';
+        arrow.className = 'fas fa-sort-up';
+    } else {
+        sortOrder = 'asc';
+        arrow.className = 'fas fa-sort-down';
+    }
+}
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateTable();
+});
+
+
+
+
+
+// Search functionality
+function searchTable() {
+    let input = document.querySelector('.form-control'); // Ensure it targets the search input
+    let filter = input.value.toLowerCase();
+    let table = document.getElementById('categoryTable'); // Ensure this matches your table ID
+    let rows = table.getElementsByTagName('tr');
+
+    for (let i = 1; i < rows.length; i++) { // Skipping header row
+        let cells = rows[i].getElementsByTagName('td');
+        let found = false;
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].textContent.toLowerCase().includes(filter)) {
+                found = true;
+                break;
+            }
+        }
+        rows[i].style.display = found ? '' : 'none';
+    }
+}
+
+function exportToExcel() {
+    const table = document.getElementById("categoryTable");
+    const rows = table.rows;
+    let csv = 'Category Name\n';  // Header row with just Category Name
+
+    // Iterate through each row of the table and export category names only
+    for (let i = 1; i < rows.length; i++) {  // Start from 1 to skip header row
+        const categoryName = rows[i].cells[0].innerText;  // Get the category name
+        csv += categoryName + '\n';
+    }
+
+    // Create a Blob for the CSV content
+    const blob = new Blob([csv], { type: 'text/csv' });
+
+    // Create a download link and trigger it
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'radiology_categories_list.csv';
+    link.click();
+}
+
+
+function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    if (!jsPDF) {
+        alert("jsPDF library is not loaded. Please check the library.");
+        return;
+    }
+    
+    let doc = new jsPDF("p", "mm", "a4");
+    const table = document.getElementById("categoryTable");
+    const rows = table.rows;
+    
+    // Extract table data
+    const data = [];
+    for (let i = 1; i < rows.length; i++) {
+        const categoryName = rows[i].cells[0].innerText;
+        data.push([categoryName]);
+    }
+    
+    // Add title
+    doc.setFontSize(18);
+    doc.text("Radiology Categories", 105, 15, null, null, "center");
+    
+    // Generate table in PDF with clear borders
+    doc.autoTable({
+        head: [['Category Name']],
+        body: data,
+        theme: 'grid',
+        styles: { 
+            halign: 'center', 
+            fontSize: 14,
+            fillColor: false,
+            cellPadding: 3,
+        },
+        headStyles: {
+            fillColor: [0, 119, 192], // #0077c0
+            textColor: 255,
+            fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+            fillColor: false
+        },
+        margin: { top: 20 },
+        tableLineColor: [0, 0, 0], // Black
+        tableLineWidth: 0.5,       // Thicker lines for visibility
+        showHead: 'everyPage',
+        didDrawCell: (data) => {
+            // Draw cell borders
+            const cell = data.cell;
+            data.doc.setDrawColor(0);
+            data.doc.setLineWidth(0.1);
+            data.doc.line(cell.x, cell.y, cell.x + cell.width, cell.y); // Top
+            data.doc.line(cell.x, cell.y + cell.height, cell.x + cell.width, cell.y + cell.height); // Bottom
+            data.doc.line(cell.x, cell.y, cell.x, cell.y + cell.height); // Left
+            data.doc.line(cell.x + cell.width, cell.y, cell.x + cell.width, cell.y + cell.height); // Right
+        }
+    });
+    
+    // Save the PDF
+    doc.save("radiology_categories_list.pdf");
+}
+
+function printTable() {
+    const table = document.getElementById("categoryTable");
+    if (!table || table.rows.length <= 1) { // Check if table has data
+        alert("No data available for printing!");
+        return;
+    }
+
+    // Create a print-friendly HTML content
+    let printContent = `
+        <html>
+        <head>
+            <title>Radiology Categories</title>
+            <style>
+                body { text-align: center; font-family: Arial, sans-serif; }
+                h2 { margin-bottom: 20px; font-size: 24px; }
+                table { margin: auto; width: 90%; border-collapse: collapse; }
+                th, td { padding: 12px; text-align: center; border: 1px solid black; }
+                th { background-color: #f2f2f2; }
+            </style>
+        </head>
+        <body>
+            <h2>Radiology Categories</h2>
+            <table>
+                <thead>
+                    <tr><th>Category Name</th></tr>
+                </thead>
+                <tbody>
+    `;
+
+    // Add table rows to print content
+    for (let i = 1; i < table.rows.length; i++) {
+        printContent += `<tr><td>${table.rows[i].cells[0].innerText}</td></tr>`;
+    }
+
+    printContent += `
+                </tbody>
+            </table>
+        </body>
+        </html>
+    `;
+
+    // Create a hidden iframe to print
+    let printFrame = document.createElement("iframe");
+    printFrame.style.position = "absolute";
+    printFrame.style.width = "0px";
+    printFrame.style.height = "0px";
+    printFrame.style.border = "none";
+    document.body.appendChild(printFrame);
+
+    let frameDoc = printFrame.contentWindow.document;
+    frameDoc.open();
+    frameDoc.write(printContent);
+    frameDoc.close();
+
+    // Trigger print and remove iframe after printing
+    printFrame.onload = function () {
+        printFrame.contentWindow.print();
+        setTimeout(() => {
+            document.body.removeChild(printFrame);
+        }, 1000);
+    };
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear error for Add Category modal when typing
+    const categoryInput = document.getElementById('categoryInput');
+    const errorMessage = document.getElementById('errorMessage');
+    if (categoryInput && errorMessage) {
+        categoryInput.addEventListener('input', function() {
+            errorMessage.textContent = '';
+            errorMessage.style.display = 'none';
+        });
+    }
+
+
+});
+
+
+</script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.4/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.9.2/html2pdf.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script></html>
+{% endblock content %}

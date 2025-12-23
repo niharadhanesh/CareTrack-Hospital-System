@@ -1,0 +1,2865 @@
+{% extends base_templates %}
+
+{% block content %}
+    <head>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+
+
+    </head>
+<style>
+    
+   .container1 {
+    display: flex;
+    margin-top: 20px;
+    margin-left: 20px;
+    padding-right: 20px;
+    gap: 30px;
+    
+}
+
+table {
+        
+        min-width: 200px;
+    }
+
+.small-box {
+    width: 260px; /* Fixed width */
+    min-width: 195px;
+    background-color: #fff;
+    border: 1px solid #ddd; /* Neutral border for the small box */
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: 140px;
+}
+
+.small-box h3 {
+    font-size: 16px;
+    padding: 12px 15px; /* Padding for alignment */
+    margin: 0;
+    text-align: left;
+    color: #000; /* Default text color */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    border: 1px solid transparent; /* Default transparent border */
+    border-radius: 5px;
+}
+
+
+.small-box h3.active-heading {
+    color: #007bff; /* Blue text for the active heading */
+    /* border: 1px solid #78797a;  */
+    background-color: white; /* Light blue background for the active heading */
+}
+
+hr {
+    margin: 0;
+    border: none;
+    border-top: 1px solid #aaa9a9;
+}
+
+
+
+
+.big-box {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 72%;
+    overflow: hidden;
+    height: auto;
+}
+
+
+
+
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  
+    .container1 {
+    display: flex;
+    align-items: center;
+    
+}
+
+}
+
+@media (max-width: 480px) {
+    .big-box {
+        padding: 10px;
+    }      
+}
+
+
+.active-heading {
+    color: #007bff;
+    font-weight: bold; /* Optional: Make the active heading bold */
+}
+
+
+.small-box .box-item {
+    cursor: pointer;
+    text-align: left;
+   
+}
+
+.big-box {
+    gap: 20px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Responsive styles for smaller screens (Mobile and tablet) */
+@media (max-width: 1085px) {
+    .container1 {
+        flex-direction: column;
+    }
+
+    .header h3, .box-item {
+        font-size: 1.3rem;
+    }
+
+    /* For small screens: stack items vertically */
+    .small-box {
+        width: 300px;
+        text-align: center;
+        height: 140px;
+        
+        
+    }
+
+    .big-box {
+        padding: 15px;
+    }
+
+   
+
+
+}
+
+/* Further adjustments for very small screens (max-width: 480px) */
+@media (max-width: 480px) {
+    .box-item {
+        font-size: 14px;
+    }
+    .container1{
+        padding-right: 20px;
+    }
+
+
+}
+
+/* Ensure tables are scrollable horizontally on smaller screens */
+@media (max-width: 768px) {
+
+
+    /* Ensure the big-box adapts */
+    .big-box {
+        width: 100%;
+    }
+
+
+}
+
+
+.header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background-color: white;
+        border-bottom: 1px solid #ddd;
+    }
+    .header h1 {
+        margin: 0;
+        font-size: 1.5em;
+        color: #333;
+    }
+    .header .buttons {
+        display: flex;
+        gap: 7px;
+    }
+    .header .buttons button {
+        padding: 5px 10px;
+        font-size: 0.8em;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        background-color: #007bff;
+        color: white;
+    }
+
+    /* Modal Background */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+    }
+
+    /* Modal Content */
+    .modal-content {
+        background-color: white;
+        border-radius: 10px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    .content-form{
+        padding: 20px;
+    }
+
+    /* Modal Header */
+    .modal-header {
+        padding: 26px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        height: 50px;
+        background-color: #007bff;
+    }
+    .modal-header h2 {
+        font-size: 1.5em;
+        color: #333;
+    }
+    .close-btn {
+        background-color: transparent;
+        border: none;
+        font-size: 1.5em;
+        cursor: pointer;
+    }
+
+    /* Form Styling */
+    .modal-content form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .form-group {
+        flex: 1 1 45%;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 1em ;
+        color: black;
+        font-weight: bold;
+        
+    }
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: 4px;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        box-sizing: border-box;
+        height: 34px;
+        color: black;
+    }
+    .form-group textarea:focus,
+    .form-group input:focus,
+    .form-group select:focus {
+        border: 3.5px solid #b2c6f9d7; 
+        outline: none; 
+    }
+
+    .form-group textarea {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        box-sizing: border-box;
+        resize: none;
+    }
+
+    /* Save Button */
+    .save-btn {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    cursor: pointer;
+    align-self: flex-end; /* Ensures alignment for flex containers */
+    margin-left: auto; /* Pushes the button to the right */
+}
+    .save-btn:hover {
+        background-color: #0056b3;
+    }
+
+    @media (max-width: 680px) {
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .header .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .header .buttons button {
+            width: auto;
+            
+        }
+        .search-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+    }
+
+
+    /* Aligning fields in one row */
+    .form-group-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .form-group-row .form-group {
+        flex: 1 1 30%; /* Adjust the width for each field inside the row */
+    }
+    .form-group#document {
+    flex: 1 1 100%;
+}
+
+
+.search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+/* Style the search input fields */
+.search-row input[type="text"] {
+    width: 70%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    margin-right: 10px;
+}
+.search-row input[type="text"]:focus {
+    border: 5px solid #b2c6f9d7; /* Blue border on focus */
+    outline: none; /* Removes default outline */
+}
+
+/* Style the search buttons (PDF, Word, Excel) */
+.search-row .file-icons {
+    display: flex;
+    justify-content: flex-end;
+    
+}
+.download-icons i {
+    font-size: 25px; 
+    width: 40px;     
+    height: 40px;  
+    display: inline-block;
+    text-align: center;    
+    line-height: 50px;     
+}
+
+.search-row .file-icons i {
+    font-size: 20px;
+    margin-left: 15px;
+    cursor: pointer;
+    color: #555;
+}
+
+/* Add hover effect for the file icons */
+.search-row .file-icons i:hover {
+    color: #b4b9bd;
+}
+
+/* Optional: Add some spacing and padding around the search row */
+.search-row {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+
+
+    .action-icon {
+        cursor: pointer;
+        margin: 0 5px;
+        font-size: 16px;
+    }
+
+    
+
+    .fa-edit {
+        color: #007bff;
+        font-size: 16px;
+    }
+
+    .fa-trash {
+        color:#df3535;
+        font-size: 16px;
+    }
+
+    
+
+      /* Table Styling */
+      #ItemSupplierTable,
+      #ItemStoreTable,
+      #ItemCategoryTable {
+        width: 100% ;
+        border-collapse: collapse;
+        font-size: 16px;
+        
+    }
+   
+    #ItemSupplierTable th,
+    #ItemSupplierTable td,
+    #ItemCategoryTable th,
+    #ItemCategoryTable td,
+    #ItemStoreTable th,
+    #ItemStoreTable td {
+        padding: 10px;
+        text-align: left;
+        white-space: nowrap;
+        
+    }
+    #ItemStoreTable th,
+    #ItemCategoryTable th,
+    #ItemSupplierTable th {
+        background-color: #f7f7f7;
+    }
+   
+
+    /* Smaller font sizes and padding for medium screens */
+    @media (max-width: 768px) {
+        #ItemSupplierTable th,
+        #ItemSupplierTable td,
+        #ItemStoreTable th,
+        #ItemStoreTable td,
+    #ItemCategoryTable th,
+    #ItemCategoryTable td {
+            font-size: 12px;
+            padding: 8px;
+            white-space: nowrap;
+        }
+        #ItemCategoryTable,
+        #ItemSupplierTable,
+        #ItemStoreTable {
+            width: 100%;
+        }
+      
+    }
+
+    /* Even smaller font sizes for very small screens */
+    @media (max-width: 480px) {
+        #ItemSupplierTable th,
+    #ItemSupplierTable td,
+    #ItemCategoryTable th,
+    #ItemCategoryTable td,
+    #ItemStoreTable th,
+    #ItemStoreTable td {
+            font-size: 10px;
+            padding: 6px;
+            white-space: nowrap;
+        }
+       
+    }
+
+
+
+
+.form-group label input[type="radio"] {
+    margin-right: 5px;
+    font-size: 5px;
+}
+
+.form-group div label {
+    margin-right: 15px;
+    font-size: 14px;
+}
+#purposeSortIconDown {
+    display: none;
+}
+
+
+/* Reduce font size on small devices (width < 400px) */
+@media (max-width: 500px) {
+    .form-group label {
+        font-size: 12px; /* Smaller font size for small screens */
+    }
+}
+
+
+
+#ItemStoreTable,
+#ItemSupplierTable,
+#ItemCategoryTable {
+    width: 100%;
+    border-collapse: collapse; /* Ensures borders merge properly */
+}
+#ItemSupplierTable th,
+    #ItemSupplierTable td,
+    #ItemCategoryTable th,
+    #ItemCategoryTable td,
+    #ItemStoreTable th,
+    #ItemStoreTable td {
+    padding: 14px 15px; /* Adjust padding for increased row height */
+    border-bottom: 1px solid #ddd; /* Adds underline to each row */
+    color: black;
+}
+#ItemSupplierTable th,
+#ItemStoreTable th,
+#ItemCategoryTable th{
+    background-color: #f4f4f4;
+    font-weight: bold;
+}
+
+
+
+ 
+ 
+
+</style>
+
+<div class="container1">
+    <div class="small-box">
+        <h3 class="box-item active-heading" onclick="showBox('ItemCategory-box')">Item Category</h3>
+        <hr>
+        <h3 class="box-item" onclick="showBox('ItemStore-box')">Item Store</h3> 
+        <hr>
+        <h3 class="box-item" onclick="showBox('ItemSupplier-box')">Item Supplier</h3> 
+    </div>
+    
+    
+    
+    <!-- ItemCategory container -->
+
+    <div class="big-box" id="ItemCategory-box" style="display: none;">
+        <div class="header">
+            <h5 style="color: black;">Item Category List</h5>
+            <div class="buttons">
+            <button  class="add-ItemCategory" style="padding-top: 10px; padding-bottom: 10px; border-radius: 8px;font-size: 15px;"><i class="fas fa-plus"></i>  Add Item Category </button>
+            </div>
+        </div>
+        <div class="search-row">
+            <input type="text" id="ItemCategory-search" placeholder="Search..." onkeyup="filterItemCategoryTable()">
+            <div class="download-icons">
+                <div class="download-icons">
+                    <a href="#" onclick="downloadItemCategoryPDF()"><i class="fas fa-file-pdf" style="color: black;"></i></a>
+                    <a href="#" onclick="downloadItemCategoryExcel()"><i class="fa fa-file-excel icon-large" style="color: black;"></i></a>
+                    <a href="#" onclick="printItemCategoryTable()"><i class="fa fa-print icon-large" style="color: black;"></i></a>
+                </div>
+            </div>
+        </div>
+      
+        <div class="table-responsive">
+            <table id="ItemCategoryTable">
+                <thead>
+                    <tr>
+                        <th style="width: 90%;">
+                            Item Category
+                          <i id="sort-icon-ItemCategory" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 45%;" onclick="sortItemCategoryTable('ItemCategory', 1)"></i>
+                        </th>
+                        
+                        <th style="padding-left: 15px; width: 10%">Action</th>
+                      </tr>
+                </thead>
+                <tbody id="ItemCategorytableBody">
+                    {% if item_categories %}
+                        {% for category in item_categories %}
+                        <tr data-id="{{ category.id }}">
+                            <td>{{ category.item_category }}</td>
+                            <td >
+                                <i class="fa fa-edit" dataa-id="{{ category.id }}" data-modal-target="editItemCategoryModal" style="padding-right:5px ;"></i>
+                                <i class="fa-solid fa-trash-can action-icon" style="color: #df3535;" data-id="{{ category.id }}" onclick="deleteItemCategory(this)"></i>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="2" style="text-align: center;">No Records</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+                
+            </table>
+        </div>
+        
+            <div class="pagination-container" style="display: flex; justify-content: flex-end; margin-top: 5px; padding-right: 30px;">
+                <div class="pagination" style="border: none; gap: 10px;">
+                    <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemCategoryprev" onclick="ItemCategorychangePage('prev')"><i class="bi bi-caret-left-fill"></i></button>
+                    <button class="current-page" id="ItemCategorycurrentPage" style="background-color: rgb(142, 140, 140); color: white; border: none; border-radius: 3px; padding-left: 10px; padding-right: 10px; height: 35px;">1</button>
+                    <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemCategorynext" onclick="ItemCategorychangePage('next')"><i class="bi bi-caret-right-fill"></i></button>
+                </div>
+            </div> 
+        </div>
+
+    <div class="modal" id="addItemCategoryModal">
+        <div class="modal-content" style="padding: 0;">
+            <div class="modal-header">
+                <h2 style="color: white; font-size: 18px;"><strong>Add Item Category</strong></h2>
+                <button style="color: white;" class="close-btn" id="closeItemCategoryModal">&times;</button>
+            </div>
+            <div class="content-form" style="padding-top: 0;">
+                <form id="ItemCategoryForm" enctype="multipart/form-data" style="gap: 5px !important;">
+                    {% csrf_token %}
+    
+                    <div id="ItemCategoryInputs" style="width: 600px; gap: 15px;">
+                        <label style="color: black; width: 40%;"><b>Item Category</b> <span style="color: red;">*</span></label>
+                        <label style="color: black; width: 50%;"><b>Description</b></label>
+                        <div class="form-group ItemCategory-input" style="display: flex; flex-direction: column;">
+                            <div style="display: flex; align-items: center; gap: 15px; padding-bottom: 0;">
+                                <input type="text" name="ItemCategoryname[]" class="category-name" required style="flex: 1; max-width: 200px;">
+                                <input type="text" name="Description[]" class="category-description" style="flex: 1; width: 50%;">
+                                <button type="button" class="remove-ItemCategory" style="color: red; font-size: 25px; border: none; background: none; cursor: pointer;">&times;</button>
+                            </div>
+                            <small class="validation-error" style="color: red; display: none; font-size: 12px; padding-top:0;">Required</small>
+                        </div>
+                    </div>
+                </form>
+    
+                <!-- Add More Button -->
+                <div style="padding-bottom: 10px;">
+                    <button type="button" id="addItemCategoryField" style="margin-top: 10px; background-color: #007bff; color: white; padding: 5px 10px; border: none; border-radius: 5px; cursor: pointer;">
+                        + Add
+                    </button>
+                </div>
+    
+                <!-- Save Button -->
+                <div style="text-align: right; border-bottom: none; border-left: none; border-right: none;padding-top: 5px; ">
+                    <button type="button" class="save-btn" id="saveItemCategory" style="margin-top: 10px; font-size: 14px;">
+                        <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px; font-size: 12px;"></i> Save
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- edit item category modal -->
+
+    <div class="modal" id="editItemCategoryModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color: white; font-size: 18px;"><strong>Edit Item Category</strong></h2>
+                <button style="color: white;" class="close-btn" id="closeEditItemCategoryModal">&times;</button>
+            </div>
+            <div class="content-form" style="padding-top: 0;">
+                <form id="editItemCategoryForm" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" id="editItemCategoryId" name="id">
+                    <div id="editItemCategoryInputs" style="width: 600px; gap: 15px;">
+                        <label style="color: black; width: 40%;"> <b>Item Category</b> <span style="color: red;">*</span></label>
+                        <label style="color: black; width: 50%;"> <b>Description</b></label>
+                        <div class="form-group ItemCategory-input" style="display: flex; align-items: center; gap: 15px;  border-left: none; border-right: none; padding: 5px;">
+                            <input type="text" name="editItemCategoryname" class="editcategory-name" required style="flex: 1; max-width: 200px;">
+                            <input type="text" name="editDescription" class="editcategory-description" style="flex: 1; width: 50%;">
+                        </div>
+                        <small class="validation-error" id="editItemCategorynameError" style="color: red; display: none; font-size: 12px;">Required</small>
+                    </div>
+                </form>
+                <br>
+                <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                    <button type="button" class="save-btn" id="saveEditedItemCategory" style="font-size: 14px;">
+                        <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px; font-size: 12px;"></i> Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+
+
+
+    <!-- Item Store container -->
+
+    <div class="big-box" id="ItemStore-box" style="display: none;">
+        <div class="header">
+            <h5 style="color: black;">Item Store List </h5>
+            <div class="buttons">
+                <button class="add-ItemStore" style="padding-top: 10px; padding-bottom: 10px; border-radius: 8px;font-size: 15px;"><i class="fas fa-plus"></i> Add Item Store</button>
+            </div>
+        </div>
+        <div class="search-row">
+            <input type="text" id="ItemStore-search" placeholder="Search..." onkeyup="filterItemStoreTable()">
+            <div class="download-icons">
+                <div class="download-icons">
+                    <a href="#" onclick="downloadItemStorePDF()"><i class="fas fa-file-pdf" style="color: black;"></i></a>
+                    <a href="#" onclick="downloadItemStoreExcel()"><i class="fa fa-file-excel icon-large" style="color: black;"></i></a>
+                    <a href="#" onclick="printItemStoreTable()"><i class="fa fa-print icon-large" style="color: black;"></i></a>
+                </div>
+            </div>
+        </div>
+      
+        <div class="table-responsive">
+            <table id="ItemStoreTable">
+                <thead>
+                    <tr>
+                        <th>
+                            Item Store Name
+                          <i id="sort-icon-ItemStorename" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 90%;" onclick="sortItemStoreTable('ItemStorename', 1)"></i>
+                        </th>   
+                        <th>
+                            Item Stock Code
+                          <i id="sort-icon-ItemStockcode" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 90%;" onclick="sortItemStoreTable('ItemStockcode', 2)"></i>
+                        </th>                     
+                        <th style="padding-left: 17px; width: 10%;">Action</th>
+                      </tr>
+                </thead>
+                <tbody id="ItemStoretableBody">
+                    {% if item_stores %}
+                        {% for store in item_stores %}
+                            <tr data-id="{{ store.id }}">
+                                <td>{{ store.item_store_name }}</td>
+                                <td>{{ store.item_stock_code }}</td>
+                                <td>
+                                    <i class="fa fa-edit action-icon" data-id="{{ store.id }}"></i>
+                                    <i class="fa-solid fa-trash-can action-icon" style="color: #df3535;" datas-id="{{ store.id }}" onclick="deleteItemStore(this)"></i>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="3" style="text-align: center;">No Records</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        
+            <div class="pagination-container" style="display: flex; justify-content: flex-end; margin-top: 5px; padding-right: 10px;">
+                <div class="pagination" style="border: none; gap: 10px;">
+                    <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemStoreprev" onclick="ItemStorechangePage('prev')"><i class="bi bi-caret-left-fill"></i></button>
+                    <button class="current-page" id="ItemStorecurrentPage" style="background-color: rgb(142, 140, 140); color: white; border: none; border-radius: 3px; padding-left: 10px; padding-right: 10px; height: 35px;">1</button>
+                    <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemStorenext" onclick="ItemStorechangePage('next')"><i class="bi bi-caret-right-fill"></i></button>
+                </div>
+            </div>   
+</div> 
+
+<!-- Add Item Store Modal -->
+<div class="modal" id="addItemStoreModal">
+    <div class="modal-content" style="padding: 0;">
+        <div class="modal-header" style="background-color: #007bff; color: white; padding: 10px;">
+            <h2 style="color: white; font-size: 18px; margin: 0;"><strong>Add Item Store</strong></h2>
+            <button style="color: white; background: none; border: none; font-size: 20px;" class="close-btn" id="closeItemStoreModal">&times;</button>
+        </div>
+        <div class="content-form" style="padding: 15px; padding-top: 0;">
+            <form id="ItemStoreForm" enctype="multipart/form-data" style="gap: 5px !important;">
+                {% csrf_token %}
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="ItemStoreName">Item Store Name <span style="color: red;">*</span></label>
+                    <input type="text" id="ItemStoreName" name="ItemStoreName" required>
+                    <small id="ItemStoreNameError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                </div>
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="ItemStockCode">Item Stock Code <span style="color: red;">*</span></label>
+                    <input type="text" id="ItemStockCode" name="ItemStockCode" required>
+                    <small id="ItemStockCodeError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                </div>
+                </div>
+                <div class="form-group" style="width: 100%;">
+                    <label for="Description">Description</label>
+                    <textarea id="Description" name="Description" rows="2" ></textarea>   
+                </div>  
+            </form>
+
+            <!-- Save Button -->
+            <div style="text-align: right;  padding-top: 10px;">
+                <button type="button" class="save-btn" id="saveItemStore" style="margin-top: 10px; background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px;">
+                    <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px; font-size: 12px;"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- edit item store modal -->
+
+<div class="modal" id="editItemStoreModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 style="color: white; font-size: 18px;"><strong>Edit Item Store</strong></h2>
+            <button style="color: white;" class="close-btn" id="closeEditItemStoreModal">&times;</button>
+        </div>
+        <div class="content-form" style="padding-top: 0;">
+            <form id="editItemStoreForm" method="POST" enctype="multipart/form-data">
+                <input type="hidden" id="editItemStoreId" name="id">
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                    <div class="form-group" style="width: 100%;" >
+                        <label for="editItemStoreName">Item Store Name <span style="color: red;">*</span></label>
+                        <input type="text" id="editItemStoreName" name="editItemStoreName" required>
+                        <small id="editItemStoreNameError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                    </div>
+                    </div>
+                    <div class="form-group-row" style="display: flex; width: 100%; ">
+                    <div class="form-group" style="width: 100%;" >
+                        <label for="editItemStockCode">Item Stock Code <span style="color: red;">*</span></label>
+                        <input type="text" id="editItemStockCode" name="editItemStockCode" required>
+                        <small id="editItemStockCodeError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                    </div>
+                    </div>
+                    <div class="form-group" style="width: 100%;">
+                        <label for="editDescription">Description</label>
+                        <textarea id="editDescription" name="editDescription" rows="2" ></textarea>   
+                    </div>  
+                
+            </form>
+            <div style="display: flex; justify-content: flex-end; margin-top: 10px;">
+                <button type="button" class="save-btn" id="saveEditedItemStore" style="font-size: 14px;">
+                    <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px; font-size: 12px;"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+ <!-- Item Supplier container -->
+
+ <div class="big-box" id="ItemSupplier-box" style="display: none;">
+    <div class="header">
+        <h5 style="color: black;">Item Supplier List </h5>
+        <div class="buttons">
+            <button class="add-ItemSupplier" style="padding-top: 10px; padding-bottom: 10px; border-radius: 8px;font-size: 15px;"><i class="fas fa-plus"></i> Add Item Supplier</button>
+        </div>
+    </div>
+    <div class="search-row">
+        <input type="text" id="ItemSupplier-search" placeholder="Search..." onkeyup="filterItemSupplierTable()">
+        <div class="download-icons">
+            <div class="download-icons">
+                <a href="#" onclick="downloadItemSupplierPDF()"><i class="fas fa-file-pdf" style="color: black;"></i></a>
+                <a href="#" onclick="downloadItemSupplierExcel()"><i class="fa fa-file-excel icon-large" style="color: black;"></i></a>
+                <a href="#" onclick="printItemSupplierTable()"><i class="fa fa-print icon-large" style="color: black;"></i></a>
+            </div>
+        </div>
+    </div>
+  
+    <div class="table-responsive">
+        <table id="ItemSupplierTable">
+            <thead>
+                <tr>
+                    <th>
+                        Item Supplier
+                      <i id="sort-icon-ItemSupplier" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 90%;" onclick="sortItemSupplierTable('ItemSupplier', 1)"></i>
+                    </th>   
+                    <th>
+                        Contact Person
+                      <i id="sort-icon-contactPerson" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 90%;" onclick="sortItemSupplierTable('contactPerson', 2)"></i>
+                    </th>   
+                    <th >
+                        Address
+                      <i id="sort-icon-address" class="fa fa-caret-down" style="color: #949292; font-size: 18px; width: 90%;" onclick="sortItemSupplierTable('address', 3)"></i>
+                    </th>                   
+                    <th style="padding-left: 17px; width: 10%;">Action</th>
+                  </tr>
+            </thead>
+            <tbody id="ItemSuppliertableBody">
+                {% for supplier in item_suppliers %}
+                <tr data-id="{{ supplier.id }}">
+                    <td>
+                        <strong><a href="#" style="color: #007bff; text-decoration: none;">{{ supplier.name }}</a></strong><br>
+                        <i class="fas fa-phone" style="padding-top: 8px; padding-right: 5px;"></i> {{ supplier.phone }}<br>
+                        <i class="fas fa-envelope" style="padding-top: 8px; padding-right: 5px;"></i> {{ supplier.email }}
+                    </td>
+                    <td>
+                        <i class="fas fa-user" style=" padding-right: 5px;"></i> {{ supplier.contact_person_name }}<br>
+                        <i class="fas fa-phone" style="padding-top: 8px; padding-right: 5px;"></i> {{ supplier.contact_person_phone }}<br>
+                        <i class="fas fa-envelope" style="padding-top: 8px; padding-right: 5px;"></i> {{ supplier.contact_person_email }}
+                    </td>
+                    <td style="word-wrap: break-word; white-space: normal; width: 350px;">
+                        <i class="fas fa-building" style="padding-right: 5px;"></i> {{ supplier.address }}
+                    </td>
+                    
+                    <td>
+                        <i class="fa fa-edit action-icon" datas-id="{{ supplier.id }}"></i>
+                        <i class="fa-solid fa-trash-can action-icon" style="color: #df3535;" data-id="{{ supplier.id }}" onclick="deleteItemSupplier(this)"></i>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center;">No Records</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+        <div class="pagination-container" style="display: flex; justify-content: flex-end; margin-top: 5px; padding-right: 10px;">
+            <div class="pagination" style="border: none; gap: 10px;">
+                <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemSupplierprev" onclick="ItemSupplierchangePage('prev')"><i class="bi bi-caret-left-fill"></i></button>
+                <button class="current-page" id="ItemSuppliercurrentPage" style="background-color: rgb(142, 140, 140); color: white; border: none; border-radius: 3px; padding-left: 10px; padding-right: 10px; height: 35px;">1</button>
+                <button style="background-color: white; border: none; color: rgb(142, 140, 140); font-size: 19px;" id="ItemSuppliernext" onclick="ItemSupplierchangePage('next')"><i class="bi bi-caret-right-fill"></i></button>
+            </div>
+        </div>   
+</div> 
+
+
+<!-- Add Item Supplier Modal -->
+<div class="modal" id="addItemSupplierModal">
+    <div class="modal-content" style="padding: 0;">
+        <div class="modal-header" style="background-color: #007bff; color: white; padding: 10px;">
+            <h2 style="color: white; font-size: 18px; margin: 0;"><strong>Add Item Supplier</strong></h2>
+            <button style="color: white; background: none; border: none; font-size: 20px;" class="close-btn" id="closeItemSupplierModal">&times;</button>
+        </div>
+        <div class="content-form" style="padding: 15px; padding-top: 0;">
+            <form id="ItemSupplierForm" enctype="multipart/form-data" style="gap: 5px !important;">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="name">Name <span style="color: red;">*</span></label>
+                    <input type="text" id="name" name="name" required>
+                    <small id="nameError" style="color: red; display: none;font-size: 12px; padding: 0;">Enter name in alphabetic letters</small>
+                </div>
+            
+                <div class="form-group">
+                    <label for="phone">Phone <span style="color: red;">*</span></label>
+                    <input type="number" id="phone" name="phone" required>
+                    <small id="phoneError" style="color: red; display: none;font-size: 12px; padding: 0;">Phone nust have 10 digit</small>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email <span style="color: red;">*</span></label>
+                    <input type="email" id="email" name="email" required>
+                    <small id="emailError" style="color: red; display: none;font-size: 12px; padding: 0;">Email must be in correct format</small>
+                </div>
+            
+                <div class="form-group">
+                    <label for="ContactPersonName">Contact Person Name <span style="color: red;">*</span></label>
+                    <input type="text" id="ContactPersonName" name="ContactPersonName" required>
+                    <small id="ContactPersonNameError" style="color: red; display: none;font-size: 12px; padding: 0;">Enter name in alphabetic letters</small>
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                    <div class="form-group" style="width: 100%;">
+                        <label for="address">Address <span style="color: red;">*</span></label>
+                        <textarea id="address" name="address" rows="2" required></textarea>   
+                        <small id="addressError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                    </div>  
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="ContactPersonPhone">Contact Person phone <span style="color: red;">*</span></label>
+                    <input type="number" id="ContactPersonPhone" name="ContactPersonPhone" required>
+                    <small id="ContactPersonPhoneError" style="color: red; display: none;font-size: 12px; padding: 0;">phone must have 10 digit</small>
+                </div>
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="ContactPersonEmail">Contact Person Email <span style="color: red;">*</span></label>
+                    <input type="email" id="ContactPersonEmail" name="ContactPersonEmail" required>
+                    <small id="ContactPersonEmailError" style="color: red; display: none;font-size: 12px; padding: 0;">Email must be in correct format</small>
+                </div>
+                </div>
+                <div class="form-group" style="width: 100%;">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="2" ></textarea>   
+                </div>  
+            </form>
+
+            <!-- Save Button -->
+            <div style="text-align: right;  padding-top: 10px;">
+                <button type="button" class="save-btn" id="saveItemSupplier" style="margin-top: 10px; background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer;font-size: 14px;">
+                    <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;font-size: 12px;"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- edit Item Supplier Modal -->
+<div class="modal" id="editItemSupplierModal">
+    <div class="modal-content" style="padding: 0;">
+        <div class="modal-header" style="background-color: #007bff; color: white; padding: 10px;">
+            <h2 style="color: white; font-size: 18px; margin: 0;"><strong>Edit Item Supplier</strong></h2>
+            <button style="color: white; background: none; border: none; font-size: 20px;" class="close-btn" id="closeeditItemSupplierModal">&times;</button>
+        </div>
+        <div class="content-form" style="padding: 15px; padding-top: 0;">
+            <form id="editItemSupplierForm" enctype="multipart/form-data" style="gap: 5px !important;">
+                <input type="hidden" id="editItemSupplierId" name="id">
+                <div class="form-group">
+                    <label for="editname">Name <span style="color: red;">*</span></label>
+                    <input type="text" id="editname" name="editname" required>
+                    <small id="editnameError" style="color: red; display: none;font-size: 12px; padding: 0;">Enter name in alphabetic letters</small>
+                </div>
+            
+                <div class="form-group">
+                    <label for="editphone">Phone <span style="color: red;">*</span></label>
+                    <input type="number" id="editphone" name="editphone" required>
+                    <small id="editphoneError" style="color: red; display: none;font-size: 12px; padding: 0;">Phone nust have 10 digit</small>
+                </div>
+                <div class="form-group">
+                    <label for="editemail">Email <span style="color: red;">*</span></label>
+                    <input type="email" id="editemail" name="editemail" required>
+                    <small id="editemailError" style="color: red; display: none;font-size: 12px; padding: 0;">Email must be in correct format</small>
+                </div>
+            
+                <div class="form-group">
+                    <label for="editContactPersonName">Contact Person Name <span style="color: red;">*</span></label>
+                    <input type="text" id="editContactPersonName" name="editContactPersonName" required>
+                    <small id="editContactPersonNameError" style="color: red; display: none;font-size: 12px; padding: 0;">Enter name in alphabetic letters</small>
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                    <div class="form-group" style="width: 100%;">
+                        <label for="editaddress">Address <span style="color: red;">*</span></label>
+                        <textarea id="editaddress" name="editaddress" rows="2" required></textarea>   
+                        <small id="editaddressError" style="color: red; display: none;font-size: 12px; padding: 0;">Required</small>
+                    </div>  
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="editContactPersonPhone">Contact Person phone <span style="color: red;">*</span></label>
+                    <input type="number" id="editContactPersonPhone" name="editContactPersonPhone" required>
+                    <small id="editContactPersonPhoneError" style="color: red; display: none;font-size: 12px; padding: 0;">phone must have 10 digit</small>
+                </div>
+                </div>
+                <div class="form-group-row" style="display: flex; width: 100%; ">
+                <div class="form-group" style="width: 100%;" >
+                    <label for="editContactPersonEmail">Contact Person Email <span style="color: red;">*</span></label>
+                    <input type="email" id="editContactPersonEmail" name="editContactPersonEmail" required>
+                    <small id="editContactPersonEmailError" style="color: red; display: none;font-size: 12px; padding: 0;">Email must be in correct format</small>
+                </div>
+                </div>
+                <div class="form-group" style="width: 100%;">
+                    <label for="editdescription">Description</label>
+                    <textarea id="editdescription" name="editdescription" rows="2" ></textarea>   
+                </div>  
+            </form>
+
+            <!-- Save Button -->
+            <div style="text-align: right;  padding-top: 10px;">
+                <button type="button" class="save-btn" id="saveeditItemSupplier" style="margin-top: 10px; background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px;">
+                    <i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px; font-size: 12px;"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script >
+$(document).ready(function () {
+    $("#ItemSupplierTable").DataTable({
+        paging: false,        // Disable pagination
+        searching: false,     // Disable search bar
+        ordering: false,      // Disable column sorting
+        info: false           // Hide "Showing X of Y entries"
+    });
+});
+
+
+
+window.onload = function () {
+    // Always show the default box on page load
+
+    const activeDuringReload = localStorage.getItem("activeDuringReload");
+
+    if (activeDuringReload === "ItemStore-box") {
+        showBox('ItemStore-box');
+    }else if (activeDuringReload === "ItemSupplier-box") {
+        showBox('ItemSupplier-box');
+    }else {
+        showBox('ItemCategory-box'); // Default to Visitor Container
+    }
+
+    // Clear state after use to avoid persistent storage issues
+    localStorage.removeItem("activeDuringReload");
+
+};
+
+function showBox(boxId) {
+    // Hide all big boxes
+    const boxes = document.querySelectorAll('.big-box');
+    boxes.forEach(box => {
+        box.style.display = 'none';
+    });
+
+    // Show the selected big box
+    const activeBox = document.getElementById(boxId);
+    if (activeBox) {
+        activeBox.style.display = 'block';
+    }
+
+    // Update the heading styles to highlight the active one
+    updateHeadingColor(boxId);
+}
+
+function updateHeadingColor(activeBoxId) {
+    // Reset all heading styles to default
+    const headings = document.querySelectorAll('.box-item');
+    headings.forEach(heading => heading.classList.remove('active-heading'));
+
+    // Add the active class to the heading corresponding to the active box
+    const activeHeading = document.querySelector(`.box-item[onclick="showBox('${activeBoxId}')"]`);
+    if (activeHeading) {
+        activeHeading.classList.add('active-heading');
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const modal = document.getElementById('addItemCategoryModal');
+    const openModalBtn = document.querySelector('.add-ItemCategory');
+    const closeModalBtn = document.getElementById('closeItemCategoryModal');
+    const itemCategoryInputsContainer = document.getElementById('ItemCategoryInputs');
+    const addItemCategoryBtn = document.getElementById('addItemCategoryField');
+    const saveItemCategoryBtn = document.getElementById('saveItemCategory');
+
+    openModalBtn.addEventListener('click', () => {
+        modal.style.display = 'flex';
+        const rows = itemCategoryInputsContainer.querySelectorAll(".ItemCategory-input");
+
+    if (rows.length > 1) {
+        rows.forEach((row, index) => {
+            if (index > 0) row.remove(); // Remove dynamically added rows, keep first
+        });
+    } else if (rows.length === 0) {
+        // If no default row exists, recreate it
+        const defaultRow = document.createElement("div");
+        defaultRow.classList.add("form-group", "ItemCategory-input");
+defaultRow.style.display = "flex";
+defaultRow.style.flexDirection = "column";
+defaultRow.style.paddingTop = "7px";
+
+        defaultRow.innerHTML = `
+            <div style="display: flex; align-items: center; gap: 15px; padding-bottom: 0;">
+        <input type="text" name="ItemCategoryname[]" class="category-name" required style="flex: 1; max-width: 200px;">
+        <input type="text" name="Description[]" class="category-description" style="flex: 1; width: 50%;">
+        <button type="button" class="remove-ItemCategory" style="color: red; font-size: 25px; border: none; background: none; cursor: pointer;">&times;</button>
+    </div>
+            <small class="validation-error" style="color: red; display: none; font-size: 12px;">Required</small>
+        `;
+
+        itemCategoryInputsContainer.appendChild(defaultRow);
+    }
+    });
+
+    // Close Modal
+    closeModalBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        const inputRows = itemCategoryInputsContainer.querySelectorAll(".ItemCategory-input");
+    inputRows.forEach((row, index) => {
+        if (index > 0) {  // Keep only the first row (default)
+            row.remove();
+        }
+    });
+    document.querySelectorAll('#ItemCategoryForm small').forEach(error => {
+        error.style.display = 'none';
+    });
+    
+        
+        const inputs = modal.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox' || input.type === 'radio') {
+            input.checked = false; // Uncheck checkboxes and radio buttons
+        } else {
+            input.value = ''; // Clear text, number, email, textarea, etc.
+        }
+    });
+    });
+
+    // // Close when clicking outside the modal
+    // window.addEventListener('click', (e) => {
+    //     if (e.target === modal) {
+    //         modal.style.display = 'none';
+    //         location.reload();
+    //         const inputs = modal.querySelectorAll('input, textarea, select');
+    // inputs.forEach(input => {
+    //     if (input.type === 'checkbox' || input.type === 'radio') {
+    //         input.checked = false; // Uncheck checkboxes and radio buttons
+    //     } else {
+    //         input.value = ''; // Clear text, number, email, textarea, etc.
+    //     }
+    // });
+    //     }
+    // });
+
+    // Function to add a new input field dynamically
+    addItemCategoryBtn.addEventListener("click", function () {
+    const newInputDiv = document.createElement("div");
+    newInputDiv.classList.add("form-group", "ItemCategory-input");
+    newInputDiv.style.display = "flex";
+    newInputDiv.style.flexDirection = "column";
+    newInputDiv.style.paddingTop = "7px";
+
+    newInputDiv.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 15px; padding-bottom: 0;">
+            <input type="text" name="ItemCategoryname[]" class="category-name" required style="flex: 1; max-width: 200px;">
+            <input type="text" name="Description[]" class="category-description" style="flex: 1; width: 50%;">
+            <button type="button" class="remove-ItemCategory" style="color: red; font-size: 25px; border: none; background: none; cursor: pointer;">&times;</button>
+        </div>
+        <small class="validation-error" style="color: red; display: none; font-size: 12px; padding-top:0;">Required</small>
+    `;
+
+    itemCategoryInputsContainer.appendChild(newInputDiv);
+
+});
+    // Function to remove an input field
+    itemCategoryInputsContainer.addEventListener("click", function (event) {
+        if (event.target.classList.contains("remove-ItemCategory")) {
+            const confirmDelete = confirm("Are you sure you want to remove this?");
+            if (confirmDelete) {
+                event.target.closest(".ItemCategory-input").remove();
+            }
+        }
+    });
+
+    // Hide validation message when user starts typing
+    itemCategoryInputsContainer.addEventListener("input", function (event) {
+        if (event.target.classList.contains("category-name")) {
+            const errorMsg = event.target.parentElement.querySelector(".validation-error");
+            if (errorMsg) {
+                errorMsg.style.display = "none";
+            }
+        }
+    });
+
+    // Validate fields before submitting
+    saveItemCategoryBtn.addEventListener("click", function () {
+    let isValid = true;
+    const inputFields = document.querySelectorAll(".category-name");
+
+    inputFields.forEach(input => {
+        const errorMsg = input.closest(".ItemCategory-input").querySelector(".validation-error");
+
+        if (input.value.trim() === "") {
+            errorMsg.textContent = "Required";
+            errorMsg.style.display = "block";
+            isValid = false;
+        } else {
+            errorMsg.style.display = "none";
+        }
+    });
+
+    if (!isValid) {
+        return; // Stop submission if validation fails
+    }
+
+    // Proceed with form submission
+    const formData = new FormData(document.getElementById('ItemCategoryForm'));
+
+    fetch("{% url 'add_item_category' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: formData,
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            modal.style.display = "none";
+            location.reload();
+        } else {
+            alert("Error saving categories: " + (data.error || "Unknown error"));
+        }
+    })
+    .catch(error => {
+            alert("An error occurred: " + error.message);
+        });
+    });
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Event listener for edit icon clicks
+    document.querySelectorAll('.fa-edit').forEach(editIcon => {
+        editIcon.addEventListener('click', function () {
+            const categoryId = this.getAttribute('dataa-id');
+            const modal = document.getElementById('editItemCategoryModal');
+
+            // Fetch the category data
+            fetch(`/get_item_category/${categoryId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Populate the modal fields
+                        modal.querySelector('#editItemCategoryId').value = data.category.id;
+                        modal.querySelector('.editcategory-name').value = data.category.item_category;
+                        modal.querySelector('.editcategory-description').value = data.category.description;
+
+                        // Show the modal
+                        modal.style.display = 'flex';
+                    } else {
+                        alert('Failed to fetch category data.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching category data:', error);
+                });
+        });
+    });
+
+    // Live validation for category name field
+    const categoryNameInput = document.querySelector('.editcategory-name');
+    const categoryNameError = document.getElementById('editItemCategorynameError');
+
+    categoryNameInput.addEventListener('input', function () {
+        if (!categoryNameInput.value.trim()) {
+            categoryNameError.style.display = 'block';
+        } else {
+            categoryNameError.style.display = 'none';
+        }
+    });
+
+    // Close modal event
+    document.getElementById('closeEditItemCategoryModal').addEventListener('click', () => {
+        const modal = document.getElementById('editItemCategoryModal');
+        modal.style.display = 'none';
+    });
+
+    // Save edited item category
+    document.getElementById('saveEditedItemCategory').addEventListener('click', () => {
+        // Validate the required field
+        if (!categoryNameInput.value.trim()) {
+            categoryNameError.style.display = 'block';
+            return;
+        } else {
+            categoryNameError.style.display = 'none';
+        }
+
+        // Prepare form data
+        const form = document.getElementById('editItemCategoryForm');
+        const formData = new FormData(form);
+
+        // Send the updated data to the server
+        fetch(`/update_item_category/${formData.get('id')}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const modal = document.getElementById('editItemCategoryModal');
+                    modal.style.display = 'none';
+                    location.reload(); // Reload the page to show the updated data
+                } else {
+                    alert('Failed to update item category.');
+                }
+            })
+            .catch(error => {
+                console.error('Error updating item category:', error);
+            });
+    });
+});
+
+
+function deleteItemCategory(element) {
+        const categoryId = element.getAttribute('data-id'); // Get the category ID
+        if (confirm('Are you sure you want to delete this item category?')) {
+            fetch(`/delete-item-category/${categoryId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}' // Ensure CSRF token is available
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Remove the row from the table
+                    element.closest('tr').remove();
+                    location.reload();
+                } else {
+                    alert('Failed to delete item category.');
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const tableBody = document.getElementById("ItemCategorytableBody");
+        const rows = tableBody.getElementsByTagName("tr");
+        const prevBtn = document.getElementById("ItemCategoryprev");
+        const nextBtn = document.getElementById("ItemCategorynext");
+        const currentPageBtn = document.getElementById("ItemCategorycurrentPage");
+        
+        let currentPage = 1;
+        const rowsPerPage = 5;
+
+        function showPage(page) {
+            let start = (page - 1) * rowsPerPage;
+            let end = start + rowsPerPage;
+
+            // Hide all rows
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].style.display = "none";
+            }
+
+            // Show only the required rows for the current page
+            for (let i = start; i < end && i < rows.length; i++) {
+                rows[i].style.display = "";
+            }
+
+            // Update pagination button state
+            currentPageBtn.textContent = page;
+            prevBtn.disabled = page === 1;
+            nextBtn.disabled = end >= rows.length;
+        }
+
+        function changePage(action) {
+            if (action === "next" && (currentPage * rowsPerPage) < rows.length) {
+                currentPage++;
+            } else if (action === "prev" && currentPage > 1) {
+                currentPage--;
+            }
+            showPage(currentPage);
+        }
+
+        // Event listeners for pagination buttons
+        prevBtn.addEventListener("click", () => changePage("prev"));
+        nextBtn.addEventListener("click", () => changePage("next"));
+
+        // Initialize the pagination on page load
+        showPage(currentPage);
+    });
+
+
+    function filterItemCategoryTable() {
+    const searchInput = document.getElementById('ItemCategory-search').value.toLowerCase();
+    const table = document.getElementById('ItemCategoryTable');
+    const rows = table.getElementsByTagName('tr');
+    let noRecords = true;  // Flag to check if any row is shown
+
+    // Reload the page if search input is empty
+    if (searchInput.trim() === "") {
+        location.reload();  // Refresh the page
+        return;
+    }
+
+    for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        let showRow = false;
+
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(searchInput)) {
+                showRow = true;
+                break;
+            }
+        }
+
+        if (showRow) {
+            rows[i].style.display = '';
+            noRecords = false;
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+
+    // Show "No Records" if no rows are visible after filtering
+    const noRecordsRow = table.querySelector('tbody tr.no-records');
+    if (noRecords) {
+        if (!noRecordsRow) {
+            const emptyRow = document.createElement('tr');
+            emptyRow.classList.add('no-records');
+            emptyRow.innerHTML = '<td colspan="9" style="text-align: center;">No Records</td>';
+            table.querySelector('tbody').appendChild(emptyRow);
+        }
+    } else {
+        // Remove the "No Records" row if there are records visible
+        if (noRecordsRow) {
+            noRecordsRow.remove();
+        }
+    }
+}
+
+
+let currentSortState = {
+        column: null,
+        order: null, // 'asc' or 'default'
+    };
+    let originalOrder = []; // Store the default order
+
+    function sortItemCategoryTable(columnType, columnIndex) {
+        const tableBody = document.getElementById("ItemCategorytableBody");
+        const rows = Array.from(tableBody.rows);
+
+        // Save the original order if not already saved
+        if (originalOrder.length === 0) {
+            originalOrder = rows.slice();
+        }
+
+        // Get the sort icon element
+        const icon = document.getElementById("sort-icon-ItemCategory");
+
+        if (currentSortState.column !== columnType || currentSortState.order === "default") {
+            // Sort in ascending order (oldest first)
+            rows.sort((a, b) => {
+                let valA = a.cells[columnIndex - 1].textContent.trim();
+                let valB = b.cells[columnIndex - 1].textContent.trim();
+                return valB.localeCompare(valA);
+            });
+
+            // Update state
+            currentSortState = { column: columnType, order: "asc" };
+            resetSortIcons();
+            icon.className = "fa fa-caret-up"; // Upward icon
+
+        } else {
+            // Restore the original order
+            rows.length = 0;
+            rows.push(...originalOrder);
+
+            // Reset state
+            currentSortState = { column: columnType, order: "default" };
+            resetSortIcons();
+            icon.className = "fa fa-caret-down"; // Downward icon
+        }
+
+        // Re-append sorted or original rows
+        tableBody.innerHTML = "";
+        rows.forEach(row => tableBody.appendChild(row));
+    }
+
+    // Function to reset all sort icons
+    function resetSortIcons() {
+        const icon = document.getElementById("sort-icon-ItemCategory");
+        icon.className = "fa fa-caret-down"; // Default downward icon
+    }
+
+    // Function to download the Item Category table as a PDF file
+    function downloadItemCategoryPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Add title centered
+    doc.text("Item Category List", 105, 15, { align: "center" });
+
+    // Extract all rows from the table (including paginated rows)
+    const table = document.getElementById("ItemCategoryTable");
+    const rows = [...table.rows];
+    let data = rows.map(row => [...row.cells].map(cell => cell.innerText));
+
+    // Remove the "Action" column (assuming it's the second column, index 1)
+    data = data.map(row => row.filter((_, index) => index !== 1));
+
+    // Generate the PDF table
+    doc.autoTable({
+        head: [data[0]], // Header row
+        body: data.slice(1), // Data rows
+        startY: 25,
+        styles: {
+            halign: "center", // Center-align text inside all columns
+            valign: "middle", // Vertically center text
+        },
+        columnStyles: {
+            0: { cellWidth: "auto" }, // Auto-adjust first column
+            1: { cellWidth: "auto" }, // Auto-adjust second column
+            2: { cellWidth: "auto" }, // Adjust more columns if needed
+        },
+        tableWidth: "auto", // Ensures columns stretch to fill space
+        margin: { left: 15, right: 15 }, // Keeps table balanced
+    });
+
+    // Save the PDF
+    doc.save("Item_Category_List.pdf");
+}
+
+
+// Function to download the Item Category table as an Excel file
+function downloadItemCategoryExcel() {
+    const table = document.getElementById("ItemCategoryTable");
+    const workbook = XLSX.utils.book_new();
+
+    // Extract all rows from the table (including paginated rows)
+    const rows = [...table.rows];
+    const data = rows.map(row => [...row.cells].slice(0, -1).map(cell => cell.innerText)); // Exclude "Action" column
+
+    // Create a worksheet from the extracted data
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+    // Auto-adjust column widths
+    const colWidths = data[0].map((_, i) =>
+        Math.max(...data.map(row => row[i]?.toString().length || 0)) + 2
+    );
+    worksheet["!cols"] = colWidths.map(width => ({ wch: width }));
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Item Category List");
+
+    // Save the Excel file
+    XLSX.writeFile(workbook, "Item_Category_List.xlsx");
+}
+
+// Function to print the Item Category table in a new window
+function printItemCategoryTable() {
+    const originalTable = document.getElementById("ItemCategoryTable");
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse";
+    printTable.style.width = "100%";
+    
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="text-align: center; padding: 10px; font-size: 20px;">Item Category</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 10px; border: 1px solid #ddd; text-align: center; vertical-align: middle; font-size: 20px;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="1" style="text-align: center; padding: 12px; font-size: 20px; color: #555; background-color: #f9f9f9; vertical-align: middle;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+    
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Item Category List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                    table { width: 100%; border-collapse: collapse; margin: auto; }
+                    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; vertical-align: middle; font-size: 20px; }
+                    th { background-color: #f2f2f2; font-size: 18px; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1>Item Category List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+
+document.addEventListener('DOMContentLoaded', function () { 
+    // Open modal when "Add Item Store" button is clicked
+    document.querySelector('.add-ItemStore').addEventListener('click', function () {
+        const modal = document.getElementById('addItemStoreModal');
+        modal.style.display = 'flex';
+    });
+
+    // Close modal when the close button is clicked
+    document.getElementById('closeItemStoreModal').addEventListener('click', function () {
+        const modal = document.getElementById('addItemStoreModal');
+        const inputs = modal.querySelectorAll('input, textarea, select');
+    inputs.forEach(input => {
+        if (input.type === 'checkbox' || input.type === 'radio') {
+            input.checked = false; // Uncheck checkboxes and radio buttons
+        } else {
+            input.value = ''; // Clear text, number, email, textarea, etc.
+        }
+    });
+        modal.style.display = 'none';
+        document.getElementById('ItemStoreForm').reset();
+    
+    // Hide validation error messages
+    document.querySelectorAll('#ItemStoreForm small').forEach(error => {
+        error.style.display = 'none';
+    });
+    });
+
+    // Get input fields and error messages
+    const itemStoreNameInput = document.getElementById('ItemStoreName');
+    const itemStockCodeInput = document.getElementById('ItemStockCode');
+    const itemStoreNameError = document.getElementById('ItemStoreNameError');
+    const itemStockCodeError = document.getElementById('ItemStockCodeError');
+
+    // Live validation for Item Store Name
+    itemStoreNameInput.addEventListener('input', function () {
+        if (!itemStoreNameInput.value.trim()) {
+            itemStoreNameError.style.display = 'block';
+        } else {
+            itemStoreNameError.style.display = 'none';
+        }
+    });
+
+    // Live validation for Item Stock Code
+    itemStockCodeInput.addEventListener('input', function () {
+        if (!itemStockCodeInput.value.trim()) {
+            itemStockCodeError.style.display = 'block';
+        } else {
+            itemStockCodeError.style.display = 'none';
+        }
+    });
+
+    // Validate required fields before saving
+    document.getElementById('saveItemStore').addEventListener('click', function () {
+        let isValid = true;
+
+        // Validate Item Store Name
+        if (!itemStoreNameInput.value.trim()) {
+            itemStoreNameError.style.display = 'block';
+            isValid = false;
+        } else {
+            itemStoreNameError.style.display = 'none';
+        }
+
+        // Validate Item Stock Code
+        if (!itemStockCodeInput.value.trim()) {
+            itemStockCodeError.style.display = 'block';
+            isValid = false;
+        } else {
+            itemStockCodeError.style.display = 'none';
+        }
+
+        // If all fields are valid, submit the form
+        if (isValid) {
+            const form = document.getElementById('ItemStoreForm');
+            const formData = new FormData(form);
+
+            fetch('/add_item_store/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const modal = document.getElementById('addItemStoreModal');
+                        modal.style.display = 'none';
+                        localStorage.setItem("activeDuringReload", "ItemStore-box");
+                        location.reload(); // Reload the page to show the updated data
+                    } else {
+                        alert('Failed to add item store: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adding item store:', error);
+                });
+        }
+    });
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Open Edit Modal and Populate Data
+    function openEditModal(iconElement) {
+        const storeId = iconElement.getAttribute('data-id');
+        const modal = document.getElementById('editItemStoreModal');
+
+        fetch(`/get_item_store/${storeId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    modal.querySelector('#editItemStoreId').value = data.store.id;
+                    modal.querySelector('#editItemStoreName').value = data.store.item_store_name;
+                    modal.querySelector('#editItemStockCode').value = data.store.item_stock_code;
+                    modal.querySelector('#editDescription').value = data.store.description || '';
+
+                    modal.style.display = 'flex';
+                } else {
+                    alert('Failed to fetch item store details.');
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching item store:', error);
+            });
+    }
+
+    // Attach click event to all edit icons
+    document.querySelectorAll('.fa-edit.action-icon').forEach(editBtn => {
+        editBtn.addEventListener('click', function () {
+            openEditModal(this);
+        });
+    });
+
+    // Close Modal
+    document.getElementById('closeEditItemStoreModal').addEventListener('click', function () {
+        document.getElementById('editItemStoreModal').style.display = 'none';
+    });
+
+    // Validate required fields
+    function validateFields() {
+        let isValid = true;
+        const fields = [
+            { id: 'editItemStoreName', errorId: 'editItemStoreNameError' },
+            { id: 'editItemStockCode', errorId: 'editItemStockCodeError' }
+        ];
+
+        fields.forEach(field => {
+            const input = document.getElementById(field.id);
+            const errorElement = document.getElementById(field.errorId);
+
+            if (!input.value.trim()) {
+                errorElement.style.display = 'block';
+                errorElement.textContent = 'Required';
+                isValid = false;
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+
+        return isValid;
+    }
+
+    // Live validation for required fields
+    document.querySelectorAll('#editItemStoreName, #editItemStockCode').forEach(input => {
+        input.addEventListener('input', function () {
+            const errorElement = document.getElementById(this.id + 'Error');
+            if (!this.value.trim()) {
+                errorElement.style.display = 'block';
+                errorElement.textContent = 'Required';
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+    });
+
+    // Save Edited Item Store
+    document.getElementById('saveEditedItemStore').addEventListener('click', function () {
+    if (!validateFields()) return;
+
+    const storeId = document.getElementById('editItemStoreId').value; // Get the correct ID
+    const formData = new FormData();
+    formData.append('item_store_name', document.getElementById('editItemStoreName').value);
+    formData.append('item_stock_code', document.getElementById('editItemStockCode').value);
+    formData.append('description', document.getElementById('editDescription').value);
+
+    fetch(`/update_item_store/${storeId}/`, {  // FIXED: Include store ID in the URL
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCSRFToken() }, // FIXED: Use a function to fetch CSRF token
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('editItemStoreModal').style.display = 'none';
+            localStorage.setItem("activeDuringReload", "ItemStore-box");
+            location.reload();
+        } else {
+            alert('Failed to update item store: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error updating item store:', error);
+            });
+    });
+
+    function getCSRFToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+});
+
+document.addEventListener("DOMContentLoaded", function () {
+    const tableBody = document.getElementById("ItemStoretableBody");
+    const rows = tableBody.getElementsByTagName("tr");
+    const prevBtn = document.getElementById("ItemStoreprev");
+    const nextBtn = document.getElementById("ItemStorenext");
+    const currentPageBtn = document.getElementById("ItemStorecurrentPage");
+
+    let currentPage = 1;
+    const rowsPerPage = 5;
+
+    function showPage(page) {
+        let start = (page - 1) * rowsPerPage;
+        let end = start + rowsPerPage;
+
+        // Hide all rows
+        for (let i = 0; i < rows.length; i++) {
+            rows[i].style.display = "none";
+        }
+
+        // Show only the required rows for the current page
+        for (let i = start; i < end && i < rows.length; i++) {
+            rows[i].style.display = "";
+        }
+
+        // Update pagination button state
+        currentPageBtn.textContent = page;
+        prevBtn.disabled = page === 1;
+        nextBtn.disabled = end >= rows.length;
+    }
+
+    function changePage(action) {
+        if (action === "next" && (currentPage * rowsPerPage) < rows.length) {
+            currentPage++;
+        } else if (action === "prev" && currentPage > 1) {
+            currentPage--;
+        }
+        showPage(currentPage);
+    }
+
+    // Event listeners for pagination buttons
+    prevBtn.addEventListener("click", () => changePage("prev"));
+    nextBtn.addEventListener("click", () => changePage("next"));
+
+    // Initialize the pagination on page load
+    showPage(currentPage);
+});
+
+function deleteItemStore(element) {
+    const storeId = element.getAttribute('datas-id'); // Get the ID of the record
+    if (confirm('Are you sure you want to delete this item store?')) {
+        fetch(`/delete-item-store/${storeId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}' // Ensure CSRF token is available
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove the row from the table
+                element.closest('tr').remove();
+                localStorage.setItem("activeDuringReload", "ItemStore-box");
+                location.reload();
+            } else {
+                alert('Failed to delete item store.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+}
+
+
+function filterItemStoreTable() {
+    const searchInput = document.getElementById('ItemStore-search').value.toLowerCase();
+    const table = document.getElementById('ItemStoreTable');
+    const rows = table.getElementsByTagName('tr');
+    let noRecords = true;  // Flag to check if any row is shown
+
+    // Reload the page if search input is empty
+    if (searchInput.trim() === "") {
+        localStorage.setItem("activeDuringReload", "ItemStore-box");
+        location.reload();  // Refresh the page
+        return;
+    }
+
+    for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        let showRow = false;
+
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(searchInput)) {
+                showRow = true;
+                break;
+            }
+        }
+
+        if (showRow) {
+            rows[i].style.display = '';
+            noRecords = false;
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+
+    // Show "No Records" if no rows are visible after filtering
+    const noRecordsRow = table.querySelector('tbody tr.no-records');
+    if (noRecords) {
+        if (!noRecordsRow) {
+            const emptyRow = document.createElement('tr');
+            emptyRow.classList.add('no-records');
+            emptyRow.innerHTML = '<td colspan="9" style="text-align: center;">No Records</td>';
+            table.querySelector('tbody').appendChild(emptyRow);
+        }
+    } else {
+        // Remove the "No Records" row if there are records visible
+        if (noRecordsRow) {
+            noRecordsRow.remove();
+        }
+    }
+}
+
+// Global variable to track the current sort state
+let currentItemStoreSort = {
+  column: null,
+  order: null, // 'asc' or 'default'
+};
+let originalItemStoreOrder = []; // To store the default table order
+
+// Function to sort the table
+function sortItemStoreTable(columnType, columnIndex) {
+  const table = document.getElementById("ItemStoretableBody");
+  const rows = Array.from(table.rows);
+
+  // Save the original table order if not already saved
+  if (originalItemStoreOrder.length === 0) {
+    originalItemStoreOrder = rows.slice();
+  }
+
+  // Get the current icon element
+  const iconId = `sort-icon-${columnType}`;
+  const icon = document.getElementById(iconId);
+
+  if (currentItemStoreSort.column !== columnType || currentItemStoreSort.order === "default") {
+    // Sort the rows in ascending order (Oldest First)
+    rows.sort((a, b) => {
+      let valA = a.cells[columnIndex - 1].textContent.trim().toLowerCase();
+      let valB = b.cells[columnIndex - 1].textContent.trim().toLowerCase();
+
+      return valB < valA ? -1 : valB > valA ? 1 : 0;
+    });
+
+    // Update the sort state
+    currentItemStoreSort = { column: columnType, order: "asc" };
+
+    // Update the icon to Upward Arrow
+    resetItemStoreSortIcons();
+    icon.className = "fa fa-caret-up";
+  } else {
+    // Restore the table to its original order (Latest First)
+    rows.length = 0;
+    rows.push(...originalItemStoreOrder);
+
+    // Update the sort state
+    currentItemStoreSort = { column: columnType, order: "default" };
+
+    // Update the icon to Default (Down Arrow)
+    resetItemStoreSortIcons();
+    icon.className = "fa fa-caret-down";
+  }
+
+  // Re-append rows in sorted/default order
+  table.innerHTML = "";
+  rows.forEach(row => table.appendChild(row));
+}
+
+// Function to reset all sort icons to default
+function resetItemStoreSortIcons() {
+  const icons = document.querySelectorAll("i[id^='sort-icon-']");
+  icons.forEach(icon => (icon.className = "fa fa-caret-down"));
+}
+
+
+
+// Function to download the Item Store table as a PDF file
+// Function to download the Item Store table as a PDF file
+function downloadItemStorePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Add title to the PDF
+    doc.text("Item Store List", 105, 15, { align: "center" });
+
+    // Extract all rows from the table (including paginated rows)
+    const table = document.getElementById("ItemStoreTable");
+    const rows = [...table.rows];
+    const data = rows.map(row => [...row.cells].map(cell => cell.innerText));
+
+    // Create a table in the PDF
+    doc.autoTable({
+        head: [data[0]], // Header row
+        body: data.slice(1), // Data rows
+        startY: 25,
+        columnStyles: {
+            2: { cellWidth: 0 }, // Hide the "Action" column
+        },
+        didParseCell: function (data) {
+            if (data.column.index === 2) {
+                data.cell.text = ""; // Clear "Action" column text
+            }
+        },
+    });
+
+    // Save the PDF
+    doc.save("Item_Store_List.pdf");
+}
+
+// Function to download the Item Store table as an Excel file
+function downloadItemStoreExcel() {
+    const table = document.getElementById("ItemStoreTable");
+    const workbook = XLSX.utils.book_new();
+
+    // Extract all rows from the table (including paginated rows)
+    const rows = [...table.rows];
+    const data = rows.map(row => [...row.cells].slice(0, -1).map(cell => cell.innerText)); // Exclude "Action" column
+
+    // Create a worksheet from the extracted data
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+    // Auto-adjust column widths
+    const colWidths = data[0].map((_, i) =>
+        Math.max(...data.map(row => row[i]?.toString().length || 0)) + 2
+    );
+    worksheet["!cols"] = colWidths.map(width => ({ wch: width }));
+
+    // Add the worksheet to the workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Item Store List");
+
+    // Save the Excel file
+    XLSX.writeFile(workbook, "Item_Store_List.xlsx");
+}
+
+// Function to print the Item Store table in a new window
+function printItemStoreTable() {
+    const originalTable = document.getElementById("ItemStoreTable");
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse";
+    printTable.style.width = "100%";
+    
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="text-align: left; padding: 10px; font-size: 20px;">Item Store Name</th>
+                <th style="text-align: left; padding: 10px; font-size: 20px;">Item Stock Code</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[0].innerText.trim()}</td>
+                            <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[1].innerText.trim()}</td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="2" style="text-align: center; padding: 12px; font-size: 20px; color: #555; background-color: #f9f9f9;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+    
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Item Store List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 10px; font-size: 20px; } /* Increased font size */
+                    th { background-color: #f2f2f2; text-align: left; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1 style="text-align: center; ">Item Store List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Open modal when "Add Item Supplier" button is clicked
+    document.querySelector('.add-ItemSupplier').addEventListener('click', function () {
+        document.getElementById('addItemSupplierModal').style.display = 'flex';
+    });
+
+    // Close modal when the close button is clicked
+    document.getElementById('closeItemSupplierModal').addEventListener('click', function () {
+    // Hide the modal
+    document.getElementById('addItemSupplierModal').style.display = 'none';
+    
+    // Reset the form fields
+    document.getElementById('ItemSupplierForm').reset();
+    
+    // Hide validation error messages
+    document.querySelectorAll('#ItemSupplierForm small').forEach(error => {
+        error.style.display = 'none';
+    });
+});
+
+    // Get input fields and error messages
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const emailInput = document.getElementById('email');
+    const contactPersonNameInput = document.getElementById('ContactPersonName');
+    const contactPersonPhoneInput = document.getElementById('ContactPersonPhone');
+    const contactPersonEmailInput = document.getElementById('ContactPersonEmail');
+    const addressInput = document.getElementById('address');
+
+    const nameError = document.getElementById('nameError');
+    const phoneError = document.getElementById('phoneError');
+    const emailError = document.getElementById('emailError');
+    const contactPersonNameError = document.getElementById('ContactPersonNameError');
+    const contactPersonPhoneError = document.getElementById('ContactPersonPhoneError');
+    const contactPersonEmailError = document.getElementById('ContactPersonEmailError');
+    const addressError = document.getElementById('addressError');
+
+    // Live validation function
+    function validateField(input, errorElement, regex, errorMessage) {
+        input.addEventListener('input', function () {
+            if (!regex.test(input.value.trim())) {
+                errorElement.style.display = 'block';
+                errorElement.innerText = errorMessage;
+            } else {
+                errorElement.style.display = 'none';
+            }
+        });
+    }
+
+    // Apply live validation
+    validateField(nameInput, nameError, /^[A-Za-z\s]+$/, "Enter name in alphabets");
+    validateField(phoneInput, phoneError, /^\d{10}$/, "Enter a valid 10-digit phone number");
+    validateField(emailInput, emailError, /^\S+@\S+\.\S+$/, "Enter a valid email address");
+    validateField(contactPersonNameInput, contactPersonNameError, /^[A-Za-z\s]+$/, "Enter name in alphabets");
+    validateField(contactPersonPhoneInput, contactPersonPhoneError, /^\d{10}$/, "Enter a valid 10-digit phone number");
+    validateField(contactPersonEmailInput, contactPersonEmailError, /^\S+@\S+\.\S+$/, "Enter a valid email address");
+
+    // Address validation (cannot be empty)
+    addressInput.addEventListener('input', function () {
+        if (addressInput.value.trim() === "") {
+            addressError.style.display = 'block';
+            addressError.innerText = "Address required";
+        } else {
+            addressError.style.display = 'none';
+        }
+    });
+
+    // Save button click event
+    document.getElementById('saveItemSupplier').addEventListener('click', function () {
+        let isValid = true;
+
+        // Validate fields before submission
+        if (!/^[A-Za-z\s]+$/.test(nameInput.value.trim())) {
+            nameError.style.display = 'block';
+            nameError.innerText = "Enter name in alphabets";
+            isValid = false;
+        } else {
+            nameError.style.display = 'none';
+        }
+
+        if (!/^\d{10}$/.test(phoneInput.value.trim())) {
+            phoneError.style.display = 'block';
+            isValid = false;
+        } else {
+            phoneError.style.display = 'none';
+        }
+
+        if (!/^\S+@\S+\.\S+$/.test(emailInput.value.trim())) {
+            emailError.style.display = 'block';
+            isValid = false;
+        } else {
+            emailError.style.display = 'none';
+        }
+
+        if (!/^[A-Za-z\s]+$/.test(contactPersonNameInput.value.trim())) {
+            contactPersonNameError.style.display = 'block';
+            contactPersonNameError.innerText = "Enter name in alphabets";
+            isValid = false;
+        } else {
+            contactPersonNameError.style.display = 'none';
+        }
+
+        if (!/^\d{10}$/.test(contactPersonPhoneInput.value.trim())) {
+            contactPersonPhoneError.style.display = 'block';
+            isValid = false;
+        } else {
+            contactPersonPhoneError.style.display = 'none';
+        }
+
+        if (!/^\S+@\S+\.\S+$/.test(contactPersonEmailInput.value.trim())) {
+            contactPersonEmailError.style.display = 'block';
+            isValid = false;
+        } else {
+            contactPersonEmailError.style.display = 'none';
+        }
+
+        if (addressInput.value.trim() === "") {
+            addressError.style.display = 'block';
+            addressError.innerText = "Address required";
+            isValid = false;
+        } else {
+            addressError.style.display = 'none';
+        }
+
+        // If all fields are valid, submit the form via AJAX
+        if (isValid) {
+            const form = document.getElementById('ItemSupplierForm');
+            const formData = new FormData(form);
+
+            fetch('/add_item_supplier/', {
+                method: 'POST',
+                headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('addItemSupplierModal').style.display = 'none';
+                        localStorage.setItem("activeDuringReload", "ItemSupplier-box");
+                        location.reload();
+                        // Reload the page to reflect the changes
+                    } else {
+                        alert('Failed to add item supplier: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error adding item supplier:', error);
+                });
+        }
+    });
+});
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    // Open Edit Modal and Populate Data
+    function openEditModal(iconElement) {
+        const supplierId = iconElement.getAttribute('datas-id');
+        const modal = document.getElementById('editItemSupplierModal');
+
+        fetch(`/get_item_supplier/${supplierId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    modal.querySelector('#editItemSupplierId').value = data.supplier.id;
+                    modal.querySelector('#editname').value = data.supplier.name;
+                    modal.querySelector('#editphone').value = data.supplier.phone;
+                    modal.querySelector('#editemail').value = data.supplier.email;
+                    modal.querySelector('#editContactPersonName').value = data.supplier.contact_person_name;
+                    modal.querySelector('#editaddress').value = data.supplier.address;
+                    modal.querySelector('#editContactPersonPhone').value = data.supplier.contact_person_phone;
+                    modal.querySelector('#editContactPersonEmail').value = data.supplier.contact_person_email;
+                    modal.querySelector('#editdescription').value = data.supplier.description || '';
+
+                    modal.style.display = 'flex';
+                } else {
+                    alert('Failed to fetch item supplier details.');
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching item supplier:', error);
+            });
+    }
+
+    // Attach click event to all edit icons
+    document.querySelectorAll('.fa-edit.action-icon').forEach(editBtn => {
+        editBtn.addEventListener('click', function () {
+            openEditModal(this);
+        });
+    });
+
+    // Close Modal
+    document.getElementById('closeeditItemSupplierModal').addEventListener('click', function () {
+        document.getElementById('editItemSupplierModal').style.display = 'none';
+        
+    });
+
+    // Validation functions
+    function validateName(nameInput, errorElement) {
+        const namePattern = /^[A-Za-z\s]+$/;
+        if (!namePattern.test(nameInput.value.trim())) {
+            errorElement.style.display = 'block';
+            return false;
+        } else {
+            errorElement.style.display = 'none';
+            return true;
+        }
+    }
+
+    function validatePhone(phoneInput, errorElement) {
+        if (!/^\d{10}$/.test(phoneInput.value.trim())) {
+            errorElement.style.display = 'block';
+            return false;
+        } else {
+            errorElement.style.display = 'none';
+            return true;
+        }
+    }
+
+    function validateEmail(emailInput, errorElement) {
+        const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        if (!emailPattern.test(emailInput.value.trim())) {
+            errorElement.style.display = 'block';
+            return false;
+        } else {
+            errorElement.style.display = 'none';
+            return true;
+        }
+    }
+
+    function validateRequired(input, errorElement) {
+        if (!input.value.trim()) {
+            errorElement.style.display = 'block';
+            return false;
+        } else {
+            errorElement.style.display = 'none';
+            return true;
+        }
+    }
+
+    function validateFields() {
+        let isValid = true;
+
+        isValid &= validateName(document.getElementById('editname'), document.getElementById('editnameError'));
+        isValid &= validatePhone(document.getElementById('editphone'), document.getElementById('editphoneError'));
+        isValid &= validateEmail(document.getElementById('editemail'), document.getElementById('editemailError'));
+        isValid &= validateName(document.getElementById('editContactPersonName'), document.getElementById('editContactPersonNameError'));
+        isValid &= validatePhone(document.getElementById('editContactPersonPhone'), document.getElementById('editContactPersonPhoneError'));
+        isValid &= validateEmail(document.getElementById('editContactPersonEmail'), document.getElementById('editContactPersonEmailError'));
+        isValid &= validateRequired(document.getElementById('editaddress'), document.getElementById('editaddressError'));
+
+        return isValid;
+    }
+
+    // Live validation
+    document.getElementById('editname').addEventListener('input', () => validateName(editname, editnameError));
+    document.getElementById('editphone').addEventListener('input', () => validatePhone(editphone, editphoneError));
+    document.getElementById('editemail').addEventListener('input', () => validateEmail(editemail, editemailError));
+    document.getElementById('editContactPersonName').addEventListener('input', () => validateName(editContactPersonName, editContactPersonNameError));
+    document.getElementById('editContactPersonPhone').addEventListener('input', () => validatePhone(editContactPersonPhone, editContactPersonPhoneError));
+    document.getElementById('editContactPersonEmail').addEventListener('input', () => validateEmail(editContactPersonEmail, editContactPersonEmailError));
+    document.getElementById('editaddress').addEventListener('input', () => validateRequired(editaddress, editaddressError));
+
+    // Save Edited Item Supplier
+    document.getElementById('saveeditItemSupplier').addEventListener('click', function () {
+        if (!validateFields()) return;
+
+        const supplierId = document.getElementById('editItemSupplierId').value;
+        const formData = new FormData(document.getElementById('editItemSupplierForm'));
+
+        fetch(`/update_item_supplier/${supplierId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCSRFToken() },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editItemSupplierModal').style.display = 'none';
+                localStorage.setItem("activeDuringReload", "ItemSupplier-box");
+                location.reload();
+            } else {
+                alert('Failed to update item supplier: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error updating item supplier:', error);
+        });
+    });
+
+    function getCSRFToken() {
+        return document.querySelector('[name=csrfmiddlewaretoken]').value;
+    }
+});
+
+function deleteItemSupplier(element) {
+    const supplierId = element.getAttribute('data-id'); // Get the ID of the supplier
+    if (confirm('Are you sure you want to delete this item supplier?')) {
+        fetch(`/delete-item-supplier/${supplierId}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}' // Ensure CSRF token is available
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove the row from the table
+                element.closest('tr').remove();
+                localStorage.setItem("activeDuringReload", "ItemSupplier-box");
+                location.reload();
+            } else {
+                alert('Failed to delete item supplier.');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const tableBody = document.getElementById("ItemSuppliertableBody");
+    const rows = tableBody.getElementsByTagName("tr");
+    const prevBtn = document.getElementById("ItemSupplierprev");
+    const nextBtn = document.getElementById("ItemSuppliernext");
+    const currentPageBtn = document.getElementById("ItemSuppliercurrentPage");
+    
+    let currentPage = 1;
+    const rowsPerPage = 5;
+
+    function showPage(page) {
+        let start = (page - 1) * rowsPerPage;
+        let end = start + rowsPerPage;
+
+        // Hide all rows
+        for (let i = 0; i < rows.length; i++) {
+            rows[i].style.display = "none";
+        }
+
+        // Show only the required rows for the current page
+        for (let i = start; i < end && i < rows.length; i++) {
+            rows[i].style.display = "";
+        }
+
+        // Update pagination button state
+        currentPageBtn.textContent = page;
+        prevBtn.disabled = page === 1;
+        nextBtn.disabled = end >= rows.length;
+    }
+
+    function changePage(action) {
+        if (action === "next" && (currentPage * rowsPerPage) < rows.length) {
+            currentPage++;
+        } else if (action === "prev" && currentPage > 1) {
+            currentPage--;
+        }
+        showPage(currentPage);
+    }
+
+    // Event listeners for pagination buttons
+    prevBtn.addEventListener("click", () => changePage("prev"));
+    nextBtn.addEventListener("click", () => changePage("next"));
+
+    // Initialize the pagination on page load
+    showPage(currentPage);
+});
+
+
+function filterItemSupplierTable() {
+    const searchInput = document.getElementById('ItemSupplier-search').value.toLowerCase();
+    const table = document.getElementById('ItemSupplierTable');
+    const rows = table.getElementsByTagName('tr');
+    let noRecords = true;  // Flag to check if any row is shown
+
+    // Reload the page if search input is empty
+    if (searchInput.trim() === "") {
+        localStorage.setItem("activeDuringReload", "ItemSupplier-box");
+        location.reload();  // Refresh the page
+        return;
+    }
+
+    for (let i = 1; i < rows.length; i++) {
+        const cells = rows[i].getElementsByTagName('td');
+        let showRow = false;
+
+        for (let j = 0; j < cells.length; j++) {
+            if (cells[j].innerText.toLowerCase().includes(searchInput)) {
+                showRow = true;
+                break;
+            }
+        }
+
+        if (showRow) {
+            rows[i].style.display = '';
+            noRecords = false;
+        } else {
+            rows[i].style.display = 'none';
+        }
+    }
+
+    // Show "No Records" if no rows are visible after filtering
+    const noRecordsRow = table.querySelector('tbody tr.no-records');
+    if (noRecords) {
+        if (!noRecordsRow) {
+            const emptyRow = document.createElement('tr');
+            emptyRow.classList.add('no-records');
+            emptyRow.innerHTML = '<td colspan="9" style="text-align: center;">No Records</td>';
+            table.querySelector('tbody').appendChild(emptyRow);
+        }
+    } else {
+        // Remove the "No Records" row if there are records visible
+        if (noRecordsRow) {
+            noRecordsRow.remove();
+        }
+    }
+}
+
+
+// Global variable to track the current sort state
+let currentItemSupplierSortState = {
+  column: null,
+  order: null, // 'asc' or 'default'
+};
+let originalItemSupplierOrder = []; // Stores the default table order
+
+// Function to sort the Item Supplier table
+function sortItemSupplierTable(columnType, columnIndex) {
+  const table = document.getElementById("ItemSuppliertableBody");
+  const rows = Array.from(table.rows);
+
+  // Save the original table order if not already saved
+  if (originalItemSupplierOrder.length === 0) {
+    originalItemSupplierOrder = rows.slice();
+  }
+
+  // Get the current icon element
+  const iconId = `sort-icon-${columnType}`;
+  const icon = document.getElementById(iconId);
+
+  if (currentItemSupplierSortState.column !== columnType || currentItemSupplierSortState.order === "default") {
+    // Sort the rows in ascending order
+    rows.sort((a, b) => {
+      let valA = a.cells[columnIndex - 1].textContent.trim().toLowerCase();
+      let valB = b.cells[columnIndex - 1].textContent.trim().toLowerCase();
+      
+      return valB.localeCompare(valA);
+    });
+
+    // Update the sort state
+    currentItemSupplierSortState = { column: columnType, order: "asc" };
+
+    // Update the icon
+    resetSortIcons();
+    icon.className = "fa fa-caret-up"; // Upward arrow for ascending order
+  } else {
+    // Restore the table to its original order
+    rows.length = 0;
+    rows.push(...originalItemSupplierOrder);
+
+    // Update the sort state
+    currentItemSupplierSortState = { column: columnType, order: "default" };
+
+    // Reset the icon
+    resetSortIcons();
+    icon.className = "fa fa-caret-down"; // Downward arrow for default
+  }
+
+  // Re-append rows in sorted/default order
+  table.innerHTML = "";
+  rows.forEach(row => table.appendChild(row));
+}
+
+// Function to reset all sort icons to default
+function resetSortIcons() {
+  const icons = document.querySelectorAll("i[id^='sort-icon']");
+  icons.forEach(icon => (icon.className = "fa fa-caret-down"));
+}
+
+
+
+function downloadItemSupplierPDF() {
+    fetch('/get_all_item_suppliers/')  // Ensure this endpoint returns all data
+        .then(response => response.json())
+        .then(data => {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Title Styling
+            doc.setFontSize(16);
+            doc.setFont("helvetica", "bold");
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const titleText = "Item Supplier List";
+            const textWidth = doc.getTextWidth(titleText);
+            const centerX = (pageWidth - textWidth) / 2;
+            doc.text(titleText, centerX, 15);  // Center the title
+
+            const tableData = [];
+            const tableHeaders = ["Item Supplier", "Contact Person", "Address"];
+
+            data.forEach((supplier) => {
+                tableData.push([
+                    ` Name: ${supplier.name}\n Phone: ${supplier.phone}\n Email: ${supplier.email}`,
+                    ` Name: ${supplier.contact_person_name}\n Phone: ${supplier.contact_person_phone}\n Email: ${supplier.contact_person_email}`,
+                    `${supplier.address}`,
+                ]);
+            });
+
+            doc.autoTable({
+                head: [tableHeaders],
+                body: tableData,
+                startY: 25,
+                styles: { fontSize: 10, cellPadding: 4, valign: "middle" },
+
+                // Header Styling
+                headStyles: {
+                    fillColor: [46, 117, 182], // Blue header
+                    textColor: [255, 255, 255], // White text
+                    fontStyle: "bold",
+                    halign: "left",
+                },
+
+                // Body Styling
+                alternateRowStyles: { fillColor: [242, 242, 242] }, // Light gray for even rows
+                rowStyles: { textColor: [0, 0, 0] }, // Black text
+                columnStyles: {
+                    0: { halign: "left" }, // Align first column left
+                    1: { halign: "left" }, // Align second column left
+                    2: { halign: "left" }, // Align third column left
+                },
+            });
+
+            doc.save("Item_Supplier_List.pdf");
+        })
+        .catch((error) => console.error("Error fetching data:", error));
+}
+
+
+
+
+
+function downloadItemSupplierExcel() {
+    const workbook = XLSX.utils.book_new();
+
+    // Define the custom header structure
+    const data = [
+        ["Item Supplier", "", "", "Contact Person", "", "", "Address"],  // Main headers
+        ["Name", "Phone", "Email", "Name", "Phone", "Email", ""]        // Subheaders
+    ];
+
+    // Ensure DataTable API is initialized
+    const table = $("#ItemSupplierTable").DataTable();
+    if (!table) {
+        alert("Error: Item Supplier table not found!");
+        return;
+    }
+
+    // Get all data, including non-visible paginated data
+    const allData = table.rows().data().toArray();
+    let validDataFound = false;
+
+    allData.forEach(row => {
+        // Extract and properly split multi-line text
+        const supplierData = $("<div>").html(row[0]).text().split("\n").map(text => text.trim());
+        const contactPersonData = $("<div>").html(row[1]).text().split("\n").map(text => text.trim());
+        const address = $("<div>").html(row[2]).text().trim();
+
+        // Ensure correct data mapping
+        if (supplierData.length >= 3 && contactPersonData.length >= 3) {
+            data.push([
+                supplierData[0],  // Supplier Name
+                supplierData[1],  // Supplier Phone
+                supplierData[2],  // Supplier Email
+                contactPersonData[0], // Contact Person Name
+                contactPersonData[1], // Contact Person Phone
+                contactPersonData[2], // Contact Person Email
+                address // Address
+            ]);
+            validDataFound = true;
+        } else {
+            console.warn("Skipping row due to missing data:", supplierData, contactPersonData, address);
+        }
+    });
+
+    if (!validDataFound) {
+        alert("No valid data found in the table.");
+        return;
+    }
+
+    // Convert data to worksheet
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+    // Merge headers for formatting
+    worksheet["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } }, // Merge "Item Supplier"
+        { s: { r: 0, c: 3 }, e: { r: 0, c: 5 } }  // Merge "Contact Person"
+    ];
+
+    // Set column widths dynamically for readability
+    worksheet["!cols"] = [
+        { wch: 20 }, { wch: 15 }, { wch: 25 }, // Item Supplier (Name, Phone, Email)
+        { wch: 20 }, { wch: 15 }, { wch: 25 }, // Contact Person (Name, Phone, Email)
+        { wch: 30 }  // Address
+    ];
+
+    // Append worksheet to workbook and download
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Item Supplier List");
+    XLSX.writeFile(workbook, "Item_Supplier_List.xlsx");
+}
+
+
+
+
+
+function printItemSupplierTable() {
+    const originalTable = document.getElementById("ItemSupplierTable");
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse";
+    printTable.style.width = "100%";
+
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="text-align: left; padding: 8px; font-size: 20px;">Item Supplier</th>
+                <th style="text-align: left; padding: 8px; font-size: 20px;">Contact Person</th>
+                <th style="text-align: left; padding: 8px; font-size: 20px;">Address</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 8px; border: 1px solid #ddd; font-size: 20px;">${cells[0].innerHTML}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; font-size: 20px;">${cells[1].innerHTML}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; font-size: 20px;">${cells[2].innerHTML}</td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="3" style="text-align: center; padding: 10px; font-size: 20px; color: #555; background-color: #f9f9f9;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Item Supplier List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 8px; font-size: 20px; } /* Increased font size */
+                    th { background-color: #f2f2f2; text-align: left; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1 style="text-align: center;">Item Supplier List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+
+
+    </script>
+      
+{% endblock content %}

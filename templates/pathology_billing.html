@@ -1,0 +1,594 @@
+{% extends template_name %}
+{% block content %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Include jsPDF and autoTable -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+</script> 
+<style>
+     body {
+        overscroll-behavior: none;
+        font-family: Arial, sans-serif;
+    }
+    /* #exportExcel, #exportPdf, #printTable{
+        color: black;
+    } */
+    .card {
+        box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+        border-radius: 8px;
+    }
+    .pagination-controls {
+        margin-right: 20px;
+    }
+    .pagination {
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 0;
+    }
+    .pagination .page-item {
+        margin: 0 2px;
+    }
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.8rem;
+    }
+    /* Table Styling */
+    #billTable {
+        width: 100% ;
+        border-collapse: collapse;
+    }
+    #billTable th, #billTable td {
+        padding: 8px;
+        text-align: left;
+        white-space: nowrap;
+    }
+    #billTable th {
+        background-color: #f4f4f4;
+    }
+    .pagination1 {
+        display: flex;
+        justify-content: right;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+    }
+    .page-item1 {
+        border-radius: 5px;
+    }
+    .page-item1.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+    .page-item1 a {
+        padding: 8px 8px;
+        color:#848484;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    .page-item1 a:focus {
+        outline: none;
+    }
+    .page-item1 i {
+        font-size: 17px;
+    }
+    /* Remove dots */
+    .page-item1 .bi {
+        display: inline-block;
+        margin: 0;
+    }
+    .page-number1{
+            background-color: #848484;
+            color: white;
+            padding-top: 3px;
+            padding-bottom: 3px;
+            border-radius: 2px;
+    }
+    #pagination-dropdown {
+        padding: 4px;
+        border-radius: 6px;
+        background-color: #f8f9fa;
+        color: #333;
+        font-size: 14px;
+        cursor: pointer;
+        outline: none;
+        transition: all 0.3s ease-in-out;
+    }
+    /* Style for the dropdown options */
+    #pagination-dropdown option {
+        padding: 10px;
+        font-size: 14px;
+        background-color: white;
+    }
+    #billTable th {
+        user-select: none;
+        background-color: #f4f4f4;
+        border-bottom: 2px solid rgb(218, 218, 218);
+    }
+    #billTable td {
+        border-bottom: 1px solid rgb(223, 223, 223);
+    }
+    #billTable th i {
+        cursor: pointer;
+    }
+    #billTable thead i {
+        color: #a5a5a5;
+    }
+    @media (max-width: 576px) {
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+     /* Smaller font sizes and padding for medium screens */
+     @media (max-width: 767.9px) {
+        #billTable th, #billTable td {
+            font-size: 12px;
+            padding: 8px;
+            white-space: nowrap;
+        }
+        #billTable {
+            width: 100%;
+        }
+        .card-header h5 {
+            font-size: medium;
+        }
+        #add-patient-btn {
+            font-size: small;
+        }
+        .pagination-controls {
+            margin-top: 15px;
+        }
+    }
+    /* Even smaller font sizes for very small screens */
+    @media (max-width: 480px) {
+        #billTable th, #billTable td {
+            font-size: 10px;
+            padding: 6px;
+            white-space: nowrap;
+        }
+    }
+    @media (max-width: 1199.9) and (min-width: 768px){
+        #billTable th, #billTable td {
+            font-size: 14px;
+            padding: 6px;
+            white-space: nowrap;
+        }
+    }
+    @media (min-width: 1200px){
+        #billTable th, #billTable td {
+            font-size: 14px;
+            white-space: nowrap;
+        }
+    }
+    @media (min-width: 1200px){
+        #billTable th {
+            padding: 3px;
+        }
+    }
+    @media (min-width: 576px) and (max-width: 767.9px) {
+        #search-div {
+            max-width: 300px;
+        }
+    }
+    @media (min-width: 768px) and (max-width: 900px) {
+        #search-div {
+            max-width: 400px;
+        }
+    }
+    @media (min-width: 900.1px) {
+        #search-div {
+            max-width: 350px;
+        }
+    }
+    @media (min-width: 1200px) {
+        #search-div {
+            max-width: 450px;
+        }
+    }
+</style>
+<div class="container-fluid">
+    <div class="card mt-5">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: white; border: none;">
+            <h5 class="mb-2 mt-2">Pathology Billing</h5>
+            <button class="btn text-light btn-sm d-flex align-items-center pe-3" 
+            style="background-color: #0d6efd; border-color: #0d6efd; font-weight: 700;border-radius: 6px;" id="add-patient-btn"><a href="{% url 'pathology_billing_add_patient' %}"><i class="bi bi-plus" style="font-size: 1.2rem; font-weight: 900;"></i> Add Patient</a></button>
+        </div>
+        <div class="card-header m-3" style="border: none; box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2); border-radius: 5px;">
+            <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between">
+                <!-- Search Bar: Full Width on Small Screens, Fixed Width on Larger Screens -->
+                <div class="w-100 mb-2 mb-sm-0" id="search-div">
+                    <input type="text" class="form-control" id="searchBar" placeholder="Search...">
+                </div>
+        
+                <!-- Icons and Dropdown: Centered on Small Screens, Right-Aligned on Larger Screens -->
+                <div class="d-flex justify-content-center justify-content-sm-end flex-wrap">
+                    <select id="pagination-dropdown" name="records_per_page" class="me-2">
+                        <option value="50" {% if records_per_page|stringformat:"s" == "50" %}selected{% endif %}>50</option>
+                        <option value="100" {% if records_per_page|stringformat:"s" == "100" %}selected{% endif %}>100</option>
+                        <option value="all" {% if request.GET.records_per_page == "all" %}selected{% endif %}>All</option>
+                    </select>
+                    <button class="btn" id="exportPdf">
+                        <i class="fa fa-file-pdf icon-large" style="color: #333333;"></i>
+                    </button>
+                    <button class="btn" id="exportExcel">
+                        <i class="fa fa-file-excel icon-large" style="color: #333333;"></i>
+                    </button>
+                    <button class="btn" id="printTable">
+                        <i class="fa fa-print icon-large" style="color: #333333;"></i>
+                    </button>
+                </div>
+            </div>
+        </div>        
+        <div class="table-responsive m-3">
+            <table id="billTable">
+                <thead>
+                    <tr style="height: 50px;">
+                        <th>Bill No <i class="fa fa-caret-down" data-column="0" data-order="normal"></i></th>
+                        <th>Case ID <i class="fa fa-caret-down" data-column="1" data-order="normal"></i></th>
+                        <th>Reporting Date <i class="fa fa-caret-down" data-column="2" data-order="normal"></i></th>
+                        <th>Patient Name <i class="fa fa-caret-down" data-column="3" data-order="normal"></i></th>
+                        <th>Doctor <i class="fa fa-caret-down" data-column="4" data-order="normal"></i></th>
+                        <th>Previous Report Value <i class="fa fa-caret-down" data-column="5" data-order="normal"></i></th>
+                        <th>Discount <i class="fa fa-caret-down" data-column="6" data-order="normal"></i></th>
+                        <th>Amount <i class="fa fa-caret-down" data-column="7" data-order="normal"></i></th>
+                        <th>Paid Amount <i class="fa fa-caret-down" data-column="8" data-order="normal"></i></th>
+                        <th>Balance Amount <i class="fa fa-caret-down" data-column="9" data-order="normal"></i></th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if  pathologyTest %}
+                        {% for p in pathologyTest %}
+                            <tr style="height: 50px;">
+                                <td>{{p.bill_no}}</td>
+                                <td>{{p.case_id}}</td>
+                                <td>{{ p.report_date|date:"Y-m-d" }}</td>
+                                <td>{{p.patient_details.name}}({{p.patient_details.id}})</td>
+                                <td>{{p.doctor.first_name}} {{p.doctor.last_name}}</td>
+                                {% if p.previous_report_value %}
+                                    <td>{{p.previous_report_value}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                                <td>{{p.discount_amount}}({{p.discount}}%)</td>
+                                <td>{{p.net_amount}}</td>
+                                <td>{{p.total_amount}}</td>
+                                <td>{{p.due_amount}}</td>
+                                <td>
+                                    <center>
+                                        <a href="{% url 'pathologyBillReport' p.bill_no %}" data-bs-toggle="tooltip" 
+                                            data-bs-placement="bottom" 
+                                            title="Bill Details">
+                                                <i class="fas fa-bars"></i>
+                                        </a>&nbsp;&nbsp;
+                                        <a href="{% url 'pathologyAddOrViewPayment' p.bill_no %}" data-bs-toggle="tooltip" 
+                                            data-bs-placement="bottom" 
+                                            title="Add / View Payment">
+                                                <i class="fa-solid fa-money-bill-wave"></i>
+                                        </a>
+                                    </center>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="11" style="text-align: center;" class="p-3">No billings found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="page-number">
+                Page {{ page_object.number }} of {{ page_object.paginator.num_pages }}
+            </div>
+
+            <div class="pagination-controls">
+                <nav aria-label="Page navigation">
+                    <div class="pagination1">
+                        {% if page_object.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.previous_page_number }}&records_per_page={{ records_per_page }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="page-number1">
+                            <span style="margin: 0px 10px;">{{ page_object.number }}</span>
+                        </div>
+                        
+                        {% if page_object.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_object.next_page_number }}&records_per_page={{ records_per_page }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>        
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.getElementById("pagination-dropdown").addEventListener("change", function() {
+         const selectedValue = this.value;
+         const url = new URL(window.location.href);
+         url.searchParams.set("records_per_page", selectedValue);
+         url.searchParams.set("page", 1); // Reset to first page when changing records per page
+         window.location.href = url.toString();
+     });
+</script>
+<script>
+    $(document).ready(function () {
+        let table = $("#billTable tbody");
+        let originalRows = table.find("tr").toArray(); // Store original order of rows
+
+        // Search Functionality
+        $("#searchBar").on("keyup", function () {
+            let searchText = $(this).val().toLowerCase();
+
+            $("#billTable tbody tr").filter(function () {
+                $(this).toggle($(this).text().toLowerCase().indexOf(searchText) > -1);
+            });
+
+            // Reset table if search is empty
+            if (searchText === "") {
+                table.empty().append(originalRows);
+            }
+        });
+
+        $("th i").on("click", function () {
+            let column = $(this).data("column");
+            let order = $(this).data("order") || "normal";
+
+            console.log("Clicked column:", column, "Order:", order); // Debugging log
+
+            let sortedRows = table.find("tr").toArray().sort(function (a, b) {
+                let valA = $(a).find("td").eq(column).text().trim();
+                let valB = $(b).find("td").eq(column).text().trim();
+
+                // Convert to numbers if both values are numeric
+                if ($.isNumeric(valA) && $.isNumeric(valB)) {
+                    valA = parseFloat(valA);
+                    valB = parseFloat(valB);
+                }
+
+                return order === "desc" ? (valA < valB ? 1 : -1) : (valA > valB ? 1 : -1);
+            });
+
+            if (order === "normal") {
+                // First click: Sort descending, keep arrow down
+                $(this).data("order", "desc");
+            } else if (order === "desc") {
+                // Second click: Sort ascending, change arrow up
+                $(this).data("order", "asc");
+                $(this).removeClass("fa-caret-down").addClass("fa-caret-up");
+            } else {
+                // Third click: Sort descending, reset arrow down
+                $(this).data("order", "desc");
+                $(this).removeClass("fa-caret-up").addClass("fa-caret-down");
+            }
+
+            table.empty().append(sortedRows);
+        });
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function printTable(tableId) {
+            const table = document.getElementById(tableId);
+            if (!table) {
+                alert(`Error: Table with ID "${tableId}" not found!`);
+                return;
+            }
+
+            // Clone table to avoid modifying the original
+            let clonedTable = table.cloneNode(true);
+
+            // Remove last column (Action column) from table head and body
+            clonedTable.querySelectorAll("th:last-child, td:last-child").forEach(cell => cell.remove());
+
+            // Create a new window for printing
+            let printWindow = window.open("", "_blank");
+            printWindow.document.write('<html><head><title>Pathology Billing</title>');
+
+            // Add CSS for print styling
+            printWindow.document.write(`
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    h2 { text-align: center; margin-bottom: 20px; }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                    }
+                    th, td {
+                        padding: 8px;
+                        text-align: left;
+                        border: 1px solid #ddd;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                    }
+                    @media print {
+                        thead { 
+                            display: table-header-group;
+                        }
+                        
+                        tfoot { 
+                            display: table-footer-group; 
+                        }
+
+                        table {
+                            page-break-inside: auto;
+                        }
+                        
+                        tr {
+                            page-break-inside: avoid; 
+                            page-break-after: auto;
+                        }
+
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+
+                        th {
+                            background-color: #f2f2f2 !important;
+                            color: black !important;
+                        }
+                        * {
+                            color-adjust: exact !important;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                        }
+                    }
+                </style>
+            `);
+
+            printWindow.document.write('</head><body>');
+
+            // Add heading
+            printWindow.document.write('<h2>Pathology Billing</h2>');
+
+            // Add the modified table without the "Action" column
+            printWindow.document.write(clonedTable.outerHTML);
+
+            printWindow.document.write('</body></html>');
+
+            // Wait for the content to load and then call the print function
+            printWindow.document.close();
+            printWindow.print();
+        }
+        document.getElementById("printTable").addEventListener("click", function () {
+            printTable("billTable");
+        });
+        document.getElementById("exportPdf").addEventListener("click", function () {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF("landscape"); // Set Landscape Mode for Wider Table
+
+            // Set Title (Single Heading)
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text("Pathology Billing", doc.internal.pageSize.width / 2, 15, { align: "center" });
+
+            // Extract Table Data
+            const table = document.getElementById("billTable");
+            const headers = [];
+            const data = [];
+
+                // Extract Headers (Skipping the Last Column - "Action")
+            table.querySelectorAll("thead tr th").forEach((th, index, arr) => {
+                if (index < arr.length - 1) { // Skipping last column (Action)
+                    headers.push(th.innerText.replace(/\n/g, " ").trim());
+                }
+            });
+
+            // Extract ONLY VISIBLE rows (after search/filter)
+            table.querySelectorAll("tbody tr").forEach(row => {
+                if (row.style.display !== "none") { // Only process visible rows
+                    const rowData = [];
+                    row.querySelectorAll("td").forEach((td, index, arr) => {
+                        if (index < arr.length - 1) { // Skipping last column (Action)
+                            rowData.push(td.innerText.trim());
+                        }
+                    });
+                    data.push(rowData);
+                }
+            });
+
+            // AutoTable with Better Formatting
+            doc.autoTable({
+                head: [headers], 
+                body: data,
+                startY: 25, 
+                theme: "grid", 
+                styles: { fontSize: 10, cellPadding: 4, overflow: "linebreak", textColor: 0 },
+                headStyles: { fillColor: [220, 220, 220], textColor: 0, fontSize: 10 }, // Light Gray Background
+                columnStyles: {
+                    0: { cellWidth: "auto" },  // Bill Number
+                    1: { cellWidth: "auto" },  // Case ID
+                    2: { cellWidth: "auto" },  // Date
+                    3: { cellWidth: "auto" },  // Patient Name
+                    4: { cellWidth: "auto" },  // Doctor
+                    5: { cellWidth: "auto" },  // Previous Report
+                    6: { cellWidth: "auto" },  // Discount
+                    7: { cellWidth: "auto" },  // Amount
+                    8: { cellWidth: "auto" },  // Paid Amount
+                    9: { cellWidth: "auto" }   // Balance
+                },
+                margin: { top: 20 }
+            });
+
+            // Save PDF
+            doc.save("Pathology_billing.pdf");
+        });
+        document.getElementById("exportExcel").addEventListener("click", function () {
+            let table = document.getElementById("billTable"); // Change this to your table ID
+            let data = [];
+
+            // Extract visible rows (after search/filter)
+            table.querySelectorAll("tbody tr").forEach(row => {
+                if (row.style.display !== "none") { // Only process visible rows
+                    let rowData = [];
+                    row.querySelectorAll("td").forEach((td, index, arr) => {
+                        if (index < arr.length - 1) { // Skipping last column (Action)
+                            rowData.push(td.innerText.trim());
+                        }
+                    });
+                    data.push(rowData);
+                }
+            });
+
+            // Get Headers in Uppercase
+            let headers = [];
+            table.querySelectorAll("thead th").forEach((th, index, arr) => {
+                if (index < arr.length - 1) { // Skipping last column (Action)
+                    headers.push(th.innerText.trim().toUpperCase()); // Convert to uppercase
+                }
+            });
+
+            // Create Workbook and Worksheet
+            let wb = XLSX.utils.book_new();
+            let ws = XLSX.utils.aoa_to_sheet([headers, ...data]); // 
+
+            // Apply Column Width
+            ws["!cols"] = headers.map(() => ({ wch: 20 })); // Set width to 20 characters
+
+            // Apply Bold Styling to Headers (Trick)
+            headers.forEach((header, colIndex) => {
+                let cellRef = XLSX.utils.encode_cell({ r: 0, c: colIndex }); // First row (header)
+                if (!ws[cellRef]) ws[cellRef] = {};
+                ws[cellRef].s = { font: { bold: true } }; 
+            });
+
+            // Append Worksheet and Save File
+            XLSX.utils.book_append_sheet(wb, ws, "Billing Report");
+            XLSX.writeFile(wb, "Pathology_billing.xlsx");
+        });
+    });
+</script>
+{% endblock %}

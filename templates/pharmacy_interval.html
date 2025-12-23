@@ -1,0 +1,904 @@
+{% extends base_template %}
+{% block content %}
+{% load static %}
+
+
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    .main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap; /* Ensures children wrap on smaller screens */    
+    overflow-x: hidden;
+    color: black;
+    }
+
+    .interval {
+        width: 200px;
+        height: 100%; /* Adjust the width as needed */
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        margin:20px 10px 20px 15px;
+        flex-shrink: 0;
+        background-color: white;
+        border-radius: 8px;
+    }
+
+    .interval ul {
+        list-style: none; /* Remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+    .interval li {
+        border-bottom: 1px solid #ddd; /* Add a divider between items */
+        text-align: left; /* Align text to the left */
+    }
+
+    .interval li:last-child {
+        border-bottom: none; /* Remove the bottom border from the last item */
+    }
+
+    .interval li a {
+        display: block; /* Make the link fill the list item */
+        padding: 12px 15px; /* Add spacing inside each item */
+        text-decoration: none; /* Remove underline from links */
+        color: #333; /* Default text color */
+        font-size: 16px; /* Font size */
+    }
+
+    .interval li.selected a {
+        color: #007bff; /* Blue text for the selected item */
+        font-weight: bold; /* Bold text for selected item */
+    }
+
+
+
+    .main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+    }
+
+    .card-head{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .add-btn{
+        
+        align-items: center;
+        padding: 10px 15px;
+        font-size: 15px;
+        color: white;
+        background-color: #007bff; /* Blue color */
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .add-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    }
+
+
+    /* Close Button */
+    .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+
+
+/* Buttons in the table */
+.edit-btn,
+.delete-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #0056b3;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #a71d2a;
+}
+
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px; /* Ensures a minimum width for better readability */
+}
+
+.responsive-table th, .responsive-table td {
+    padding: 14px 8px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(223, 223, 223);
+}
+
+.responsive-table th {
+    background-color: #f4f4f4;
+    border-bottom: 2px solid rgb(218, 218, 218);
+}
+
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+.search-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Ensures items are pushed apart */
+    width: 100%;
+}
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+
+.action-icons {
+    display: flex;
+    align-items: center;
+    gap: 30px; /* Space between icons */
+    margin-right: 15px;
+}
+.hidden-for-print {
+    display: none !important;
+}
+.icon-large {
+    font-size: 24px; /* Adjust size as needed */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 0; /* Remove the default margin */
+    width: 100%;
+    max-width: 800px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.modal-title {
+    font-weight: bold ;
+    font-size: 20px;
+}
+
+    /* Close Button */
+
+    .modal-head{
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    }
+    .modal-body{
+        padding: 20px;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    .page-numbers{
+        color: black;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }    
+    @media (max-width: 1314px) { /* Adjust the max-width value as needed */
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+
+    .action-icons {
+        display: flex;
+        align-items: center;
+        gap: 15px; /* Adjust space between icons */
+    }
+}
+@media (max-width: 768px) { /* Adjust the max-width value as needed */
+    .main-container {
+        flex-direction: column; /* Stack contents vertically on smaller screens */
+    }
+    .main-card {
+        width: 100%; /* Take full width */
+        margin: 0; /* Remove side margins */
+    }
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+
+    .action-icons {
+        display: flex;
+        align-items: center;
+        gap: 15px; /* Adjust space between icons */
+    }
+}
+@media (max-width: 568px) {
+    .interval {
+        width: 90%; /* Take up most of the viewport width */
+        max-width: none; /* Remove hard cap on width */
+    }
+    .search-form {
+        flex-direction: column; /* Stack items */
+        align-items: stretch;
+        gap: 8px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        width: 100%; /* Full width for better alignment */
+        margin-right: 0; /* Remove right margin */
+    }
+
+    .action-icons {
+        justify-content: center;
+        gap: 12px; /* Reduce gap for smaller screens */
+    }
+}
+
+
+</style>
+
+<div class="main-container">
+    
+        <div class="interval">
+            <ul>
+                <li>
+                    <a href="{% url 'pharmacy_category' %}">Medicine Category</a>
+                </li>
+                <li >
+                    <a href="{% url 'pharmacy_supplier' %}">Supplier</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_dosage' %}">Medicine Dosage</a>
+                </li>
+                <li class="selected">
+                    <a href="{% url 'pharmacy_interval' %}">Dose Interval</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_duration' %}">Dose Duration</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_unit' %}">Unit</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_company' %}">Company</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_group' %}">Medicine Group</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-card">
+            <div class="card-head">
+                <h5 >Dosage Interval List</h5>
+                <button class="add-btn" data-bs-toggle="modal" data-bs-target="#addIntervalModal">
+                    <i class="fas fa-plus"></i> Add Dosage Interval
+                </button>
+            </div>
+        
+            <!-- Add Interval Modal -->
+            <div class="modal fade" id="addIntervalModal" tabindex="-1" aria-labelledby="addIntervalModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-head">
+                            <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                            <h5 class="modal-title" id="addIntervalModalLabel">Add Dosage Interval</h5>
+                        </div>
+                        <div class="modal-body">
+                            <form id="addIntervalForm" method="POST" action="{% url 'pharmacy_interval' %}">
+                                {% csrf_token %}
+                                <label for="addIntervalName"><b>Dosage Interval</b> <span style="color: red;">*</span></label>
+                                <div id="inputContainer">                                    
+                                    <div class="mb-3 mt-3">                                        
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" id="addIntervalName" name="interval[]" placeholder="Dosage Interval" required>
+                                            <button type="button" class="btn text-danger remove-input" style="font-size: 1.5rem;">&times;</button>
+                                        </div>
+                                        <small class="text-danger interval-error" style="display: none;"></small>
+                                    </div>
+                                </div>
+                                <button type="button" id="addInput" class="add-btn" style="margin-top: 10px;">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                                <div style="text-align: right; margin-top: 20px;">
+                                    <button type="submit" form="addIntervalForm" class="add-btn" style="padding: 10px 30px;">
+                                        <i class="bi bi-check-circle-fill"></i> Save
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-mid">
+                <form class="search-form" method="GET" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <!-- Search Input -->
+                    <input type="text" name="search" id="searchInput" class="form-control mt-2" placeholder="Search..." value="{{ srch }}">
+                    
+                    <!-- Action Icons -->
+                    <div class="action-icons">
+                        <a href="#" id="exportPdf" >
+                            <i class="fa fa-file-pdf icon-large"></i>
+                        </a>
+                        <a href="#" id="exportExcel" >
+                            <i class="fa fa-file-excel icon-large"></i>
+                        </a>
+                        <a href="#" id="printTable">
+                            <i class="fa fa-print icon-large"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+
+            <div class="table-container table-responsive">
+                <table class="responsive-table" >
+                    <thead>
+                        <tr>
+                            <th>Interval Name
+                                <a href="?sort=interval&order={% if sort_column == 'interval' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                                class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                    <i class="bi {% if sort_column == 'interval' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                                </a>
+
+                            </th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if page_obj.object_list %}
+                            {% for i in page_obj.object_list %}
+                        <tr>
+                            <td>{{ i.interval }}</td>
+                            <td style="display:flex; justify-content:right ;" >
+                                <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editIntervalModal" onclick="populateEditModal( '{{ i.id }}' , '{{ i.interval }}')"
+                                      style="border: none;background-color: white;">
+                                      <i class="fa fa-edit"></i>
+                                    </button>
+
+                                <!-- Edit Interval Modal -->
+                                <div class="modal fade" id="editIntervalModal" tabindex="-1" aria-labelledby="editIntervalModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-head">
+                                                <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                                                <h5 class="modal-title" id="editIntervalModalLabel">Edit Dosage Interval</h5>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="editIntervalForm" method="POST" action="{% url 'edit_pharmacy_interval' %}">
+                                                    {% csrf_token %}
+                                                    <div id="inputContainer">
+                                                        <input type="hidden" id="editIntervalId" name="interval_id">
+                                                        <label for="editIntervalName"><b>Dosage Interval</b> <span style="color: red;">*</span></label>
+                                                        <div class="mb-3 mt-2">                                        
+                                                            <div class="input-group">
+                                                                <input type="text" class="form-control" id="editIntervalName" name="interval" required>                                                                
+                                                            </div>
+                                                            <small class="text-danger interval-error" style="display: none;"></small>
+                                                        </div>
+                                                    </div>        
+                                                    <div style="text-align: right; margin-top: 20px;">
+                                                        <button type="submit" form="editIntervalForm" class="add-btn" style="padding: 10px 30px;">
+                                                            <i class="bi bi-check-circle-fill"></i> Save changes
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>                
+                                <a href="{% url 'delete_pharmacy_interval' i.id %}" class="btn-delete" onclick="return confirm('Are you sure you want to delete this Dosage Interval ?');" ><i class="fa-solid fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                            {% else %}
+                        <td colspan="2" style="text-align: center;">No data Available</td>
+                        {% endif %}
+                    </tbody>
+                </table> 
+            </div>
+            
+
+            <div class="pagination-controls">
+                <nav>
+                    <div class="pagination1">
+                        {% if page_obj.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+        
+                        <div class="page-number">
+                            <span style="margin: 0px 10px;">{{ page_obj.number }}</span>
+                        </div>
+        
+                        {% if page_obj.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>       
+        </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- add Interval -->
+  <script>
+    $(document).ready(function () {
+        const inputContainer = $("#inputContainer");
+        const addInputButton = $("#addInput");
+        const addIntervalModal = $("#addIntervalModal");
+    
+        // Reset modal inputs when modal opens
+        addIntervalModal.on("show.bs.modal", function () {
+            inputContainer.html(`
+                <div class="mb-3">
+                  <div class="input-group mt-2">
+                    <input type="text" class="form-control interval-input" name="interval[]" placeholder="Dosage Interval Name" required>
+                    <button type="button" class="btn text-danger remove-input" style="font-size: 1.5rem;">&times;</button>
+                  </div>
+                  <small class="text-danger interval-error" style="display: none;"></small>
+                </div>
+            `);
+        });
+    
+        // Add new input field
+        addInputButton.on("click", function () {
+            inputContainer.append(`
+                <div class="mb-3">
+                  <div class="input-group">
+                    <input type="text" class="form-control interval-input" name="interval[]" placeholder="Dosage Interval Name" required>
+                    <button type="button" class="btn text-danger remove-input" style="font-size: 1.5rem;">&times;</button>
+                  </div>
+                  <small class="text-danger interval-error" style="display: none;"></small>
+                </div>
+            `);
+        });
+    
+        // Remove input field
+        inputContainer.on("click", ".remove-input", function () {
+            $(this).closest(".mb-3").remove();
+        });
+
+        //  Function to check duplicate values in the form
+        function isDuplicateValue(value, currentInput) {
+            let isDuplicate = false;
+            $(".interval-input").each(function () {
+                if ($(this).val().trim().toLowerCase() === value.toLowerCase() && this !== currentInput) {
+                    isDuplicate = true;
+                    return false; // Break loop
+                }
+            });
+            return isDuplicate;
+        }
+    
+        // AJAX Validation for Duplicate Interval
+        inputContainer.on("input", ".interval-input", function () {
+            let inputField = $(this);
+            let intervalName = inputField.val().trim();
+            let errorField = inputField.closest(".mb-3").find(".interval-error");
+    
+            if (intervalName.length > 0) {
+                // First, check for duplicate values in the form itself
+                if (isDuplicateValue(intervalName, this)) {
+                    errorField.text("This interval is already entered!").show();
+                    inputField.addClass("is-invalid");
+                    return;
+                }
+                
+                $.ajax({
+                    url: "{% url 'check_interval_exists' %}",
+                    data: { interval: intervalName },  // Corrected key
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.exists) {
+                            errorField.text("This interval already exists!").show();
+                            inputField.addClass("is-invalid");
+                        } else {
+                            errorField.text("").hide();
+                            inputField.removeClass("is-invalid");
+                        }
+                    }
+                });
+            } else {
+                errorField.text("").hide();
+                inputField.removeClass("is-invalid");
+            }
+        });
+    
+        // Prevent form submission if there are duplicate errors
+        $("#addIntervalForm").on("submit", function (e) {
+            let hasError = false;
+            $(".interval-input").each(function () {
+                if ($(this).hasClass("is-invalid")) {
+                    hasError = true;
+                }
+            });
+    
+            if (hasError) {
+                e.preventDefault();
+                alert("Please remove duplicate intervals before saving.");
+            }
+        });
+    });
+    </script>
+    
+    
+    
+    <!-- edit interval -->
+    <script>
+        function populateEditModal(intervalId, intervalName) {
+            // Populate the edit modal with the selected interval data
+            document.getElementById('editIntervalId').value = intervalId;
+            document.getElementById('editIntervalName').value = intervalName;
+            
+            // Store the original interval name in a data attribute for comparison
+            document.getElementById('editIntervalName').setAttribute('data-original-name', intervalName);
+    
+            // Clear any previous validation messages
+            const errorField = document.querySelector('#editIntervalModal .interval-error');
+            errorField.style.display = 'none';
+            document.getElementById('editIntervalName').classList.remove('is-invalid');
+        }
+    
+        // Add live validation for the editIntervalName input
+        document.getElementById('editIntervalName').addEventListener('input', function () {
+            const editIntervalName = document.getElementById('editIntervalName');
+            const intervalId = document.getElementById('editIntervalId').value;
+            const errorField = document.querySelector('#editIntervalModal .interval-error');
+            const intervalName = editIntervalName.value.trim();
+            const originalName = editIntervalName.getAttribute('data-original-name'); // Get the original interval name
+    
+            if (intervalName.length > 0) {
+                // Check if the input matches the original interval name
+                if (intervalName === originalName) {
+                    errorField.textContent = "";
+                    errorField.style.display = 'none';
+                    editIntervalName.classList.remove('is-invalid');
+                    return; // Skip the AJAX check if it's the same as the original name
+                }
+    
+                $.ajax({
+                    url: "{% url 'check_interval_exists' %}",  // Replace with your actual URL
+                    data: {
+                        interval: intervalName,
+                        interval_id: intervalId  // Pass the current interval ID to exclude it from the check
+                    },
+                    dataType: "json",
+                    success: function (response) {
+                        if (response.exists) {
+                            errorField.textContent = "This interval already exists!";
+                            errorField.style.display = 'block';
+                            editIntervalName.classList.add('is-invalid');
+                        } else {
+                            errorField.textContent = "";
+                            errorField.style.display = 'none';
+                            editIntervalName.classList.remove('is-invalid');
+                        }
+                    }
+                });
+            } else {
+                errorField.textContent = "";
+                errorField.style.display = 'none';
+                editIntervalName.classList.remove('is-invalid');
+            }
+        });
+    </script>
+    
+    <!-- count records -->
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const recordInfo = document.getElementById('recordInfo');
+        const tableBody = document.querySelector('table tbody');
+    
+        function updateRecordInfo() {
+          const totalRecords = tableBody.rows.length;
+          recordInfo.textContent = `Records: 1 to ${totalRecords} of ${totalRecords}`;
+        }
+    
+        // Update the record count after adding or removing rows dynamically
+        const addIntervalForm = document.getElementById('addIntervalForm');
+        addIntervalForm.addEventListener('submit', function (e) {
+          setTimeout(updateRecordInfo, 500); // Adjust timeout as per form submission
+        });
+    
+        // Call the function on page load
+        updateRecordInfo();
+      });
+    </script>
+    
+    
+    <!-- print table,pdf,excel -->
+    <script>
+        document.getElementById('exportExcel').addEventListener('click', function exportToExcel() {
+            const table = document.querySelector('table');
+            const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+            const headers = ['Interval'];
+
+            const filteredRows = rows.map(row => {
+                const columns = row.querySelectorAll('td');
+                return [
+                    columns[0]?.textContent.trim() || ''  // Prevent errors if column is missing
+                ];
+            });
+
+            const data = [['Dosage Interval List'], [], headers, ...filteredRows];
+
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+
+            ws['!cols'] = [{ wch: 40 }];
+
+            XLSX.utils.book_append_sheet(wb, ws, "Interval List");
+            XLSX.writeFile(wb, "DosageInterval_list.xlsx");
+        });
+
+        document.getElementById('exportPdf').addEventListener('click', function exportToPdf() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            doc.setFontSize(16);
+            doc.text("Dosage Interval List", doc.internal.pageSize.getWidth() / 2, 10, { align: 'center' });
+
+            const headers = [['Interval']];
+
+            const table = document.querySelector('table');
+            const clonedTable = table.cloneNode(true);  // Ensure deep copy
+
+            const tbody = clonedTable.querySelector('tbody');
+
+            const tableData = Array.from(tbody.querySelectorAll('tr')).map(row => {
+                const cells = row.querySelectorAll('td');
+                return [
+                    cells[0]?.textContent.trim() || ''  // Prevent errors if column is missing
+                ];
+            });
+
+            doc.autoTable({
+                head: headers,
+                body: tableData,
+                startY: 25,
+                styles: {
+                    fontSize: 12,
+                    textColor: [0, 0, 0],
+                    lineColor: [0, 0, 0],
+                    lineWidth: 0.4,
+                },
+                columnStyles: {
+                    0: { cellWidth: 'auto' }
+                },
+                tableWidth: 'auto',
+                margin: { left: 10, right: 10 },
+            });
+
+            doc.save("DosageInterval_list.pdf");
+        });
+
+        document.getElementById('printTable').addEventListener('click', function () {
+            const table = document.querySelector('table');
+            const filteredTable = table.cloneNode(true);
+
+            // Remove unnecessary columns, keeping only the first two columns
+            const rows = filteredTable.querySelectorAll('tr');
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td, th');
+                if (cells.length > 1) {
+                    for (let i = cells.length - 1; i >= 1; i--) {
+                        cells[i].remove();
+                    }
+                }
+            });
+
+            // Create a hidden iframe for printing (Better for Mobile)
+            const printFrame = document.createElement('iframe');
+            printFrame.style.position = 'absolute';
+            printFrame.style.width = '0';
+            printFrame.style.height = '0';
+            printFrame.style.border = 'none';
+            document.body.appendChild(printFrame);
+
+            const doc = printFrame.contentWindow.document;
+            doc.open();
+            doc.write(`
+                <html>
+                <head>
+                    <title>Print Table</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 10px; margin: 0; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { padding: 12px; border: 1px solid black; text-align: left; font-size: 18px; }
+                        h2 { text-align: center; margin-bottom: 20px; font-size: 22px; }
+                        @media print {
+                            body { margin: 0; }
+                            table { width: 100%; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <h2>Dose Interval List</h2>
+                    ${filteredTable.outerHTML}
+                </body>
+                </html>
+            `);
+            doc.close();
+
+            // Trigger print after ensuring content is loaded
+            printFrame.contentWindow.focus();
+            setTimeout(() => {
+                printFrame.contentWindow.print();
+                setTimeout(() => {
+                    document.body.removeChild(printFrame);
+                }, 1000);
+            }, 500);
+        });
+</script>
+
+
+{% endblock %}

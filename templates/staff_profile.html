@@ -1,0 +1,439 @@
+{% extends template_name %}
+{% load static %}
+{% block content %}
+
+<head>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Container Styling */
+        .staff-profile-container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Profile Header */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+
+        /* Profile Image */
+        .profile-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .profile-image {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 15px;
+        }
+
+        /* Profile Name */
+        .profile-name {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        /* Profile Icons */
+        .profile-icons {
+            margin-left: 10px;
+        }
+
+        .profile-icons i {
+            font-size: 16px;
+            color: #555;
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+        /* Staff Details Grid */
+        .staff-details {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            /* 4 columns for large screens */
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        /* Info Box Styling */
+        .info-box {
+            padding: 18px;
+            text-align: left;
+        }
+
+        .info-box h6 {
+            font-size: 14px;
+            font-weight: bold;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .info-box p {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+            margin: 0;
+        }
+
+        @media (max-width: 576px) {
+            .staff-details {
+                grid-template-columns: repeat(2, 1fr);
+                /* 1 column on small screens */
+            }
+        }
+    </style>
+</head>
+
+<div class="container mt-4 staff-profile-container">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="profile-info">
+            <img src="{% if staff.photo %}{{ staff.photo.url }}{% else %}{% static 'images/default-profile.png' %}{% endif %}"
+                class="profile-image" alt="Profile Photo">
+            <div>
+                <div class="profile-name mt-5">{{ staff.first_name }} {{ staff.last_name }}</div>
+            </div>
+        </div>
+
+        <div class="staff-info">
+            <h6><strong>Staff ID:</strong> {{ staff.staff_id }}</h6>
+            <h6><strong>Role:</strong> {{ staff.role }}</h6>
+            <h6><strong>Designation:</strong> {{ staff.designation }}</h6>
+        </div>
+    </div>
+
+    <!-- Staff Details -->
+    <div class="staff-details">
+        <div class="info-box">
+            <h6>Department</h6>
+            <p>{{ staff.department }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Specialist</h6>
+            <p>{{ staff.specialist }}</p>
+        </div>
+        <div class="info-box">
+            <h6>EPF No</h6>
+            <p>{{ payroll.epf_no|default_if_none:"N/A" }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Basic Salary</h6>
+            <p>{{ payroll.basic_salary|default_if_none:"N/A" }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Contract Type</h6>
+            <p>{{ payroll.contract_type|default_if_none:"N/A" }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Work Shift</h6>
+            <p>{{ payroll.work_shift|default_if_none:"N/A" }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Work Location</h6>
+            <p>{{ payroll.work_location|default_if_none:"N/A" }}</p>
+        </div>
+        <div class="info-box">
+            <h6>Date Of Joining</h6>
+            <p>{{ staff.date_of_joining|date:"d/m/Y" }}</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tab Navigation */
+
+    .tab-container {
+        overflow-x: auto;
+        /* Enable horizontal scrolling */
+        white-space: nowrap;
+        /* Prevent wrapping */
+        -webkit-overflow-scrolling: touch;
+        /* Smooth scrolling for iOS */
+    }
+
+
+    .tab-menu {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        border-bottom: 2px solid #ddd;
+        background-color: #f3f3f3ce;
+    }
+
+    .tab-menu li {
+        padding: 12px 20px;
+        cursor: pointer;
+        font-weight: bold;
+        color: #555;
+        border-bottom: 3px solid transparent;
+        transition: 0.3s ease;
+    }
+
+    .tab-menu li.active {
+        color: #007bff;
+        border-bottom: 3px solid #007bff;
+    }
+
+    /* Tab Content */
+    .tab-content {
+        display: none;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+    }
+
+    /* Show only active tab */
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Profile Details Layout */
+    .profile-details {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+
+    /* Responsive Adjustments */
+    @media (max-width: 992px) {
+        .profile-details {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .profile-details {
+            grid-template-columns: repeat(1, 1fr);
+        }
+    }
+</style>
+
+<!-- Tab Container -->
+<div class="container mt-4 staff-profile-container">
+    <div class="tab-container">
+        <ul class="tab-menu">
+            <li class="tab-link active" onclick="showTab('profile')">Profile</li>
+            <li class="tab-link" onclick="showTab('payroll')">Payroll</li>
+            <li class="tab-link" onclick="showTab('leaves')">Leaves</li>
+            <li class="tab-link" onclick="showTab('attendance')">Staff Attendance</li>
+            <li class="tab-link" onclick="showTab('documents')">Documents</li>
+            <li class="tab-link" onclick="showTab('timeline')">Timeline</li>
+        </ul>
+    </div>
+
+    <!-- Profile Content (Default Visible) -->
+    <div id="profile" class="tab-content active">
+        <div class="profile-details">
+            <!-- Contact Information -->
+            <div class="info-box">
+                <h6>Phone</h6>
+                <p>{{ staff.phone|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Emergency Contact Number</h6>
+                <p>{{ staff.emergency_contact|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Email</h6>
+                <p>{{ staff.email }}</p>
+            </div>
+
+            <!-- Personal Information -->
+            <div class="info-box">
+                <h6>Gender</h6>
+                <p>{{ staff.gender }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Blood Group</h6>
+                <p>{{ staff.blood_group|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Date of Birth</h6>
+                <p>{{ staff.dob|date:"d/m/Y" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Marital Status</h6>
+                <p>{{ staff.marital_status|default_if_none:"N/A" }}</p>
+            </div>
+
+            <!-- Family Information -->
+            <div class="info-box">
+                <h6>Father Name</h6>
+                <p>{{ staff.father_name|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Mother Name</h6>
+                <p>{{ staff.mother_name|default_if_none:"N/A" }}</p>
+            </div>
+
+            <!-- Education & Experience -->
+            <div class="info-box">
+                <h6>Qualification</h6>
+                <p>{{ staff.qualification|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Work Experience</h6>
+                <p>{{ staff.work_experience }} years</p>
+            </div>
+            <div class="info-box">
+                <h6>Specialization</h6>
+                <p>{{ staff.specialization|default_if_none:"N/A" }}</p>
+            </div>
+
+
+            <!-- ID & Reference Details -->
+            <div class="info-box">
+                <h6>PAN Number</h6>
+                <p>{{ staff.pan_number|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>National ID</h6>
+                <p>{{ staff.national_id_number|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Local ID</h6>
+                <p>{{ staff.local_id_number|default_if_none:"N/A" }}</p>
+            </div>
+            <div class="info-box">
+                <h6>Reference Contact</h6>
+                <p>{{ staff.reference_contact|default_if_none:"N/A" }}</p>
+            </div>
+        </div>
+        <div class="mt-3">
+            <div class="tab-menu" style="border-bottom: none">
+                <li>Address</li>
+            </div>
+            <div class="profile-details">
+                <div class="info-box">
+                    <h6>Current Address</h6>
+                    <p>{{ staff.current_address|default_if_none:"N/A" }}</p>
+                </div>
+                <div class="info-box">
+                    <h6>Permanent Address</h6>
+                    <p>{{ staff.permanent_address|default_if_none:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="mt-3">
+            <div class="tab-menu" style="border-bottom: none;">
+                <li>Bank Account Details</li>
+            </div>
+            <div class="profile-details">
+                <div class="info-box">
+                    <h6>Account Title</h6>
+                    <p>{{ bank.account_title|default_if_none:"N/A" }}</p>
+                </div>
+                <div class="info-box">
+                    <h6>Bank Account Number</h6>
+                    <p>{{ bank.bank_account_no|default_if_none:"N/A" }}</p>
+                </div>
+                <div class="info-box">
+                    <h6>Bank Name</h6>
+                    <p>{{ bank.bank_name|default_if_none:"N/A" }}</p>
+                </div>
+                <div class="info-box">
+                    <h6>IFSC Code</h6>
+                    <p>{{ bank.ifsc_code|default_if_none:"N/A" }}</p>
+                </div>
+                <div class="info-box">
+                    <h6>Bank Branch Name</h6>
+                    <p>{{ bank.bank_branch_name|default_if_none:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div class="tab-menu" style="border-bottom: none;">
+                <li>Social Media Links</li>
+            </div>
+            <div class="profile-details">
+                <div class="info-box">
+                    <h6>Facebook</h6>
+                    <p>
+                        {% if social_links.facebook_url %}
+                        <a href="{{ social_links.facebook_url }}" target="_blank">{{ social_links.facebook_url }}</a>
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="info-box">
+                    <h6>Twitter</h6>
+                    <p>
+                        {% if social_links.twitter_url %}
+                        <a href="{{ social_links.twitter_url }}" target="_blank">{{ social_links.twitter_url }}</a>
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="info-box">
+                    <h6>LinkedIn</h6>
+                    <p>
+                        {% if social_links.linkedin_url %}
+                        <a href="{{ social_links.linkedin_url }}" target="_blank">{{ social_links.linkedin_url }}</a>
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="info-box">
+                    <h6>Instagram</h6>
+                    <p>
+                        {% if social_links.instagram_url %}
+                        <a href="{{ social_links.instagram_url }}" target="_blank">{{ social_links.instagram_url }}</a>
+                        {% else %}
+                        N/A
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Empty Containers for Other Tabs (Hidden Initially) -->
+    <div id="payroll" class="tab-content">Payroll Content</div>
+    <div id="leaves" class="tab-content">Leaves Content</div>
+    <div id="attendance" class="tab-content">Staff Attendance Content</div>
+    <div id="documents" class="tab-content">Documents Content</div>
+    <div id="timeline" class="tab-content">Timeline Content</div>
+</div>
+
+
+<script>
+    function showTab(tabId) {
+        // Hide all tab content
+        document.querySelectorAll('.tab-content').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Remove active class from all tabs
+        document.querySelectorAll('.tab-link').forEach(tab => {
+            tab.classList.remove('active');
+        });
+
+        // Show the selected tab
+        document.getElementById(tabId).classList.add('active');
+
+        // Set active class to clicked tab
+        event.target.classList.add('active');
+    }
+
+</script>
+{% endblock %}

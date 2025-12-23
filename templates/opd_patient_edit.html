@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Patient</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .header-section {
+            padding: 5px;
+        }
+        .content-form {
+            flex-grow: 1;
+            overflow: auto;
+        }
+
+        .modal-footer1{
+            display: flex;
+            justify-content: right;
+            padding: 0px 20px 0px 20px;
+        }
+        
+        .modal-footer1 button {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+            padding: 10px 15px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        .modal-footer1 button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Close Button */
+.close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+       
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    } 
+
+        /* Dropdown container positioning */
+.dropdown-container {
+    position: relative;
+    width: 100%;
+}
+
+/* Dropdown list styling */
+.dropdown-list {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: white;
+    border: 1px solid #ccc;
+    max-height: 200px;
+    overflow-y: auto;
+    display: none;
+    z-index: 1000;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* Dropdown item styles */
+.dropdown-item {
+    padding: 8px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.dropdown-item:hover {
+    background-color: #f0f0f0;
+}
+
+.file-upload-container {
+    position: relative;
+    width: 100%;
+}
+
+.file-input {
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.file-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: #f8f9fa;
+    color: #6c757d;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.file-label i {
+    margin-right: 8px;
+    color: #6c757d;
+}
+
+
+                /* Error Modal Styles (Above Login Form) */
+.error-modal {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  width: 100%;
+  max-width: 400px;
+  padding: 10px;
+}
+
+.error-modal-content.card {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  text-align: center;
+}
+
+/* Signup Modal Card Style */
+.modal-content.card {
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 40%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+/* Close Button for Modals */
+.btn-close-messages {
+  background-color: #178066;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  margin-top: 20px;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-close-messages:hover {
+  background-color: #145f52;
+}
+        @media (max-width: 768px) {
+    .content-form {
+        flex-direction: column;
+    }
+    .w-50 {
+        width: 100% !important;
+    }
+    
+    select, input, textarea, button {
+        width: 100%;
+    }
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #printSection, #printSection * {
+        visibility: visible;
+    }
+    #printSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+}
+
+    </style>
+</head>
+<body>
+    <div class="container-fluid  flex-column h-100" style="padding: 0; margin: 0;">
+        <div class="d-flex justify-content-between align-items-center text-white  border-bottom header-section" style="background-color: #007bff;">
+            <h4>Edit Patient OPD</h4>
+            <a href="{% url 'opd' %}" class="btn close">&times;</a>
+        </div>
+        <div class="content-form p-3 d-flex flex-grow-1 overflow-auto">
+            <div class="w-50 pe-3 w-100">
+                <!-- Section to Display Patient Details -->
+                <div id="patientDetails" class="mt-3 card p-3 shadow-sm" >
+                    <div class="d-flex flex-wrap justify-content-between align-items-center">
+                        <h3 class="mb-2 flex-grow-1">
+                            <strong> 
+                                <span id="patientName">{{ opd.patient.name }}</span> 
+                                (<span id="patientID">{{ opd.patient.custom_patient_id }}</span>)
+                            </strong>
+                        </h3>
+                        <!-- <button class="btn btn-outline-primary btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#editPatientModal">
+                            <i class="bi bi-pencil-square"></i>
+                        </button> -->
+                    </div>
+                        <div class="row">
+                        <!-- Basic Information -->
+                            <div class="col-md-9">
+                                <p><strong><i class="bi bi-person-lines-fill"></i></strong> <span id="guardianName">{{opd.patient.guardian_name}}</span></p>
+                                <p><i class="bi bi-gender-ambiguous"></i> <span id="patientGender">{{opd.patient.gender}}</span>  &nbsp;&nbsp;      <i class="bi bi-droplet"></i> <span id="patientBloodGroup">{{opd.patient.blood_group}}</span>&nbsp;&nbsp;  <i class="bi bi-heart"></i> <span id="patientMaritalStatus">{{opd.patient.marital_status}}</span></p>
+                                <p><i class="bi bi-calendar"></i> <strong>Age:</strong> <span id="patientAge">{{opd.patient.age}}</span></p>
+                                <p><strong><i class="bi bi-telephone"></i> </strong> <span id="patientPhone">{{opd.patient.phone_number}}</span></p>
+                                <p><strong><i class="bi bi-envelope"></i> </strong> <span id="patientEmail">{{opd.patient.email}}</span></p>
+                                <p><strong><i class="bi bi-geo-alt"></i> </strong><span id="patientAddress">{{opd.patient.address}}</span></p>
+                                <p><strong>Any Known Allergies:</strong> <span id="patientAllergies">{{opd.patient.allergies}}</span></p>
+                                <p> <strong>Remarks:</strong> <span id="patientRemarks">{{opd.patient.remarks}}</span></p>
+                                <p><strong>TPA Name:</strong> <span id="patientTPA">{{opd.patient.tpa}}</span></p>
+                                <p><strong>TPA ID:</strong> <span id="patientTPAID">{{opd.patient.tpa_id}}</span></p>
+                                <p><strong>TPA Validity:</strong> <span id="patientTPAValidity">{{opd.patient.tpa_validity}}</span></p>
+                            </div>
+                            <!-- Patient Image -->
+                            <div class="col-md-3 text-center">
+                                {% if opd.patient.photo %}
+                                <img id="patientPic" src="{{opd.patient.photo.url}}" alt="Patient Picture" class="img-thumbnail " style="width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 2px solid #ddd; cursor: pointer;"
+                                onclick="viewImage(this)">
+                                {% else %}
+                                <p>No profile image </p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        
+
+                        <!-- Contact & Address -->
+                        <div class="row">
+                            
+                            <div class="col-md-6">
+                                <p><strong>National ID:</strong> <span id="patientNationalID">{{opd.patient.national_id}}</span></p>
+                                <p><strong>Alternate Phone:</strong> <span id="patientAlternatePhone">{{opd.patient.alternative_number}}</span></p>
+                            </div>
+                        </div>
+                </div><br>
+                <form method="post" action="{% url 'opd_patient_edit' opd.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="symptomType" class="form-label"><strong>Symptom Type<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" id="symptomType" name="symptomType">
+                            <option >Select Symptom Type</option>
+                            {% for i in symptom_types %}
+                            {% if i.id == opd.symptom_type.id %}
+                                <option value="{{ i.id }}" selected>{{ i.symtype }}</option>
+                                {% else %}
+                                <option value="{{ i.id }}">{{ i.symtype }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-6 col-12">
+                        <label for="symptomTitle" class="form-label"><strong>Symptom Title<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" id="symptomTitle" name="symptomTitle"  data-selected="{{ opd.symptom_title.id|default:'' }}">
+                            <option selected>Select Symptom Title</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="symptomDescription" class="form-label"><strong>Symptom Description<span class="text-danger">*</span></strong></label>
+                    <textarea class="form-control" id="symptomDescription" rows="3" ></textarea>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="note" class="form-label"><strong>Note<span class="text-danger">*</span></strong></label>
+                        <textarea class="form-control" id="note" name="note" rows="2">{{opd.note}}</textarea>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="allergies" class="form-label"><strong>Any Known Allergies<span class="text-danger">*</span></strong></label>
+                        <textarea class="form-control" id="allergies" name="allergies" rows="2" >{{opd.allergies}}</textarea>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label for="medicalHistory" class="form-label"><strong>Previous Medical Issues<span class="text-danger">*</span></strong></label>
+                    <textarea class="form-control" id="medicalHistory" rows="2" name="previous_medical_issues" >{{opd.previous_medical_issues}}</textarea>
+                </div>
+            </div>
+            <div class="w-50 ">
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="appointmentDate" class="form-label"><strong>Appointment Date<span class="text-danger">*</span></strong></label>
+                        <input type="date" class="form-control" id="appointmentDate" name="appointmentDate" value="{{ opd.appointment_date|date:'Y-m-d' }}" required>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="case" class="form-label"><strong>Case<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" id="case" placeholder="Enter case Id" name="case" value="{{opd.case_details}}" readonly>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="casualty" class="form-label"><strong>Casualty<span class="text-danger">*</span></strong></label>
+                        <!-- Casualty -->
+                        <select class="form-select" id="casualty" name="casualty">
+                            <option value="1" {% if opd.casualty %}selected{% endif %}>Yes</option>
+                            <option value="0" {% if not opd.casualty %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="oldPatient" class="form-label"><strong>Old Patient<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" id="oldPatient" name="oldPatient">
+                            <option value="1" {% if opd.old_patient %}selected{% endif %}>Yes</option>
+                            <option value="0" {% if not opd.old_patient %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="reference" class="form-label"><strong>Reference<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" id="reference" placeholder="Enter reference" name="reference" value="{{opd.reference}}" >
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="consultantDoctor" class="form-label"><strong>Consultant Doctor<span class="text-danger">*</span></strong></label>
+                        <!-- <input type="text" class="form-control" id="consultantDoctor" name="consultantDoctor" value="{{opd.consultant_doctor}}"  required> -->
+                        <select class="form-select" id="consultantDoctor" name="consultantDoctor">
+                            <option selected disabled>Select Doctor</option>
+                            {% for i in doctors %}
+                            {% if i.id == opd.consultant_doctor.id %}
+                                <option value="{{ i.id }}" selected>{{ i.first_name }} {{ i.last_name }}</option>
+                                {% else %}
+                                <option value="{{ i.id }}">{{ i.first_name }} {{ i.last_name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                            
+                        </select>
+                    </div>
+                </div>
+                <div class="row  mb-3">
+                    <div class="col-md-6 col-12">
+                        <input type="hidden" name="applyTPA" value="off"> 
+                        <input type="checkbox" class="form-check-input" id="applyTPA" name="applyTPA" value="on" {% if opd.apply_tpa %}checked{% endif %}>
+                        <label class="form-check-label" for="applyTPA"><strong>Apply TPA</strong></label>
+                    </div>
+                    <div class="col-md-6 col-12">
+                         <label for="charge_category" class="form-label"><strong>Charge Category<span class="text-danger">*</span></strong></label>
+                         <select class="form-select" id="charge_category" name="charge_category">
+                           <option value="">Select Category</option>
+                            {% for i in charge_categories %}
+                            {% if i.id == opd.charge_category.id %}
+                                <option value="{{ i.id }}" selected>{{ i.name }}</option>
+                            {% else %}
+                                <option value="{{ i.id }}" >{{ i.name }}</option>
+                            {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="charge" class="form-label"><strong>Charge<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" id="charge" name="charge" data-selected="{{ opd.charge.id }}" onchange="updateChargeDetails()">
+                            <option value="">Select Charge</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="standardcharge" class="form-label"><strong>Standard Charge(S)<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" id="standardCharge" name="standardCharge" readonly>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="appliedCharge" class="form-label"><strong>Applied Charge<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" id="appliedCharge" name="appliedCharge" value="{{opd.applied_charge}}" >
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="discount" class="form-label"><strong>Discount</strong></label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="discount" name="discount" value="{{opd.discount}}" min="0" max="100" step="0.1" onchange="updateAmount()">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="tax" class="form-label"><strong>Tax</strong></label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="tax" name="tax" min="0" max="100" step="0.1" readonly>
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="amount" class="form-label"><strong>Amount<span class="text-danger">*</span></strong></label>
+                        <input type="number" class="form-control" id="amount" name="amount" readonly>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="paymentmode" class="form-label"><strong>Payment Mode<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" name="paymentMode" id="paymentMode" onchange="togglePaymentFields()">
+                            <option value="">Select Payment Mode</option>
+                            <option value="cash" {% if opd.payment_mode == "cash" %}selected{% endif %}>Cash</option>
+                            <option value="cheque" {% if opd.payment_mode == "cheque" %}selected{% endif %}>Cheque</option>
+                            <option value="bank_transfer" {% if opd.payment_mode == "bank_transfer" %}selected{% endif %}>Bank Transfer</option>
+                            <option value="upi" {% if opd.payment_mode == "upi" %}selected{% endif %}>UPI</option>
+                            <option value="other" {% if opd.payment_mode == "other" %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="chequeFields" style="display: none;">
+                    <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="chequeNumber" class="form-label"><strong>Cheque Number<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" name="chequeNumber" id="chequeNumber" value="{{ opd.cheque_number|default:'' }}">
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="chequeDate" class="form-label"><strong>Cheque Date<span class="text-danger">*</span></strong></label>
+                        <input type="date" class="form-control" name="chequeDate" id="chequeDate" value="{{ opd.cheque_date|date:'Y-m-d' }}">
+                    </div>
+                    </div>
+            
+                    <label for="chequeFile" class="form-label"><strong>Attach Document</strong></label>
+                    <div class="file-upload-container">
+                        <input type="file" name="attachments" id="attachments" class="file-input" onchange="updateFileLabel()">
+                        <label for="chequeFile" class="file-label">
+                            <i class="bi bi-cloud-upload"></i> <span id="fileLabelText">Drop a file here or click to select</span>
+                        </label>
+                    </div>
+                    <input type="hidden" id="existingFileName" value="{{opd.cheque_file}}"> <!-- Replace with dynamic file name -->
+                    <div id="fileActions" class="mt-2" style="display: none;">
+                        <a href="#" id="toggleFileView" style="text-decoration: none; color: gray;">View current Files</a>
+                        <div id="filePreview" class="file-preview">
+                            
+                            <button type="button" class="btn border-0 btn-sm ms-2" id="removeFile"><span id="fileName"></span><i class="bi bi-x" style="color: rgb(152, 14, 14); font-size: 1.5rem;"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Show existing file if available -->
+                    <!-- {% if opd.cheque_file %}
+                        <p>Current File: <a href="{{ opd.cheque_file.url }}" target="_blank">{{ opd.cheque_file.name }}</a></p>
+                    {% endif %} -->
+
+                </div>
+                
+                <div id="bankFields" style="display: none;">
+                    <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="accountNumber" class="form-label"><strong>Account Number<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" name="accountNumber" id="accountNumber" value="{{opd.account_number}}">
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="ifscCode" class="form-label"><strong>IFSC Code<span class="text-danger">*</span></strong></label>
+                        <input type="text" class="form-control" name="ifscCode" id="ifscCode" value="{{opd.ifsc_code}}">
+                    </div>
+                    </div>
+                </div>
+            
+                <div id="upiFields" style="display: none;">
+                    <label for="upiNumber" class="form-label"><strong>UPI Number<span class="text-danger">*</span></strong></label>
+                    <input type="text" class="form-control" name="upiNumber" id="upiNumber" value="{{opd.upi_number}}">
+                </div>
+
+                <div id="otherFields" style="display: none;">
+                    <label for="otherPaymentMode" class="form-label"><strong>Enter Payment Details<span class="text-danger">*</span></strong></label>
+                    <input type="text" class="form-control" name="otherPaymentMode" id="otherPaymentMode" value="{{opd.other_payment}}">
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-6 col-12">
+                        <label for="paidAmount" class="form-label"><strong>Paid Amount<span class="text-danger">*</span></strong></label>
+                        <input type="" class="form-control" id="paidAmount" name="paidAmount" readonly>
+                    </div>
+                    <div class="col-md-6 col-12">
+                        <label for="liveConsultation" class="form-label"><strong>Live Consultation<span class="text-danger">*</span></strong></label>
+                        <select class="form-select" id="liveConsultation" name="liveConsultation">
+                            <option value="1" {% if opd.live_consultation  %}selected{% endif %}>Yes</option>
+                            <option value="0" {% if not opd.live_consultation %}selected{% endif %}>No</option>
+                        </select>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+        <div class="modal-footer1 d-flex justify-content-end mt-3">
+            <button type="submit" class="btn btn-secondary">
+                <i class="bi bi-check-circle-fill"></i> Save Changes
+            </button>
+        </div>
+    </form>
+    </div>
+
+
+    <div class="modal fade" id="editPatientModal" tabindex="-1" aria-labelledby="editPatientModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header text-white" style="background-color: #007bff;">
+                    <h5 class="modal-title" id="editPatientModalLabel">Edit Patient Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editPatientForm" action="{% url 'edit_patient' opd.patient.id %}" method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <input type="hidden" name="patient_id" value="{{ opd.patient.id|default:'' }}">
+                        
+                        <!-- 1st Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="editPatientName" class="form-label"><strong>Patient Name<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" id="editPatientName" name="patientName" value="{{opd.patient.name}}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editGuardianName" class="form-label"><strong>Guardian Name<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" id="editGuardianName" name="guardianName" value="{{opd.patient.guardian_name}}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- 2nd Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="editGender" class="form-label"><strong>Gender<span class="text-danger">*</span></strong></label>
+                                <select class="form-select" id="editGender" name="gender">
+                                    <option value="male" {% if opd.patient.gender == 'male' %}selected{% endif %}>Male</option>
+                                    <option value="female" {% if opd.patient.gender == 'female' %}selected{% endif %}>Female</option>
+                                    <option value="other" {% if opd.patient.gender == 'other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editDob" class="form-label"><strong>Date of Birth<span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" id="editDob" name="dob" value="{{ opd.patient.date_of_birth|date:'Y-m-d' }}" required>
+                            </div>
+                            <div class="col-md-4">
+                            <label class="form-label"><strong>Age (yy-mm-dd) <span class="text-danger">*</span></strong></label>
+                            <div class="d-flex gap-2">
+                                <input type="number" class="form-control " id="editAgeYears" name="age" readonly>
+                                <input type="number" class="form-control " id="editAgeMonths"  readonly>
+                                <input type="number" class="form-control" id="editAgeDays"  readonly>
+                            </div>
+                        </div>
+                        </div>
+                        
+                        <!-- 3rd Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-3">
+                                <label for="editBloodGroup" class="form-label"><strong>Blood Group<span class="text-danger">*</span></strong></label>
+                                <select class="form-select" id="editBloodGroup" name="bloodGroup">
+                                    <option value="A+" {% if opd.patient.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                                    <option value="A-" {% if opd.patient.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                                    <option value="B+" {% if opd.patient.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                                    <option value="B-" {% if opd.patient.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                                    <option value="O+" {% if opd.patient.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                                    <option value="O-" {% if opd.patient.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                                    <option value="AB+" {% if opd.patient.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                                    <option value="AB-" {% if opd.patient.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="editMaritalStatus" class="form-label"><strong>Marital Status<span class="text-danger">*</span></strong></label>
+                                <select class="form-select" id="editMaritalStatus" name="maritalStatus">
+                                    <option value="single" {% if opd.patient.marital_status == 'single' %}selected{% endif %}>Single</option>
+                                    <option value="married" {% if opd.patient.marital_status == 'married' %}selected{% endif %}>Married</option>
+                                    <option value="divorced" {% if opd.patient.marital_status == 'divorced' %}selected{% endif %}>Divorced</option>
+                                    <option value="widowed" {% if opd.patient.marital_status == 'widowed' %}selected{% endif %}>Widowed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editPatientPic" class="form-label"><strong>Patient Picture<span class="text-danger">*</span></strong></label>
+                                {% if opd.patient.photo %}
+                                <img src="{{opd.patient.photo.url}}" alt="" width="100" height="100"><br>
+                                {% endif %}
+                                <input type="file" class="form-control" id="editPatientPic" name="patientPic">
+                            </div>
+                        </div>
+                        
+                        <!-- 4th Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="editPhone" class="form-label"><strong>Phone<span class="text-danger">*</span></strong></label>
+                                <input type="tel" class="form-control" id="editPhone" name="phone" value="{{opd.patient.phone_number}}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="email" class="form-label"><strong>Email<span class="text-danger">*</span></strong></label>
+                                <input type="email" class="form-control" id="editEmail" name="email" value="{{opd.patient.email}}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="address" class="form-label"><strong>Address<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" id="editAddress" name="address" value="{{opd.patient.address}}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- 5th Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="editRemarks" class="form-label"><strong>Remarks<span class="text-danger">*</span></strong></label>
+                                <textarea class="form-control" id="editRemarks" name="remarks" rows="2" required>{{opd.patient.remarks}}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="editAllergies" class="form-label"><strong>Any Known Allergies<span class="text-danger">*</span></strong></label>
+                                <textarea class="form-control" id="editAllergies" name="allergies" rows="2" required>{{opd.patient.allergies}}</textarea>
+                            </div>
+                        </div>
+
+                        <!-- TPA Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="editTPA" class="form-label"><strong>TPA<span class="text-danger">*</span></strong></label>
+                                <div class="dropdown-container">
+                                    <input type="text" id="TPA" class="form-control dropdown-toggle" 
+                                           placeholder="Select TPA" name="tpa" value="{{ opd.patient.tpa }}" readonly>
+                                    <ul class="dropdown-list">
+                                        {% for tpa in tpa_list %}
+                                            <li class="dropdown-item" data-tpa-id="{{ tpa.code }}">{{ tpa.name }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editTPAID" class="form-label"><strong>TPA ID<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" id="editTPAID" name="tpaID" value="{{ opd.patient.tpa_id }}" readonly>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="editTPAValidity" class="form-label"><strong>TPA Validity<span class="text-danger">*</span></strong></label>
+                                <input type="date" class="form-control" id="editTPAValidity" name="TPAValidity" value="{{ opd.patient.tpa_validity|date:'Y-m-d' }}" required>
+                            </div>
+                        </div>
+
+                        <!-- 7th Row -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="nationalID" class="form-label"><strong>National ID<span class="text-danger">*</span></strong></label>
+                                <input type="text" class="form-control" name="nationalID" id="nationalID" value="{{opd.patient.national_id}}" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="alternateNumber" class="form-label"><strong>Alternate Number</strong></label>
+                                <input type="tel" class="form-control" name="alternateNumber" id="alternateNumber" value="{{opd.patient.alternative_number}}" required>
+                            </div>
+                        </div>
+                        
+                        <!-- Save Button -->
+                        <div class="modal-footer1">
+                            <button type="submit">
+                                <i class="bi bi-check-circle-fill"></i> Save
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% if messages %}
+<div id="loginErrorModal" class="error-modal">
+  <div class="error-modal-content card">
+    <div class="error-messages">
+      {% for message in messages %}
+      <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+    <button class="btn-close-messages" onclick="closeLoginErrorModal()">Close</button>
+  </div>
+</div>
+{% endif %}
+
+<script>
+    function updateFileLabel() {
+        const fileInput = document.getElementById("attachments");
+        const labelText = document.getElementById("fileLabelText");
+        const fileNameSpan = document.getElementById("fileName");
+        const fileActions = document.getElementById("fileActions");
+        const toggleFileView = document.getElementById("toggleFileView");
+        const filePreview = document.getElementById("filePreview");
+
+        if (fileInput.files.length > 0) {
+            const selectedFile = fileInput.files[0];
+
+            // Update label text
+            labelText.textContent = `${fileInput.files.length} file(s) selected`;
+
+            // Set the file name and show file actions
+            fileNameSpan.textContent = selectedFile.name;
+            fileActions.style.display = "block";
+            toggleFileView.textContent = "View current Files";
+            filePreview.style.display = "none";
+        } else {
+            labelText.textContent = "Drop a file here or click to select";
+            fileActions.style.display = "none";
+            filePreview.style.display = "none";
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById("attachments");
+        const fileActions = document.getElementById("fileActions");
+        const toggleFileView = document.getElementById("toggleFileView");
+        const filePreview = document.getElementById("filePreview");
+        const fileNameSpan = document.getElementById("fileName");
+        const removeFile = document.getElementById("removeFile");
+        const labelText = document.getElementById("fileLabelText");
+        const existingFileName = document.getElementById("existingFileName").value;
+
+        let selectedFile = null;
+        let existingFilePath = existingFileName ? `/media/${existingFileName}` : null; // Change this path if needed
+        // Function to handle existing file on page load
+        function loadExistingFile() {
+            if (existingFileName) {
+                fileNameSpan.textContent = existingFileName;
+                fileActions.style.display = "block";
+                toggleFileView.textContent = "View current Files";
+                filePreview.style.display = "none";
+
+                // Update label to indicate existing file
+                labelText.textContent = "1 file selected";
+            }
+        }
+
+        // Load existing file if available
+        loadExistingFile();
+
+        fileInput.addEventListener("change", function () {
+            if (fileInput.files.length > 0) {
+                selectedFile = fileInput.files[0];
+                fileNameSpan.textContent = selectedFile.name;
+                fileActions.style.display = "block";
+                toggleFileView.textContent = "View current Files";
+                filePreview.style.display = "none";
+
+                // Update file label
+                labelText.textContent = `${fileInput.files.length} file(s) selected`;
+            }
+        });
+
+        toggleFileView.addEventListener("click", function (e) {
+            e.preventDefault();
+            if (filePreview.style.display === "none") {
+                filePreview.style.display = "block";
+                toggleFileView.textContent = "Hide current Files";
+            } else {
+                filePreview.style.display = "none";
+                toggleFileView.textContent = selectedFile ? "View selected file" : "View current file";
+            }
+        });
+
+        fileNameSpan.addEventListener("click", function () {
+        if (selectedFile) {
+            const objectURL = URL.createObjectURL(selectedFile);
+            window.open(objectURL, "_blank");
+        } else if (existingFilePath) {
+            window.open(existingFilePath, "_blank");
+        }
+    });
+
+        removeFile.addEventListener("click", function () {
+            if (confirm("Are you sure you want to remove this file?")) {
+                fileInput.value = "";
+                fileActions.style.display = "none";
+                filePreview.style.display = "none";
+                fileNameSpan.textContent = "";
+                labelText.textContent = "Drop a file here or click to select";  
+                selectedFile = null;
+            }
+        });
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        
+
+        // Get form inputs
+        const emailInput = document.getElementById("editEmail");
+        const phoneInput = document.getElementById("editPhone");
+        const altPhoneInput = document.getElementById("alternateNumber");
+        const form = document.getElementById("editPatientForm");
+        const modal = document.getElementById("editPatientModal");
+        
+
+        // Function to show error messages
+        function showError(input, message) {
+            let errorElement = input.nextElementSibling;
+            if (!errorElement || !errorElement.classList.contains("error-message")) {
+                errorElement = document.createElement("small");
+                errorElement.classList.add("error-message", "text-danger");
+                input.parentNode.appendChild(errorElement);
+            }
+            errorElement.textContent = message;
+        }
+
+        // Function to clear error messages
+        function clearError(input) {
+            let errorElement = input.nextElementSibling;
+            if (errorElement && errorElement.classList.contains("error-message")) {
+                errorElement.textContent = "";
+            }
+        }
+
+        // Email validation
+        emailInput.addEventListener("input", function () {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(emailInput.value)) {
+                showError(emailInput, "Invalid email format");
+            } else {
+                clearError(emailInput);
+            }
+        });
+
+        // Phone number validation (10-digit)
+        phoneInput.addEventListener("input", function () {
+            const phonePattern = /^[0-9]{10}$/;
+            if (!phonePattern.test(phoneInput.value)) {
+                showError(phoneInput, "Phone number must be 10 digits");
+            } else {
+                clearError(phoneInput);
+            }
+        });
+
+        // Alternative number validation (10-digit)
+        // altPhoneInput.addEventListener("input", function () {
+        //     const phonePattern = /^[0-9]{10}$/;
+        //     if (!phonePattern.test(altPhoneInput.value)) {
+        //         showError(altPhoneInput, "Alternate number must be 10 digits");
+        //     } else {
+        //         clearError(altPhoneInput);
+        //     }
+        // });
+
+        
+
+        // Prevent form submission if there are errors
+        form.addEventListener("submit", function (event) {
+            let hasErrors = false;
+
+            // Check all fields again before submitting
+            if (existingNationalIDs.includes(nationalIDInput.value.trim())) {
+                showError(nationalIDInput, "National ID already exists");
+                hasErrors = true;
+            }
+
+            if (!emailInput.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                showError(emailInput, "Invalid email format");
+                hasErrors = true;
+            }
+
+            if (!phoneInput.value.match(/^[0-9]{10}$/)) {
+                showError(phoneInput, "Phone number must be 10 digits");
+                hasErrors = true;
+            }
+
+            if (!altPhoneInput.value.match(/^[0-9]{10}$/)) {
+                showError(altPhoneInput, "Alternate number must be 10 digits");
+                hasErrors = true;
+            }
+
+            if (hasErrors) {
+                event.preventDefault();
+            }
+        });
+         // Reset form & clear errors when modal is closed
+    modal.addEventListener("hidden.bs.modal", function () {
+        form.reset(); // Resets all input fields
+        document.querySelectorAll(".error-message").forEach(error => error.textContent = ""); // Clears all error messages
+    });
+    });
+</script>
+
+
+<!-- validation of edit opd patient -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.querySelector("form");
+            
+            form.addEventListener("submit", function (event) {
+                let isValid = true;
+        
+                // Clear previous errors
+                document.querySelectorAll(".error-message").forEach(el => el.remove());
+        
+                function showError(input, message) {
+                    isValid = false;
+                    const errorDiv = document.createElement("div");
+                    errorDiv.classList.add("text-danger", "error-message");
+                    errorDiv.innerText = message;
+                    input.classList.add("border-danger");
+                    input.insertAdjacentElement("afterend", errorDiv);
+                }
+        
+                // Required Fields
+                const requiredFields = [
+                    { id: "symptomType", message: "Symptom Type is required" },
+                    { id: "symptomTitle", message: "Symptom Title is required" },
+                    { id: "note", message: "Note is required" },
+                    { id: "allergies", message: "Allergies are required" },
+                    { id: "medicalHistory", message: "Previous Medical Issues are required" },
+                    { id: "appointmentDate", message: "Appointment Date is required" },
+                    { id: "case", message: "Case  is required" },
+                    { id: "reference", message: "Reference is required" },
+                    { id: "consultantDoctor", message: "Consultant Doctor is required" },
+                    { id: "charge_category", message: "Charge Category is required" },
+                    { id: "paymentMode", message: "Payment Mode is required" }
+                ];
+        
+                requiredFields.forEach(field => {
+                    const input = document.getElementById(field.id);
+                    if (!input || input.value.trim() === "" || input.value === "Select Symptom Type" || input.value === "Select Symptom Title" || input.value === "Select Category") {
+                        showError(input, field.message);
+                    } else {
+                        input.classList.remove("border-danger");
+                    }
+                });
+        
+                // Charge is required if Charge Category is selected
+                const chargeCategory = document.getElementById("charge_category");
+                const charge = document.getElementById("charge");
+                if (chargeCategory && chargeCategory.value !== "" && charge.value === "") {
+                    showError(charge, "Required this field*");
+                }
+        
+                // Validate Payment Mode related fields
+                const paymentMode = document.getElementById("paymentMode").value;
+                if (paymentMode === "cheque") {
+                    const chequeNumber = document.getElementById("chequeNumber");
+                    const chequeDate = document.getElementById("chequeDate");
+                    
+        
+                    if (chequeNumber.value.trim() === "") showError(chequeNumber, "Cheque Number is required");
+                    if (chequeDate.value.trim() === "") showError(chequeDate, "Cheque Date is required");
+                    
+                }
+        
+                if (paymentMode === "bank_transfer") {
+                    const accountNumber = document.getElementById("accountNumber");
+                    const ifscCode = document.getElementById("ifscCode");
+        
+                    if (accountNumber.value.trim() === "") showError(accountNumber, "Account Number is required");
+                    if (ifscCode.value.trim() === "") showError(ifscCode, "IFSC Code is required");
+                }
+        
+                if (paymentMode === "upi") {
+                    const upiNumber = document.getElementById("upiNumber");
+                    if (upiNumber.value.trim() === "") showError(upiNumber, "UPI Number is required");
+                }
+
+                if (paymentMode === "other") {
+                    const otherPaymentMode = document.getElementById("otherPaymentMode");
+                    if (otherPaymentMode.value.trim() === "") showError(otherPaymentMode, "payment details required");
+                }
+        
+                if (!isValid) {
+                    event.preventDefault(); // Stop form submission
+                }
+            });
+        
+            // Show/Hide Fields Based on Payment Mode
+            document.getElementById("paymentMode").addEventListener("change", function () {
+                document.getElementById("chequeFields").style.display = this.value === "cheque" ? "block" : "none";
+                document.getElementById("bankFields").style.display = this.value === "bank_transfer" ? "block" : "none";
+                document.getElementById("upiFields").style.display = this.value === "upi" ? "block" : "none";
+                document.getElementById("otherFields").style.display = this.value === "other" ? "block" : "none";
+            });
+        
+        });
+        </script>
+        
+
+<!-- charge section -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            loadCharges(true); // Load charges initially and preselect if applicable
+        });
+        
+        document.getElementById("charge_category").addEventListener("change", function() {
+            loadCharges(false); // Fetch new charges when category changes
+        });
+        
+        function loadCharges(isPageLoad) {
+            var category_id = document.getElementById("charge_category").value;
+            var chargeDropdown = document.getElementById("charge");
+            var selectedCharge = chargeDropdown.getAttribute("data-selected"); // Get saved charge ID
+        
+            chargeDropdown.innerHTML = '<option value="">Loading...</option>';
+        
+            if (category_id) {
+                fetch(`/get_charges_opd/${category_id}/`)
+                .then(response => response.json())
+                .then(data => {
+                    chargeDropdown.innerHTML = '<option value="">Select Charge</option>';
+        
+                    if (data.charges.length > 0) {
+                        data.charges.forEach(charge => {
+                            let option = document.createElement("option");
+                            option.value = charge.id;
+                            option.textContent = charge.charge_name;
+                            option.setAttribute("data-standard-charge", charge.standard_charge);
+                            option.setAttribute("data-tax", charge.tax_percentage);
+        
+                            if (isPageLoad && charge.id == selectedCharge) {
+                                option.selected = true;
+                            }
+                            chargeDropdown.appendChild(option);
+                        });
+        
+                        // If there is a preselected charge, update fields dynamically
+                        if (isPageLoad && selectedCharge) {
+                            updateChargeDetails();
+                        }
+                    } else {
+                        chargeDropdown.innerHTML = '<option value="">No Charges Available</option>';
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching charges:", error);
+                    chargeDropdown.innerHTML = '<option value="">Error Loading Charges</option>';
+                });
+            } else {
+                chargeDropdown.innerHTML = '<option value="">Select Charge</option>';
+            }
+        }
+        
+        function updateChargeDetails() {
+            var chargeDropdown = document.getElementById("charge");
+            var selectedOption = chargeDropdown.options[chargeDropdown.selectedIndex];
+        
+            if (selectedOption && selectedOption.value) {
+                var standardCharge = parseFloat(selectedOption.getAttribute('data-standard-charge')) || 0;
+                var taxPercentage = parseFloat(selectedOption.getAttribute('data-tax')) || 0;
+        
+                document.getElementById('standardCharge').value = standardCharge;
+                document.getElementById('appliedCharge').value = standardCharge; // Pre-fill applied charge
+                document.getElementById('tax').value = taxPercentage;
+        
+                updateAmount(); // Trigger calculation
+            }
+        }
+        
+        function updateAmount() {
+            var standardCharge = parseFloat(document.getElementById('standardCharge').value) || 0;
+            var taxPercentage = parseFloat(document.getElementById('tax').value) || 0;
+            var discountPercentage = parseFloat(document.getElementById('discount').value) || 0;
+        
+            var amountWithTax = standardCharge + (standardCharge * taxPercentage / 100);
+            var discountAmount = (amountWithTax * discountPercentage) / 100;
+            var finalAmount = amountWithTax - discountAmount;
+        
+            document.getElementById('amount').value = finalAmount.toFixed(2);
+            document.getElementById('paidAmount').value = finalAmount.toFixed(2);
+        }
+    </script>
+        
+<!-- payment mode section -->
+<script>
+    let previousPaymentMode = ""; // Store the previous selected payment mode
+
+    function togglePaymentFields() {
+        let paymentMode = document.getElementById("paymentMode").value;
+
+        // If the payment mode is changed, reset fields
+        if (previousPaymentMode && previousPaymentMode !== paymentMode) {
+            resetFields();
+        }
+
+        // Hide all payment fields
+        document.getElementById("chequeFields").style.display = "none";
+        document.getElementById("bankFields").style.display = "none";
+        document.getElementById("upiFields").style.display = "none";
+        document.getElementById("otherFields").style.display = "none";
+
+        // Show the relevant fields based on payment mode
+        if (paymentMode === "cheque") {
+            document.getElementById("chequeFields").style.display = "block";
+        } else if (paymentMode === "bank_transfer") {
+            document.getElementById("bankFields").style.display = "block";
+        } else if (paymentMode === "upi") {
+            document.getElementById("upiFields").style.display = "block";
+        } else if (paymentMode === "other") {
+            document.getElementById("otherFields").style.display = "block";
+        }
+
+        // Update the previous payment mode
+        previousPaymentMode = paymentMode;
+    }
+
+    function resetFields() {
+        // Clear all text input fields except file inputs
+        document.querySelectorAll("#chequeFields input:not([type='file']), #bankFields input, #upiFields input, #otherFields input").forEach(input => {
+            input.value = "";
+        });
+
+        // Reset file input
+        let fileInput = document.getElementById("attachments");
+        if (fileInput) {
+            fileInput.value = ""; // Clears the selected file
+
+            // Reset the UI elements
+            document.getElementById("fileLabelText").innerText = "Drop a file here or click to select";
+            document.getElementById("fileActions").style.display = "none";
+            document.getElementById("filePreview").style.display = "none";
+        }
+    }
+
+    // Run on page load to show the correct section if editing
+    document.addEventListener("DOMContentLoaded", function () {
+        previousPaymentMode = document.getElementById("paymentMode").value; // Store initially selected payment mode
+        togglePaymentFields();
+    });
+</script>
+
+    
+    <!-- symptoms section -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            let selectedSymptomTitle = $("#symptomTitle").data("selected");
+        
+            function loadSymptomTitles(symptomTypeId, preSelectedId = null) {
+                if (!symptomTypeId) {
+                    $("#symptomTitle").html('<option selected disabled>Select Symptom Title</option>');
+                    return;
+                }
+                
+                $.ajax({
+                    url: "{% url 'get_symptom_titles' %}",
+                    type: "GET",
+                    data: { symptom_type_id: symptomTypeId },
+                    success: function(response) {
+                        if (!response.symptom_titles || response.symptom_titles.length === 0) {
+                            $("#symptomTitle").html('<option selected disabled>No Symptoms Available</option>');
+                            return;
+                        }
+        
+                        let options = '<option selected disabled>Select Symptom Title</option>';
+                        response.symptom_titles.forEach(function(title) {
+                            let isSelected = (preSelectedId && title.id == preSelectedId) ? "selected" : "";
+                            options += `<option value="${title.id}" ${isSelected}>${title.title}</option>`;  // FIXED: Using "title"
+                        });
+        
+                        $("#symptomTitle").html(options).trigger("change");
+                    }
+                });
+            }
+        
+            function loadSymptomDescription(symptomTitleId) {
+                if (!symptomTitleId) return;
+                
+                $.ajax({
+                    url: "{% url 'get_symptom_description' %}",
+                    type: "GET",
+                    data: { symptom_title_id: symptomTitleId },
+                    success: function(response) {
+                        $("#symptomDescription").val(response.description);
+                    }
+                });
+            }
+        
+            $("#symptomType").change(function() {
+                let symptomTypeId = $(this).val();
+                loadSymptomTitles(symptomTypeId);
+            });
+        
+            $("#symptomTitle").change(function() {
+                let symptomTitleId = $(this).val();
+                loadSymptomDescription(symptomTitleId);
+            });
+        
+            let initialSymptomType = $("#symptomType").val();
+            if (initialSymptomType) {
+                loadSymptomTitles(initialSymptomType, selectedSymptomTitle);
+            }
+        });
+        </script>
+        
+<!-- patient age section      -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const dobInput = document.getElementById("editDob");
+    const ageYearsInput = document.getElementById("editAgeYears");
+    const ageMonthsInput = document.getElementById("editAgeMonths");
+    const ageDaysInput = document.getElementById("editAgeDays");
+    const form = document.getElementById("editPatientForm");
+    const modal = document.getElementById("editPatientModal");
+
+    function calculateAge() {
+        let dob = new Date(dobInput.value);
+        if (isNaN(dob)) return; // Exit if DOB is invalid or empty
+
+        let today = new Date();
+        let ageYears = today.getFullYear() - dob.getFullYear();
+        let ageMonths = today.getMonth() - dob.getMonth();
+        let ageDays = today.getDate() - dob.getDate();
+
+        if (ageDays < 0) {
+            ageMonths -= 1;
+            ageDays += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+        }
+
+        if (ageMonths < 0) {
+            ageYears -= 1;
+            ageMonths += 12;
+        }
+
+        ageYearsInput.value = ageYears;
+        ageMonthsInput.value = ageMonths;
+        ageDaysInput.value = ageDays;
+    }
+
+    // Calculate age when page loads (if DOB exists)
+    if (dobInput.value) {
+        calculateAge();
+    }
+
+    // Recalculate when DOB changes
+    dobInput.addEventListener("change", calculateAge);
+
+    // Prevent Age reset when the modal is closed
+    let storedAge = {};
+    modal.addEventListener("show.bs.modal", function () {
+        // Store the current age values when modal opens
+        storedAge = {
+            years: ageYearsInput.value,
+            months: ageMonthsInput.value,
+            days: ageDaysInput.value,
+        };
+    });
+
+    modal.addEventListener("hidden.bs.modal", function () {
+        form.reset(); // Reset the form
+
+        // Restore the age values after reset
+        ageYearsInput.value = storedAge.years;
+        ageMonthsInput.value = storedAge.months;
+        ageDaysInput.value = storedAge.days;
+    });
+});
+</script>
+
+<!-- message box -->
+<script>
+    function closeLoginErrorModal() {
+        const loginErrorModal = document.getElementById("loginErrorModal");
+        if (loginErrorModal) {
+            loginErrorModal.style.display = "none";
+        }
+    }
+
+    
+</script>
+
+<!-- patient tpa selection section -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+    let editInputField = document.getElementById("TPA");
+    let editDropdown = editInputField.nextElementSibling; // Gets the dropdown list
+    let editTpaIDField = document.getElementById("editTPAID");
+
+    // Show dropdown when clicking the input field
+    editInputField.addEventListener("click", function () {
+        editDropdown.style.display = "block";
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener("click", function (event) {
+        if (!editInputField.contains(event.target) && !editDropdown.contains(event.target)) {
+            editDropdown.style.display = "none";
+        }
+    });
+
+    // Handle dropdown item selection
+    editDropdown.querySelectorAll(".dropdown-item").forEach(item => {
+        item.addEventListener("click", function () {
+            let selectedText = this.textContent;
+            let tpaId = this.getAttribute("data-tpa-id");
+
+            editInputField.value = selectedText; // Update input field
+            editTpaIDField.value = tpaId; // Update TPA ID
+
+            editDropdown.style.display = "none"; // Hide dropdown
+        });
+    });
+});
+
+    </script>
+        
+    <script>
+        function viewImage(img) {
+            window.open(img.src, "_blank");
+        }
+    </script>
+    
+</body>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</html>

@@ -1,0 +1,4011 @@
+{% extends base_template %}
+
+
+
+
+
+{% block content %}
+<style>
+    .modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5) !important; /* Default Bootstrap backdrop */
+}
+
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+    }
+
+    /* Main Content */
+    .main-content {
+        padding: 20px;
+        margin-left: 250px; /* Offset for sidebar */
+        margin-right: 250px; /* Adjust as per design */
+        min-height: 100vh;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Subtle shadow for depth */
+        border-radius: 8px;
+    }
+
+    .card {
+        margin-bottom: 20px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+
+
+        /* Close Button */
+        .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .card-header h2 {
+        font-size: 1.5rem;
+        margin: 0;
+        color: #333;
+    }
+
+    .button-container {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap; /* Ensure buttons wrap on smaller screens */
+    }
+
+    .button-container .btn {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: #fff;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: #fff;
+    }
+
+    .btn:hover {
+        opacity: 0.9;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        background-color: #fff;
+    }
+
+    th, td {
+        padding: 12px 15px;
+       
+        text-align: left;
+        font-size: 0.9rem;
+        word-wrap: break-word;
+    }
+
+    th {
+        background-color: #f4f4f4;
+        color: #333;
+        font-weight: bold;
+    }
+
+   
+
+    tr:hover {
+        background-color: transparent !important;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 5px;
+    }
+
+    .action-btns button {
+        padding: 5px 10px;
+        font-size: 0.85rem;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        background-color: #007bff;
+        color: #fff;
+    }
+
+    .action-btns button:hover {
+        opacity: 0.9;
+    }
+
+    .no-data {
+        text-align: center;
+        color: #888;
+        font-size: 1rem;
+    }
+
+    /* Modal Styling */
+    .modal-dialog {
+        max-width: 85%; /* Reduced width for smaller modal */
+        margin: 0 auto; /* Center the modal dialog */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100%; /* Ensure it takes up the full screen height */
+    }
+  
+
+    #patientDetailsModal .ms-auto {
+    display: flex;
+    gap: 10px; /* Add space between the action buttons */
+    padding-left: 70%;
+    margin-right: 10px; /* Add margin-right to push the buttons away from the close button */
+}
+    .modal-content {
+ 
+        max-height: 70vh; /* Reduce the height to prevent excessive vertical space */
+        overflow-y: auto;
+        width: 110%; /* Take full width of the modal dialog */
+    }
+
+
+  
+
+.custom-close span {
+    font-size: 2rem;  /* Make the close icon inside the button larger */
+}
+
+
+
+    .modal-header {
+        background-color: #343a40;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+       
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    .custom-close {
+        font-size: 1.5rem;
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    
+
+    .modal-body {
+        padding: 20px;
+        overflow: hidden;
+    }
+
+    .modal-body form {
+        padding: 20px;
+    }
+
+    .form-control-sm {
+        font-size: 0.9rem;
+    }
+
+    .btn-success {
+        font-size: 1.1rem;
+    }
+    /* Increase icon size */
+.file-icon i {
+    font-size: 30px; /* Increase font size for icons */
+}
+
+/* Optional: Increase the size of the clickable area */
+.file-icon {
+    padding: 1px; /* Increase padding around icons */
+}
+
+
+/* Modal Header */
+#patientDetailsModal .modal-header {
+    padding: 15px 20px;
+    background-color: #007bff; /* Primary color */
+    color: white;
+    text-align: center;
+    display: flex;
+    justify-content: space-between; /* Space between elements */
+    align-items: center;
+    flex-wrap: wrap; /* Ensure buttons wrap on smaller screens */
+}
+
+/* Adjustments for action buttons */
+#patientDetailsModal .action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap; /* Wrap buttons if needed */
+    align-items: center;
+    justify-content: center;
+}
+
+/* Button Styling */
+#patientDetailsModal .action-buttons .btn {
+    font-size: 1rem;
+    padding: 5px 10px;
+    display: flex;
+    align-items: center;
+}
+
+    /* Responsive Design */
+
+/* media screen for 1920     */
+@media (max-width: 1920px) {
+    .search-box .form-control {
+        width: 390%; /* Adjust width for mobile view */
+
+    }
+    #addPatientModal .btn.btn-primary {
+        
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+       
+        margin-right: 11px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+/* media screen for 1440 */
+@media (max-width: 1440px) {
+    .search-box .form-control {
+        width: 390%; /* Adjust width for mobile view */
+
+    }
+    #addPatientModal .btn.btn-primary {
+        
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+       
+        margin-right: 11px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+
+/* media screen for 1200  */
+
+@media (max-width: 1200px) {
+    /* Edit Patient Modal Styling */
+    #editPatientModal .modal-dialog {
+        max-width: 75%; /* Reduced width for smaller modal */
+        margin: 0 auto; /* Center the modal dialog */
+        display: block; /* Use block instead of flex */
+        height: 60%; /* Ensure it takes up a portion of screen height */
+      
+    }
+
+    #editPatientModal .modal-content {
+        border-radius: 15px;
+        max-height: 70vh; /* Limit max height */
+        overflow-y: hidden; /* Enable scrolling */
+        width: 100%; /* Full width */
+    }
+
+    #editPatientModal .modal-header {
+        background-color: #343a40;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-top-left-radius: 15px;
+        border-top-right-radius: 15px;
+    }
+
+    #editPatientModal .modal-title {
+        font-size: 1.5rem;
+        margin: 0;
+    }
+
+    #editPatientModal .custom-close {
+        font-size: 1.5rem;
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    #editPatientModal .form-control-sm {
+        font-size: 0.9rem;
+    }
+
+    #editPatientModal .btn-success {
+        font-size: 1.1rem;
+    }
+
+    #editPatientModal .search-box .form-control {
+        width: 190%; /* Adjust width for mobile view */
+        font-size: 14px; /* Smaller font for smaller screens */
+        padding: 6px; /* Reduce padding for compact styling */
+    }
+
+    #addPatientModal .btn.btn-primary {
+        
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+       
+        margin-right: 12px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+}
+
+
+@media (max-width: 1024px) {
+ /* Center the modal on the screen */
+/* Modal Body */
+#editPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+    overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#editPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#editPatientModal .col-md-4, 
+#editPatientModal .col-md-2,
+#editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#editPatientModal .btn-block {
+    width: 100%;
+}
+
+
+
+#editPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 3px;
+        margin-right: 3px;
+    }
+
+    #editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+/* Header */
+#editPatientModal .modal-header {
+    padding: 15px;
+    text-align: center;
+}
+
+/* Close Button */
+#editPatientModal .custom-close {
+    font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#editPatientModal #age {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#editPatientModal .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+/* Form validation errors */
+#editPatientModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+    .search-box .form-control {
+        width: 190%; /* Adjust width for mobile view */
+
+    }
+
+    #addPatientModal .btn.btn-primary {
+        
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+       
+        margin-right: 11px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+      /* Use Flexbox for Row Layout */
+      #addPatientModal .row {
+        display: flex;
+        flex-direction: column; /* Stack columns vertically */
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+   
+
+    /* Modal Body */
+    #addPatientModal .modal-body {
+        padding: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column; /* Stack form elements vertically */
+        overflow-y: auto; /* Allow scrolling */
+    }
+    /* Each Column should take full width of the row */
+    #addPatientModal .col-md-4, 
+    #addPatientModal .col-md-2,
+    #addPatientModal .col-md-6 {
+        flex: 1;
+        width: 100%; /* Full width for all columns */
+        padding-right: 0; /* Remove padding to avoid overflow */
+        padding-left: 0;
+        box-sizing: border-box;
+    }
+}
+
+
+
+/* media screen for 768 */
+
+@media (max-width: 768px) {
+
+    #currentPhotoDisplay {
+        padding: 3px 6px;
+        border-radius: 3px;
+        font-size: 12px;
+        min-width: 90px;
+        max-width: 140px;
+        gap: 3px;
+    }
+    #closeCurrentPhoto {
+        font-size: 11px;
+    }
+
+    /* Close Button */
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 10px;  /* Space between title and close icon */
+    }
+
+    #addPatientModal .modal-dialog {
+        width: 90%; /* Adjust width on mobile */
+        max-width: 100%;
+        flex-direction: column; /* Stack columns vertically */
+    }
+
+    /* Modal Body */
+    #addPatientModal .modal-body {
+        padding: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column; /* Stack form elements vertically */
+        overflow-y: auto; /* Allow scrolling */
+    }
+
+    /* Use Flexbox for Row Layout */
+    #addPatientModal .row {
+        display: flex;
+        flex-direction: column; /* Stack columns vertically */
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    /* Each Column should take full width of the row */
+    #addPatientModal .col-md-4, 
+    #addPatientModal .col-md-2,
+    #addPatientModal .col-md-6 {
+        flex: 1;
+        width: 100%; /* Full width for all columns */
+        padding-right: 0; /* Remove padding to avoid overflow */
+        padding-left: 0;
+        box-sizing: border-box;
+    }
+
+    /* Inputs & Form Controls */
+    #addPatientModal .form-control-sm {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    /* Label Styles */
+    #addPatientModal label {
+        font-size: 14px;
+    }
+
+    /* Submit Button */
+    #addPatientModal .btn-block {
+        width: 100%;
+    }
+    #addPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+
+
+
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .form-control-sm {
+        font-size: 1rem;  /* Slightly increased font size for input fields */
+    }
+
+    .btn-success {
+        font-size: 1.2rem;  /* Increased button size */
+    }
+
+    .button-container {
+        padding-left: 10%;
+    }
+
+    .search-box .form-control {
+        width: 230%; /* Adjust width for mobile view */
+        font-size: 14px; /* Smaller font for smaller screens */
+        padding: 6px; /* Reduce padding for compact styling */
+    }
+
+     /* Edit Patient Modal Mobile Styles */
+#editPatientModal .modal-dialog {
+    width: 90%; /* Adjust width on mobile */
+    max-width: 100%;
+    top: 4%;
+   
+}
+
+/* Modal Body */
+#editPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+    overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#editPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#editPatientModal .col-md-4, 
+#editPatientModal .col-md-2,
+#editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#editPatientModal .btn-block {
+    width: 100%;
+}
+
+
+
+#editPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 3px;
+        margin-right: 3px;
+    }
+
+    #editPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+/* Header */
+#editPatientModal .modal-header {
+    padding: 15px;
+    text-align: center;
+}
+
+/* Close Button */
+#editPatientModal .custom-close {
+    font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#editPatientModal #age {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#editPatientModal .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+/* Form validation errors */
+#editPatientModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+}
+
+
+
+
+@media (max-width: 820px) {
+
+    #currentPhotoDisplay {
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 13px;
+        min-width: 100px;
+        max-width: 160px;
+        gap: 4px;
+    }
+    #closeCurrentPhoto {
+        font-size: 12px;
+    }
+
+/* Close Button */
+.custom-close {
+    font-size: 1.7rem;  /* Increased size for the close button */
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-left: 10px;  /* Space between title and close icon */
+}
+
+#addPatientModal .modal-dialog {
+    width: 90%; /* Adjust width on mobile */
+    max-width: 100%;
+    
+    
+}
+
+/* Modal Body */
+#addPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+    overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#addPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#addPatientModal .col-md-4, 
+#addPatientModal .col-md-2,
+#addPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#addPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#addPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#addPatientModal .btn-block {
+    width: 100%;
+}
+
+
+
+.custom-close {
+    font-size: 1.7rem;  /* Increased size for the close button */
+    color: white;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.form-control-sm {
+    font-size: 1rem;  /* Slightly increased font size for input fields */
+}
+
+.btn-success {
+    font-size: 1.2rem;  /* Increased button size */
+}
+
+.button-container {
+    padding-left: 10%;
+}
+
+.search-box .form-control {
+    width: 230%; /* Adjust width for mobile view */
+    font-size: 14px; /* Smaller font for smaller screens */
+    padding: 6px; /* Reduce padding for compact styling */
+}
+
+ /* Edit Patient Modal Mobile Styles */
+#editPatientModal .modal-dialog {
+width: 90%; /* Adjust width on mobile */
+max-width: 100%;
+top: 4%;
+}
+
+/* Modal Body */
+#editPatientModal .modal-body {
+padding: 0;
+flex: 1;
+display: flex;
+flex-direction: column; /* Stack form elements vertically */
+overflow-y: auto; /* Allow scrolling */
+}
+
+/* Use Flexbox for Row Layout */
+#editPatientModal .row {
+display: flex;
+flex-direction: column; /* Stack columns vertically */
+justify-content: space-between;
+margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#editPatientModal .col-sm-4, 
+#editPatientModal .col-md-2,
+#editPatientModal .col-sm-6 {
+flex: 1;
+min-width: 100%;  /* Expand to full width */
+padding-right: 10px;
+padding-left: 10px;
+box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#editPatientModal .form-control-sm {
+font-size: 14px;
+padding: 10px;
+}
+
+/* Label Styles */
+#editPatientModal label {
+font-size: 14px;
+}
+
+/* Submit Button */
+#editPatientModal .btn-block {
+width: 100%;
+}
+
+/* Header */
+#editPatientModal .modal-header {
+padding: 15px;
+text-align: center;
+}
+
+/* Close Button */
+#editPatientModal .custom-close {
+font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#editPatientModal #age {
+text-align: center;
+font-size: 14px;
+padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#editPatientModal .required-label::after {
+content: "*";
+color: red;
+margin-left: 5px;
+}
+
+/* Form validation errors */
+#editPatientModal .text-danger {
+font-size: 12px;
+margin-top: 5px;
+}
+}
+
+
+
+/* media for 480 screen */
+
+@media (max-width: 480px) {
+
+    #currentPhotoDisplay {
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-size: 11px;
+        min-width: 80px;
+        max-width: 120px;
+        gap: 2px;
+    }
+    #closeCurrentPhoto {
+        font-size: 10px;
+    }
+
+        /* Modal Dialog */
+        #addPatientModal .modal-dialog {
+        width: 90%; /* Adjust width on mobile */
+        max-width: 100%;
+        margin: 0 auto; /* Center the modal */
+        overflow-y: scroll; /* Allow scrolling */
+    }
+
+    /* Modal Header */
+    #addPatientModal .modal-header {
+        width: 100%; /* Ensure header takes full width */
+        padding: 10px 15px; /* Adjust padding for smaller screens */
+        display: flex;
+        justify-content: space-between; /* Space between title and close button */
+        align-items: center; /* Vertically center items */
+        flex-wrap: wrap; /* Allow wrapping if content overflows */
+    }
+
+    /* Modal Title */
+    #addPatientModal .modal-title {
+        font-size: 1.2rem; /* Adjust title size for mobile */
+        margin: 0; /* Remove default margin */
+        flex: 1; /* Allow title to take available space */
+    }
+
+    /* Close Button */
+    #addPatientModal .custom-close {
+        font-size: 1.5rem; /* Adjust close button size */
+        background: none; /* Remove background */
+        border: none; /* Remove border */
+        color: white; /* Ensure close button is visible */
+        padding: 0; /* Remove padding */
+        margin: 0; /* Remove margin */
+        padding-right: 20px;
+    }
+
+    /* Modal Body */
+    #addPatientModal .modal-body {
+        padding: 0; /* Remove padding to maximize space */
+        flex: 1;
+        display: flex;
+        flex-direction: column; /* Stack form elements vertically */
+    }
+
+    /* Use Flexbox for Row Layout */
+    #addPatientModal .row {
+        display: flex;
+        flex-direction: column; /* Stack columns vertically */
+        justify-content: space-between;
+        margin-bottom: 15px;
+    }
+
+    /* Each Column should take full width of the row */
+    #addPatientModal .col-md-4,
+    #addPatientModal .col-md-2,
+    #addPatientModal .col-md-6 {
+        flex: 1;
+        width: 100%; /* Full width for all columns */
+        padding-right: 20px;
+        padding-left: 20px;
+        box-sizing: border-box;
+    }
+
+    /* Inputs & Form Controls */
+    #addPatientModal .form-control-sm {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    /* Label Styles */
+    #addPatientModal label {
+        font-size: 14px;
+    }
+
+    /* Submit Button */
+    #addPatientModal .btn-block {
+        width: 100%;
+    }
+    #addPatientModal .btn.btn-primary {
+        width: 100%; /* Full width on mobile */
+        justify-content: center; /* Center icon and text */
+        padding: 12px; /* Increase padding for better touch interaction */
+        margin-left: 15px;
+        margin-right: 15px;
+    }
+
+    #addPatientModal .btn.btn-primary .fa-check-circle {
+        margin-right: 6px; /* Reduce space between icon and text */
+    }
+    #addPatientModal .modal-header {
+        padding-left: 30px ;
+    }
+
+
+ /* Edit Patient Modal Mobile Styles */
+#editPatientModal .modal-dialog {
+    width: 90%; /* Adjust width on mobile */
+    max-width: 100%;
+    overflow-y: scroll; /* Allow scrolling */
+    height: 120%;
+}
+
+/* Modal Body */
+#editPatientModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+}
+
+/* Use Flexbox for Row Layout */
+#editPatientModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#editPatientModal .col-md-4, 
+#editPatientModal .col-md-2,
+#editPatientModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+    padding-right: 10px;
+    padding-left: 10px;
+    box-sizing: border-box;
+}
+
+/* Inputs & Form Controls */
+#editPatientModal .form-control-sm {
+    font-size: 14px;
+    padding: 10px;
+}
+
+/* Label Styles */
+#editPatientModal label {
+    font-size: 14px;
+}
+
+/* Submit Button */
+#editPatientModal .btn-block {
+    width: 100%;
+}
+
+/* Header */
+#editPatientModal .modal-header {
+    padding: 15px;
+    text-align: center;
+}
+
+/* Close Button */
+#editPatientModal .custom-close {
+    font-size: 1.5rem;
+}
+
+/* Adjust the input for 'Age' and other readonly fields */
+#editPatientModal #age {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Custom adjustments for labels */
+#editPatientModal .required-label::after {
+    content: "*";
+    color: red;
+    margin-left: 5px;
+}
+
+/* Form validation errors */
+#editPatientModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Patient Details Modal Mobile Styles */
+#patientDetailsModal .modal-dialog {
+    width: 100%; /* Adjust width on mobile */
+    max-width: 100%;
+    height: fit-content;
+    overflow-y: scroll; /* Allow scrolling */
+}
+/* Modal Body */
+#patientDetailsModal .modal-body {
+    padding: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column; /* Stack form elements vertically */
+}
+
+/* Use Flexbox for Row Layout */
+#patientDetailsModal .row {
+    display: flex;
+    flex-direction: column; /* Stack columns vertically */
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Each Column should take full width of the row */
+#patientDetailsModal .col-md-6 {
+    flex: 1;
+    min-width: 100%;  /* Expand to full width */
+
+    box-sizing: border-box;
+}
+
+/* Label Styles */
+#patientDetailsModal label {
+    font-size: 14px;
+}
+
+/* Patient Name Styling */
+#patientDetailsModal .text-primary {
+    font-size: 1.8rem;
+}
+
+/* Header */
+#patientDetailsModal .modal-header {
+   
+    background-color: #007bff; /* Primary color */
+    color: white;
+    padding-right: 90%;
+
+  
+
+}
+
+
+/* Close Button */
+#patientDetailsModal .btn-close {
+    font-size: 1.5rem;
+}
+
+/* Adjustments for action buttons inside the header */
+#patientDetailsModal .ms-auto {
+   width: 50%; /* Reduce the width */
+   padding-right: 10%; /* Decrease padding */
+   margin-right: 10%; /* Decrease margin */
+   gap: 20%; /* Reduce the gap */
+}
+
+
+/* Adjust the input for 'Age' and other readonly fields */
+#patientDetailsModal .patient-info .form-control {
+    text-align: center;
+    font-size: 14px;
+    padding: 5px;
+}
+
+/* Icon styling */
+#patientDetailsModal .fa {
+    margin-right: 10px;
+}
+
+/* Table Styling for Visit Report */
+#patientDetailsModal .table {
+    width: 100%;
+    margin-top: 20px;
+}
+
+#patientDetailsModal .table-bordered th,
+#patientDetailsModal .table-bordered td {
+    text-align: center;
+    padding: 10px;
+}
+
+/* Table Header */
+#patientDetailsModal .table-light {
+    background-color: #f8f9fa;
+}
+
+/* Button Styling for Actions (Disable/Enable Patient) */
+#patientDetailsModal .btn-light {
+    font-size: 1.2rem;
+    padding: 5px 10px;
+}
+
+/* Font size and spacing for smaller text */
+#patientDetailsModal .text-danger {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* Additional styling for patient photo section */
+#patientDetailsModal img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+#patientDetailsModal .bg-secondary {
+    height: 150px;
+    width: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    padding-left: 10%;
+}
+
+#patientDetailsModal .bg-secondary span {
+    color: white;
+}
+
+/* Add space for form controls */
+#patientDetailsModal .ms-auto {
+    margin-right: 30%;
+}
+
+/* Adjustments for modal actions */
+#patientDetailsModal .btn-close,
+#patientDetailsModal .btn-light {
+    margin-left: 10px;
+}
+
+
+
+    .custom-close {
+        font-size: 1.7rem;  /* Increased size for the close button */
+        color: white;
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        margin-left: 10px;  /* Space between title and close icon */
+    }
+
+    .form-control-sm {
+        font-size: 1rem;  /* Slightly increased font size for input fields */
+    }
+
+    .btn-success {
+        font-size: 1.2rem;  /* Increased button size */
+    }
+
+    .button-container {
+        padding-left: 10%;
+    }
+
+    .search-box {
+    width: 100%; /* Makes it take up full available space */
+    max-width: 600px; /* Prevents excessive stretching */
+}
+
+.search-input {
+    width: 100% !important; /* Forces input to expand within .search-box */
+    max-width: none; /* Ensures it doesn't shrink */
+}
+}
+@media (max-width: 320px) {
+ /* Edit Patient Modal Mobile Styles */
+ #editPatientModal .modal-dialog {
+    width: 90%; /* Adjust width on mobile */
+    max-width: 100%;
+    overflow-y: scroll; /* Allow scrolling */
+    height: 120%;
+}
+
+    #currentPhotoDisplay {
+        padding: 2px 4px;
+        border-radius: 2px;
+        font-size: 10px;
+        min-width: 70px;
+        max-width: 120px; /* Reduced max-width */
+        gap: 2px;
+        display: inline-flex; /* Ensure it stays in one line */
+        align-items: center; /* Keep text and button aligned */
+    }
+    
+    #currentPhotoName {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis; /* Trim long filenames */
+        max-width: 80px; /* Adjust width to fit small screens */
+    }
+
+    #closeCurrentPhoto {
+        font-size: 9px;
+        padding: 0 4px;
+    }
+
+    #viewCurrentPhoto {
+        display: flex;
+        flex-direction: column; /* Stack "Hide Current Photo" and file box */
+        align-items: flex-start; /* Align to the left */
+        gap: 3px;
+    }
+    #patientDetailsModal .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: nowrap; /* Prevents wrapping */
+    }
+
+    #patientDetailsModal .modal-header .action-buttons {
+        display: flex;
+        gap: 6px; /* Adjust spacing between buttons */
+    }
+
+    #patientDetailsModal .modal-header .action-buttons button {
+        padding: 4px 6px; /* Reduce padding for smaller buttons */
+        font-size: 12px; /* Adjust icon size */
+    }
+
+}
+
+
+@media (max-width: 576px) {
+    .search-box {
+    width: 100%; /* Makes it take up full available space */
+    max-width: 600px; /* Prevents excessive stretching */
+}
+
+.search-input {
+    width: 100% !important; /* Forces input to expand within .search-box */
+    max-width: none; /* Ensures it doesn't shrink */
+}
+}
+
+
+.search-box {
+    width: 100%; /* Makes it take up full available space */
+    max-width: 600px; /* Prevents excessive stretching */
+}
+
+.search-input {
+    width: 100% !important; /* Forces input to expand within .search-box */
+    max-width: none; /* Ensures it doesn't shrink */
+}
+
+
+.file-icon i {
+    font-size: 23px; /* Default or normal size */
+    text-decoration: none;
+    color: #333;
+}
+
+button .fa-check-circle {
+    margin-right: 6px; /* Adjust spacing as needed */
+}
+
+button span {
+    font-size: 1rem; /* Adjust text size */
+}
+
+.required-label:after {
+        content: " *";
+        color: red;
+    }
+
+    input.is-invalid {
+    border: 1px solid red;
+    background-color: #ffe6e6;
+}
+
+.text-danger {
+    color: red;
+    font-size: 0.875rem;
+}
+
+/* Style for left and right buttons with transparent background */
+.pagination .transparent-btn {
+    background-color: transparent;
+    border: none;
+    color: #007bff; /* Default Bootstrap link color */
+    padding: 0.5rem 0.75rem;
+}
+
+.pagination .transparent-btn:hover {
+    color: #0056b3; /* Darker blue for hover */
+    text-decoration: none;
+}
+
+/* Style for center numbers (grey color, no hover or active effect) */
+.pagination .grey-number {
+    color: grey; /* Grey text color for all numbers */
+    background-color: transparent;
+    border: 1px solid #ddd; /* Border for consistent alignment */
+    padding: 0.5rem 0.75rem;
+}
+
+.pagination .grey-number:hover,
+.pagination .grey-number:active,
+.pagination .grey-number:focus {
+    color: grey; /* Keep the same grey color */
+    background-color: transparent; /* No background change */
+    text-decoration: none; /* No underline */
+    border: 1px solid #ddd; /* Maintain border */
+}
+
+/* Highlight current page */
+.pagination .current-page {
+    background-color: #f8f9fa; /* Light background for the current page */
+    font-weight: bold; /* Highlight the current page */
+    color: black; /* Darker text for the active page */
+}
+
+/* Disabled left and right buttons */
+.pagination .page-item.disabled .transparent-btn {
+    color: #6c757d; /* Grey for disabled links */
+    cursor: not-allowed;
+}
+
+/* Consistent height and alignment for all buttons */
+.pagination .page-link {
+    line-height: 1.5;
+    border-radius: 0.25rem; /* Optional rounded corners */
+}
+
+
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+
+.card-mid div {
+    display: flex;
+    align-items: center;
+    gap: 16px; /* Adds spacing between icons */
+}
+
+
+.card-mid2 {
+    display: inline-block;
+        padding: 3px 8px;
+        margin-right: 5px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 12px;
+}
+#patientTable thead th {
+    background-color: #f4f4f4 !important; /* Ensure this color is applied */
+    color: #333; /* Adjust text color if needed */
+}
+
+#currentPhotoName {
+    cursor: pointer;
+ 
+    text-decoration: none; /* Optional: Underline to mimic a link */
+}
+</style>
+
+<br>
+
+<body>
+   
+    <div class="container-fluid">
+        <!-- Message Section -->
+        <div class="message-section mb-4">
+            {% if messages %}
+            {% for msg in messages %}
+            <div class="alert alert-info" role="alert">{{ msg }}</div>
+            {% endfor %}
+            {% endif %}
+        </div>
+    
+        <!-- Card for Patient List -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center mt-2">
+                <h2>Patient List</h2>
+                <div class="button-container d-flex">
+                    <!-- Button to trigger the modal -->
+                    <button class="btn btn-primary d-inline-block" data-bs-toggle="modal" data-bs-target="#addPatientModal" style="font-size: 15px;">
+                        <i class="fa fa-plus" style="font-size: inherit;"></i> Add New Patient
+                    </button>
+                    
+                    
+                    
+                
+                    <a href="{% url 'disabled_patient_list' %}" class="btn btn-primary d-inline-block" > <i  style="font-size: inherit;" class="fa fa-bars"></i> Disabled Patient List</a>
+                    <!-- Move the Delete Button here -->
+                    <button type="submit" class="btn btn-primary d-inline-block" form="deletePatientsForm" style="font-size: 13px;">
+                        <i class="fa-solid fa-trash-can action-icon" style="font-size: inherit;"></i> Delete Selected
+                    </button>
+                </div>
+                
+            </div>
+         
+
+
+
+
+
+            <div class="card-body">
+                <!-- File Icons Section -->
+                <div class="card-mid file-icons d-flex justify-content-between align-items-center mb-4 px-3 py-2">
+                    <!-- Search Box -->
+                    <div class="search-box w-100 me-3">
+                        <input type="text" id="searchPatient" class="form-control search-input" placeholder="Search patients...">
+                    </div>
+                    <!-- File Icons -->
+                    <div class="d-flex">
+                        <a href="javascript:void(0);" class="file-icon mx-1" onclick="downloadFilteredTableAsPDF()">
+                            <i style="color: black;" class="fa fa-file-pdf icon-large"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="file-icon mx-1" onclick="downloadFilteredTableAsExcel()">
+                            <i style="color: black;" class="fa fa-file-excel icon-large"></i>
+                        </a>
+                        <a href="javascript:void(0);" class="file-icon mx-1" onclick="printTable('patientTable')">
+                            <i style="color: black;" class="fa fa-print"></i>
+                        </a>
+                    </div>
+                </div>
+                
+    
+                <!-- Patient Table -->
+                {% if patients %}
+                <form method="POST" action="{% url 'delete_selected_patients' %}" id="deletePatientsForm">
+                    {% csrf_token %}
+                    <div class="table-responsive">
+                        <table id="patientTable" class="table">
+                            <thead style="background-color: #f4f4f4 !important;">
+
+                                <tr>
+                                    <th style="width: 50px;">
+                                        <input type="checkbox" id="selectAllPatients" onclick="selectAllPatients(this)">
+                                    </th>
+                                    <th onclick="sortTable(1, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Patient Name <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(2, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Age <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(3, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Gender <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(4, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Phone Number <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(5, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Guardian Name <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(6, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Address <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th onclick="sortTable(7, this)" class="sortable fw-bold" data-sort="desc" style="color: black;">
+                                        Dead <i style="color: #a5a5a5;" class="sort-icon bi bi-caret-down-fill"></i>
+                                    </th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            
+                            
+    
+                            <tbody>
+                                {% for patient in patients %}
+                                <tr data-id="{{ patient.id }}">
+                                    <td>
+                                        <input type="checkbox" class="patientCheckbox" name="patient_ids" value="{{ patient.id }}">
+                                    </td>
+                                    <td>{{ patient.name }}</td>
+                                    <td>{{ patient.age }}</td>
+                                    <td>{{ patient.gender }}</td>
+                                    <td>{{ patient.phone_number }}</td>
+                                    <td>{{ patient.guardian_name }}</td>
+                                    <td>{{ patient.address }}</td>
+                                    <td>{{ patient.get_dead_display }}</td>
+                                    <td>
+                                        <div class="action-btns">
+                                            <!-- <button class="btn btn-sm" 
+                                                    style="background-color: #d7d7d7; color: #343a40; margin-right: 5px;" 
+                                                    onclick="selectPatient('{{ patient.name }}')" 
+                                                    title="View Patient Details">
+                                                <i class="fa fa-ellipsis-v"></i>
+                                            </button> -->
+                                        
+                                            <!-- Modal Trigger Button in the Patient Table -->
+                                            <a href="#" class="btn btn-sm  view-patient-btn" 
+                                            style="background: transparent; color: #343a40; border: none; padding: 5px;" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#patientDetailsModal" 
+                                            data-patient-id="{{ patient.id }}">
+                                             <i class="fa fa-bars"></i>
+                                         </a>
+                                         
+                                        </div>
+                                        
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-center text-muted">No patient records found.</p>
+                {% endif %}
+            </div>
+           <!-- Pagination Controls -->
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-muted">
+                  
+                </div>
+                <nav>
+                    <ul class="pagination" style="display: flex; align-items: center; gap: 5px;">
+                        <!-- Previous Button -->
+                        {% if page_obj.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.previous_page_number }}"
+                                aria-label="Previous"
+                                style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; border: none; color: black;">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" aria-label="Previous"
+                                style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; border: none; color: #6c757d;">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+            
+                        <!-- Current Page -->
+                        <li class="page-item active">
+                            <span class="page-link"
+                                style="padding: 4px 10px; font-size: 16px; min-width: 14px; text-align: center; background-color: gray; color: white; border-radius: 3px; border: 1px solid gray; line-height: 1.5;">
+                                {{ page_obj.number }}
+                            </span>
+                        </li>
+            
+                        <!-- Next Button -->
+                        {% if page_obj.has_next %}
+                        <li class="page-item">
+                            <a class="page-link"
+                                href="?page={{ page_obj.next_page_number }}"
+                                aria-label="Next"
+                                style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; border: none; color: black;">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <a class="page-link" aria-label="Next"
+                                style="padding: 6px 10px; font-size: 16px; min-width: 34px; text-align: center; border-radius: 6px; background-color: #f8f9fa; border: none; color: #6c757d;">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            </div>
+            
+            
+
+            
+            
+        </div>
+        
+    </div>
+    
+    
+    
+    
+
+    
+
+    
+    
+
+    
+    
+<!-- Modal for file upload -->
+<div class="modal fade" id="importPatientModal" tabindex="-1" role="dialog" aria-labelledby="importPatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="importPatientModalLabel">Import Patient Data</h5>
+                <button type="button" class="close custom-close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="file" id="importPatientFile" class="form-control" accept=".xlsx, .xls, .pdf, .csv">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#importPatientModal">Import Patient Data</button>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    
+    
+
+
+
+    
+<!-- Modal for Adding New Patient -->
+<div class="modal fade" id="addPatientModal" tabindex="-1" role="dialog" aria-labelledby="addPatientModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="max-height: 95vh; overflow-y: auto;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addPatientModalLabel"><b>Add Patient</b></h5>
+                <a href="{% url 'patient' %}"><button type="button" class="custom-close" data-bs-dismiss="modal"
+                        aria-label="Close"><span>&times;</span></button></a>
+
+            </div>
+            <div class="modal-body" style="padding: 0;">
+                <form method="POST" action="{% url 'add_patient' %}" enctype="multipart/form-data" id="addPatientForm"
+                    onsubmit="return validateForm()">
+                    {% csrf_token %}
+                    <div class="container-fluid">
+                        <br>
+
+                        <!-- Row 1: Name, Guardian Name -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="name" style="color: black;"  class="fw-bold required-label">Name</label>
+                                <input type="text" class="form-control form-control-sm" id="name" name="name" required>
+                                <span id="nameError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="guardian_name" style="color: black;"  class="fw-bold">Guardian Name</label>
+                                <input type="text" class="form-control form-control-sm" id="guardian_name"
+                                    name="guardian_name">
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Gender, Date of Birth, Age, Blood Group, Marital Status, Patient Photo -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="gender" style="color: black;"  class="fw-bold required-label">Gender </label>
+                                <select class="form-control form-control-sm" id="gender" name="gender" required>
+                                    <option>Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                                <span id="genderError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="date_of_birth" style="color: black;"  class="fw-bold required-label">Date Of Birth
+                                </label>
+                                <input type="date" style="color: black;"  class="form-control form-control-sm" id="date_of_birth"
+                                    name="date_of_birth" onchange="calculateAge()" required>
+                                <span id="dobError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="age" style="color: black;"  class="fw-bold">Age</label>
+                                <input type="text" class="form-control form-control-sm" id="age" name="age"
+                                    placeholder="0 Years, 0 Months, 0 Days" value="{{ patient_details.age }}" required
+                                    readonly style="font-size: 14px; padding: 5px; text-align: center;">
+
+                            </div>
+
+                            <div class="col-md-2">
+                                <label for="blood_group" style="color: black;"  class="fw-bold">Blood Group</label>
+                                <select class="form-control form-control-sm" id="blood_group" name="blood_group">
+                                    <option>Select</option>
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="marital_status" style="color: black;"  class="fw-bold">Marital Status</label>
+                                <select class="form-control form-control-sm" id="marital_status" name="marital_status">
+                                    <option>Select</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="widowed">Widowed</option>
+                                    <option value="separated">Separated</option>
+                                    <option value="not_specified">Not Specified</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="phone_number" style="color: black;"  class="fw-bold required-label">Phone </label>
+                                <input type="tel" class="form-control form-control-sm" id="phone_number"
+                                    name="phone_number" required>
+                                <span id="phoneError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="email" style="color: black;"  class="fw-bold">Email</label>
+                                <input type="email" class="form-control form-control-sm" id="email" name="email">
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Phone, Email, Address -->
+                        <div class="row">
+
+
+
+
+
+                           
+                           
+                            <div class="col-md-4">
+                                <label for="address" style="color: black;"  class="fw-bold required-label">Address </label>
+                                <input type="text" class="form-control form-control-sm" id="address" name="address"
+                                    required>
+                                <span id="addressError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="remarks" style="color: black;"  class="fw-bold">Remarks</label>
+                                <input class="form-control form-control-sm" id="remarks" name="remarks"></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="allergies" style="color: black;"  class="fw-bold">Any Known Allergies:</label>
+                                <input class="form-control form-control-sm" id="allergies"
+                                    name="allergies"></input>
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Remarks, Allergies and TPA -->
+                        <div class="row">
+
+                           
+                          
+<!-- TPA Dropdown -->
+
+<div class="col-md-4">
+    <label for="tpaSelect">Select TPA:</label>
+    <select id="tpaSelect" name="tpa" class="form-select form-select-sm">
+        <option value="">-- Select --</option>
+        {% for tpa in tpa_list %}  
+            <option value="{{ tpa.id }}">{{ tpa.name }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+
+
+<!-- TPA Other Input (Initially Hidden) -->
+<div class="col-md-4" id="tpa_other_container" style="display: none;">
+    <label for="tpa_other" style="color: black;" class="fw-bold">Other TPA</label>
+    <input type="text" name="tpa_other" id="tpa_other" style="display: none;" placeholder="Enter TPA name">
+</div>
+                            <div class="col-md-4">
+                                <label for="tpa_id" style="color: black;"  class="fw-bold">TPA ID</label>
+                                <input type="text" class="form-control form-control-sm" id="tpa_id" name="tpa_id">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="tpa_validity" style="color: black;"  class="fw-bold">TPA Validity</label>
+                                <input type="date" class="form-control form-control-sm" id="tpa_validity"
+                                    name="tpa_validity">
+                            </div>
+                        </div>
+
+                        <!-- Row 5: TPA ID,TPA Validity,National ID -->
+                        <div class="row">
+
+
+
+                           
+                           
+                            <div class="col-md-4">
+                                <label for="national_id" style="color: black;"  class="fw-bold required-label">National ID</label>
+                                <input type="number" class="form-control form-control-sm" id="national_id"
+                                    name="national_id" required>
+                                <span id="nationalIdError" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="alternative_number" style="color: black;"  class="fw-bold">Alternative Number</label>
+                                <input type="number" class="form-control form-control-sm" id="alternative_number"
+                                    name="alternative_number">
+                                <span id="alternativeNumberError" class="text-danger"></span>
+                            </div>
+                            <!-- Patient Photo -->
+                            <div class="col-md-4" id="patientPhoto">
+                                <label class="fw-bold" style="color: black;"  for="patientPhotoInput">Patient Photo</label>
+                                <div class="file-drop-area" id="photoDropArea"
+                                    style="display: flex; gap: 10px; text-align: center; justify-content: center; align-items: center; border: 2px dashed #ccc; padding: 10px; cursor: pointer; height: 30px;">
+                                    <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                    <p id="photoDropText" style="margin: 0; color: #666;">Drop a file here</p>
+                                    <input type="file" id="patientPhotoInput" name="photo" accept="image/*"
+                                        style="display: none;">
+                                </div>
+
+                                <!-- View Current File (Initially Hidden) -->
+                                <div id="viewCurrentPhotos" style="display: none; margin-top: 10px;">
+                                    <a href="#" id="viewPhotosLink">View Selected Photo</a>
+                                    <div class="card-mid2" id="selectedPhotoFiles" style="display: none;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+
+
+
+
+
+                    </div>
+
+                    <!-- Fixed Submit Button at Bottom -->
+
+
+                    <!-- Fixed Submit Button at Bottom (Aligned to Right) -->
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary p-2 d-flex align-items-center">
+                            <i class="fa fa-check-circle mr-2"></i>
+                            <span>Save</span>
+                        </button>
+                    </div>
+
+            </div>
+
+
+
+
+
+
+
+        </div>
+
+        </form>
+    </div>
+</div>
+</div>
+</div>
+
+<!-- Patient Details Modal -->
+<div class="modal fade" id="patientDetailsModal" tabindex="-1" aria-labelledby="patientDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog" style="max-width: 100%; margin: 0; height: auto; max-height: 120vh;">
+        <div class="modal-content" style="min-height: 50vh; max-height: 100vh; overflow-y: auto; overflow-x: hidden;">
+            <div class="modal-header bg-primary text-white" style="padding: 15px 20px;">
+                <h3 class="m-0" id="patientDetailsModalLabel">Patient Details</h3>
+                <div class="ms-2 d-flex align-items-center">
+                    <button type="button" class="btn  border-0 edit-btn me-1" data-bs-toggle="modal" data-bs-target="#editPatientModal" id="msd" data-patient-id="{{ patient.id }}">
+                        <i class="fas fa-pencil-alt text-white fs-6"></i>
+                    </button>
+                    <button id="disable-patient" class="btn  border-0 disable-btn me-1" data-patient-id="{{ patient.id }}">
+                        <i class="fas fa-thumbs-down text-white fs-6"></i>
+                    </button>
+                    <button type="button" class="custom-close" data-bs-dismiss="modal" aria-label="Close">
+                        <span>&times;</span>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body" style="padding: 20px; overflow-y: auto;">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between align-items-start mb-4">
+                                <h2 class=" fw-bold m-0" style="color: black;" id="modalPatientName"></h2>
+                                <img id="modalPatientPhoto" src="/static/default-user.png" alt="No Photo" class="rounded-circle border shadow-sm img-thumbnail" style="width: 130px; height: 130px; object-fit: cover; transition: 0.3s ease;">
+                            </div>
+                            <div class="row align-items-start">
+                                <div class="col-md-4">
+                                    <h5 class=" mb-3" style="color: black;" >Basic Information</h5>
+                                    <p><strong>Guardian Name:</strong> <span id="modalGuardianName"></span></p>
+                                    <p><strong>Gender:</strong> <span id="modalGender"></span></p>
+                                    <p><strong>Blood Group:</strong> <span id="modalBloodGroup"></span></p>
+                                    <p><strong>Age:</strong> <span id="modalAge"></span></p>
+                                    <p><strong>Phone:</strong> <span id="modalPhone"></span></p>
+                                    <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+                                    <p><strong>Address:</strong> <span id="modalAddress"></span></p>
+                                </div>
+                                <div class="col-md-5">
+                                    <h5 class=" mb-3" style="color: black;" >Medical Details</h5>
+                                    <p><strong>Allergies:</strong> <span id="modalAllergies"></span></p>
+                                    <p><strong>Remarks:</strong> <span id="modalRemarks"></span></p>
+                                    <p><strong>TPA:</strong> <span id="modalTpa"></span></p>
+                                    <p><strong>TPA ID:</strong> <span id="modalTpaId"></span></p>
+                                    <p><strong>TPA Validity:</strong> <span id="modalTpaValidity"></span></p>
+                                    <p><strong>National ID:</strong> <span id="modalNationalId"></span></p>
+                                    <p><strong>Alternative Number:</strong> <span id="modalAltNumber"></span></p>
+                                </div>
+                            </div>
+                            <div class="pb-4">
+                                <h5 class=" mt-4 mb-3 d-flex justify-content-between align-items-center" style="color: black;" >
+                                    Patient Visit Report
+                                    <div class="d-flex align-items-center">
+
+                                        <button class="btn  d-flex align-items-center" onclick="exportPDF()" title="Download PDF">
+                                            <i class="fas fa-file-pdf text-dark"></i>
+                                        </button>
+                                        <button class="btn  me-2 d-flex align-items-center" onclick="printTable()" title="Print">
+                                            <i class="fas fa-print text-dark"></i>
+                                        </button>
+                                        
+                                        
+                                    </div>
+                                </h5>
+                            
+                                <h4 class="mb-2" style="font-size: 1.2rem;">OPD Details</h4>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered" id="opdTable">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>OPD No</th>
+                                                <th>Case ID</th>
+                                                <th>Date</th>
+                                                <th>OPD Checkup ID</th>
+                                                <th>Doctor Name</th>
+                                                <th>Symptoms</th>
+                                                <th>Findings</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="modalVisitRecords">
+                                            {% if visit_records %}
+                                                {% for record in visit_records %}
+                                                    <tr>
+                                                        <td>{{ record.opd_no }}</td>
+                                                        <td>{{ record.case_id }}</td>
+                                                        <td>{{ record.date }}</td>
+                                                        <td>{{ record.opd_checkup_id }}</td>
+                                                        <td>{{ record.doctor_name }}</td>
+                                                        <td>{{ record.symptoms }}</td>
+                                                        <td>{{ record.findings }}</td>
+                                                    </tr>
+                                                {% endfor %}
+                                            {% else %}
+                                                <tr>
+                                                    <td colspan="7" class="text-center">No visit records found.</td>
+                                                </tr>
+                                            {% endif %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <h4 class="mb-2" style="font-size: 1.2rem;">IPD Details</h4>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>IPD No</th>
+                                            <th>Case ID</th>
+                                            <th>Date</th>
+                                            <th>Doctor Name</th>
+                                            <th>Symptoms</th>
+                                            <th>Findings</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if ipd_records %}
+                                            {% for record in ipd_records %}
+                                                <tr>
+                                                    <td>{{ record.ipd_no }}</td>
+                                                    <td>{{ record.case_id }}</td>
+                                                    <td>{{ record.date }}</td>
+                                                    <td>{{ record.doctor_name }}</td>
+                                                    <td>{{ record.symptoms }}</td>
+                                                    <td>{{ record.findings }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr><td colspan="6" class="text-center">No IPD records found.</td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <h4 class="mb-2" style="font-size: 1.2rem;">Pharmacy Details</h4>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Bill No</th>
+                                            <th>Case ID</th>
+                                            <th>Date</th>
+                                            <th>Discount</th>
+                                            <th>Amount</th>
+                                            <th>Paid Amount</th>
+                                            <th>Balanced Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if pharmacy_records %}
+                                            {% for record in pharmacy_records %}
+                                                <tr>
+                                                    <td>{{ record.bill_no }}</td>
+                                                    <td>{{ record.case_id }}</td>
+                                                    <td>{{ record.date }}</td>
+                                                    <td>{{ record.discount }}</td>
+                                                    <td>{{ record.amount }}</td>
+                                                    <td>{{ record.paid_amount }}</td>
+                                                    <td>{{ record.balanced_amount }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr><td colspan="7" class="text-center">No pharmacy records found.</td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <h4 class="mb-2" style="font-size: 1.2rem;">Pathology Details</h4>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Bill No</th>
+                                            <th>Case ID</th>
+                                            <th>Date</th>
+                                            <th>Discount</th>
+                                            <th>Amount</th>
+                                            <th>Paid Amount</th>
+                                            <th>Balanced Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if pathology_records %}
+                                            {% for record in pathology_records %}
+                                                <tr>
+                                                    <td>{{ record.bill_no }}</td>
+                                                    <td>{{ record.case_id }}</td>
+                                                    <td>{{ record.date }}</td>
+                                                    <td>{{ record.discount }}</td>
+                                                    <td>{{ record.amount }}</td>
+                                                    <td>{{ record.paid_amount }}</td>
+                                                    <td>{{ record.balanced_amount }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr><td colspan="7" class="text-center">No pathology records found.</td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <h4 class="mb-2" style="font-size: 1.2rem;">Radiology Details</h4>
+                            <div class="table-responsive">
+                                <table class="table table-bordered">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Bill No</th>
+                                            <th>Case ID</th>
+                                            <th>Date</th>
+                                            <th>Discount</th>
+                                            <th>Amount</th>
+                                            <th>Paid Amount</th>
+                                            <th>Balanced Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% if radiology_records %}
+                                            {% for record in radiology_records %}
+                                                <tr>
+                                                    <td>{{ record.bill_no }}</td>
+                                                    <td>{{ record.case_id }}</td>
+                                                    <td>{{ record.date }}</td>
+                                                    <td>{{ record.discount }}</td>
+                                                    <td>{{ record.amount }}</td>
+                                                    <td>{{ record.paid_amount }}</td>
+                                                    <td>{{ record.balanced_amount }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr><td colspan="7" class="text-center">No radiology records found.</td></tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- Modal for Editing Patient -->
+<div class="modal fade" id="editPatientModal" data-bs-backdrop="static" data-bs-keyboard="false" data-bs-focus="false" tabindex="-1" role="dialog" aria-labelledby="editPatientModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="max-height: 94vh; overflow-y: auto;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editPatientModalLabel"><b>Edit Patient</b></h5>
+                <a href="{% url 'patient' %}"><button type="button" class="custom-close" data-bs-dismiss="modal" aria-label="Close">
+                    <span>&times;</span>
+                </button></a>
+            </div>
+            <div class="modal-body">
+                <form id="editPatientForm" action="{% url 'edit_patientdetails' %}" method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="container-fluid">
+                        <br>
+
+                        <!-- Row 1: Name, Guardian Name -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="edit_name" style="color: black;"  class="fw-bold required-label">Name</label>
+                                <input type="text" class="form-control form-control-sm" id="edit_name" name="edit_name">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="edit_guardian_name" style="color: black;"  class="fw-bold">Guardian Name</label>
+                                <input type="text" class="form-control form-control-sm" id="edit_guardian_name" name="edit_guardian_name">
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Gender, DOB, Age, Blood Group, Marital Status -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="edit_gender" style="color: black;"  class="fw-bold required-label">Gender</label>
+                                <select class="form-select form-select-sm" id="edit_gender" name="edit_gender">
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Others">Others</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_date_of_birth" style="color: black;"  class="fw-bold required-label">DOB</label>
+                                <input type="date" class="form-control form-control-sm" id="edit_date_of_birth" name="edit_date_of_birth">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="edit_age" style="color: black;"  class="fw-bold">Age</label>
+                                <input type="text" class="form-control form-control-sm" id="edit_age" name="edit_age" readonly>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="edit_blood_group" style="color: black;"  class="fw-bold">Blood Group</label>
+                                <select class="form-select form-select-sm" id="edit_blood_group" name="edit_blood_group">
+                                    <option value="A+">A+</option>
+                                    <option value="A-">A-</option>
+                                    <option value="B+">B+</option>
+                                    <option value="B-">B-</option>
+                                    <option value="O+">O+</option>
+                                    <option value="O-">O-</option>
+                                    <option value="AB+">AB+</option>
+                                    <option value="AB-">AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_marital_status" style="color: black;" class="fw-bold">Marital Status</label>
+                                <select class="form-select form-select-sm" id="edit_marital_status" name="edit_marital_status">
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Widowed">Widowed</option>
+                                    <option value="Separated">Separated</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Not Specified">Not Specified</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-4">
+                                <label for="edit_phone_number" style="color: black;"  class="fw-bold required-label">Phone</label>
+                                <input type="tel" class="form-control form-control-sm" id="edit_phone_number" name="edit_phone_number">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_email" style="color: black;"  class="fw-bold">Email</label>
+                                <input type="email" class="form-control form-control-sm" id="edit_email" name="edit_email">
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Phone, Email, Address -->
+                        <div class="row">
+                            
+                           
+                            <div class="col-md-4">
+                                <label for="edit_address" style="color: black;"  class="fw-bold">Address</label>
+                                <input type="text" class="form-control form-control-sm" id="edit_address" name="edit_address">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_remarks" style="color: black;"  class="fw-bold">Remarks</label>
+                                <input class="form-control form-control-sm" id="edit_remarks" name="edit_remarks"></input>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_allergies" style="color: black;"  class="fw-bold">Allergies</label>
+                                <input class="form-control form-control-sm" id="edit_allergies" name="edit_allergies"></input>
+                            </div>
+                        </div>
+
+                       
+
+                        <!-- Row 5: TPA Details -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="tpaSelect">Select TPA:</label>
+                                <select id="edit_tpa" name="edit_tpa" class="form-select form-select-sm">
+                                    <option value="">Select</option>
+                                    {% for tpa in tpa_list %}
+                                    <option value="{{ tpa.name }}" {% if tpa.name.strip == edit_tpa.strip %}selected{% endif %}>
+
+                                            {{ tpa.name }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            
+                            
+                            
+                            <div class="col-md-4">
+                                <label for="edit_tpa_id" style="color: black;"  class="fw-bold">TPA ID</label>
+                                <input type="text" class="form-control form-control-sm" id="edit_tpa_id" name="edit_tpa_id">
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_tpa_validity" style="color: black;"  class="fw-bold">TPA Validity</label>
+                                <input type="date" class="form-control form-control-sm" id="edit_tpa_validity" name="edit_tpa_validity">
+                            </div>
+
+                        </div>
+
+                        <!-- Row 6: National ID -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="edit_alternativenumber" style="color: black;"  class="fw-bold required-label">Alternative Number</label>
+                                <input type="number" class="form-control form-control-sm" id="edit_alternativenumber" name="edit_alternativenumber" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="edit_national_id" style="color: black;"  class="fw-bold required-label">National ID</label>
+                                <input type="number" class="form-control form-control-sm" id="edit_national_id" name="edit_national_id" required>
+                            </div>
+
+
+<!-- Photo Section -->
+<div class="col-md-4" id="editPhoto">
+    <label for="editPhotoInput" style="color: black;"  class="fw-bold">Patient Photo</label>
+    <div class="file-drop-area" id="editPhotoFileDropArea" 
+         style="display: flex; gap: 6px; text-align: center; justify-content: center; align-items: center; 
+                border: 2px dashed #ccc; padding: 8px; cursor: pointer; height: 40px; width: 100%; overflow: hidden;">
+        <i class="fas fa-cloud-upload-alt" style="color: #666; font-size: 16px;"></i>
+        <span id="editPhotoFileDropText" style="font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 80%;">
+            Drop a photo here
+        </span>
+        <input type="file" id="editPhotoInput" name="photo" accept="image/*" style="display: none;">
+    </div>
+    <!-- View Current Photo Section -->
+<div id="viewCurrentPhoto" style="display: none; margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+    <a href="#" id="viewCurrentPhotoLink">View Current Photo</a>
+
+    <!-- Box for Filename and Close Button (Initially Hidden) -->
+    <div id="currentPhotoDisplay" 
+    style="display: none; background: #f8f9fa; border: 1px solid #ccc; padding: 2px 6px; border-radius: 3px; 
+            display: flex; align-items: center; gap: 3px; font-size: 12px; min-width: 80px; max-width: 150px;">
+        <span id="currentPhotoName" style="color: #333; font-size: 14px;"></span>
+        <button type="button" id="closeCurrentPhoto" 
+        style="background: none; border: none; color: red; cursor: pointer; font-size: 12px; font-weight: bold;">
+            ×
+        </button>
+    </div>
+</div>
+
+</div>
+
+
+
+
+
+
+                        </div>
+
+                        <!-- Submit Button -->
+                       
+                        <!-- Submit Button -->
+                          
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary mt-6 p-2 d-flex align-items-center justify-content-center">
+                                    <i class="fa fa-check-circle mr-3"></i>
+                                    <span>Save Changes</span>
+                                </button>
+                            </div>
+                        </div>
+
+
+                        <!-- Hidden Field for Patient ID -->
+                        <input type="hidden" id="edit_patient_id" name="edit_patient_id">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const dobInput = document.getElementById("edit_date_of_birth");
+    const ageInput = document.getElementById("edit_age");
+
+    // Function to calculate age
+    function calculateAge(dob) {
+        const birthDate = new Date(dob);
+        const today = new Date();
+
+        let years = today.getFullYear() - birthDate.getFullYear();
+        let months = today.getMonth() - birthDate.getMonth();
+        let days = today.getDate() - birthDate.getDate();
+
+        if (months < 0 || (months === 0 && today.getDate() < birthDate.getDate())) {
+            years--;
+            months += 12;
+        }
+
+        if (days < 0) {
+            const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+            days += prevMonth;
+            months--;
+        }
+
+        return `${years} Years, ${months} Months, ${days} Days`;
+    }
+
+    // Event Listener to Update Age When DOB Changes
+    dobInput.addEventListener("change", function () {
+        const dobValue = dobInput.value;
+        if (dobValue) {
+            ageInput.value = calculateAge(dobValue);
+        } else {
+            ageInput.value = "";
+        }
+    });
+});
+
+</script>
+
+
+
+<!-- Edit Image upload -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const editPatientForm = document.getElementById("editPatientForm");
+    const editPhotoInput = document.getElementById("editPhotoInput");
+    const editPhotoFileDropArea = document.getElementById("editPhotoFileDropArea");
+    const editPhotoFileDropText = document.getElementById("editPhotoFileDropText");
+    const viewCurrentPhotoLink = document.getElementById("viewCurrentPhotoLink");
+    const currentPhotoDisplay = document.getElementById("currentPhotoDisplay");
+    const currentPhotoName = document.getElementById("currentPhotoName");
+    const closeCurrentPhoto = document.getElementById("closeCurrentPhoto");
+    const viewCurrentPhoto = document.getElementById("viewCurrentPhoto");
+
+    let newPhotoFile = null;
+    let removedPhoto = false;
+
+    function getCSRFToken() {
+        return document.querySelector("[name=csrfmiddlewaretoken]").value;
+    }
+
+    // Function to set the existing photo details
+    function setExistingPhoto(photoUrl, photoName) {
+        if (photoUrl) {
+            viewCurrentPhoto.style.display = "flex";
+            viewCurrentPhotoLink.style.display = "inline";
+            currentPhotoDisplay.style.display = "none"; // Initially hidden
+            currentPhotoName.textContent = "";
+            // Add event listener to the filename to open the image in a new tab
+            currentPhotoName.onclick = function (e) {
+                e.preventDefault();
+                window.open(photoUrl, '_blank');
+            };
+
+            viewCurrentPhotoLink.onclick = function (e) {
+                e.preventDefault();
+                if (currentPhotoDisplay.style.display === "none") {
+                    currentPhotoDisplay.style.display = "flex"; 
+                    currentPhotoName.textContent = photoName;
+                    viewCurrentPhotoLink.textContent = "Hide Current Photo";
+                } else {
+                    currentPhotoDisplay.style.display = "none";
+                    viewCurrentPhotoLink.textContent = "View Current Photo";
+                }
+            };
+        } else {
+            viewCurrentPhoto.style.display = "none";
+            viewCurrentPhotoLink.style.display = "none";
+            currentPhotoDisplay.style.display = "none";
+        }
+    }
+
+    // Handle Close Button (×) Click (Remove Photo)
+    closeCurrentPhoto.onclick = function () {
+        const confirmRemove = confirm("Are you sure you want to remove this file?");
+        if (!confirmRemove) return;
+
+        removedPhoto = true;
+        newPhotoFile = null;
+        editPhotoInput.value = "";
+        editPhotoFileDropText.textContent = "Drop a photo here";
+
+        // ❌ Hide "View Current Photo" when the file is removed
+        viewCurrentPhoto.style.display = "none";
+        viewCurrentPhotoLink.style.display = "none";
+        currentPhotoDisplay.style.display = "none";
+    };
+
+    // Fetch patient details when the modal opens
+   // Fetch patient details when the modal opens
+// Fetch patient details when the modal opens
+document.getElementById("editPatientModal").addEventListener("show.bs.modal", function (event) {
+        const patientId = event.relatedTarget.getAttribute("data-patient-id");
+        if (!patientId) return console.error("Patient ID is missing.");
+
+        fetch(`/get_patient_details/${patientId}/`)
+            .then((response) => response.json())
+            .then((data) => {
+                if (!data || data.error) return console.error("No patient data or error:", data.error);
+
+                // Populate other fields
+                document.getElementById("edit_patient_id").value = data.edit_id || "";
+                document.getElementById("edit_name").value = data.edit_name || "";
+                document.getElementById("edit_guardian_name").value = data.edit_guardian_name || "";
+                document.getElementById("edit_gender").value = data.edit_gender || "";
+                document.getElementById("edit_date_of_birth").value = data.edit_date_of_birth || "";
+                document.getElementById("edit_age").value = data.edit_age || "";
+                document.getElementById("edit_blood_group").value = data.edit_blood_group || "";
+                document.getElementById("edit_marital_status").value = data.edit_marital_status || "";
+                document.getElementById("edit_phone_number").value = data.edit_phone_number || "";
+                document.getElementById("edit_email").value = data.edit_email || "";
+                document.getElementById("edit_address").value = data.edit_address || "";
+                document.getElementById("edit_remarks").value = data.edit_remarks || "";
+                document.getElementById("edit_allergies").value = data.edit_allergies || "";
+                document.getElementById("edit_tpa_id").value = data.edit_tpa_id || "";
+                document.getElementById("edit_tpa_validity").value = data.edit_tpa_validity || "";
+                document.getElementById("edit_national_id").value = data.edit_national_id || "";
+                document.getElementById("edit_alternativenumber").value = data.edit_alternativenumber || "";
+
+                // Set TPA dropdown value
+                const tpaSelect = document.getElementById("edit_tpa");
+        if (tpaSelect) {
+            tpaSelect.value = data.edit_tpa || ""; // ✅ Set stored value in dropdown
+        }
+
+                // Set Marital Status dropdown value
+                const maritalStatusSelect = document.getElementById("edit_marital_status");
+if (maritalStatusSelect) {
+    const storedValue = (data.edit_marital_status || "Not Specified").trim(); // Trim spaces
+    let found = false;
+
+    for (let option of maritalStatusSelect.options) {
+        if (option.value.trim().toLowerCase() === storedValue.toLowerCase()) {
+            option.selected = true;
+            found = true;
+            break;
+        }
+    }
+
+    // If no match is found, default to "Not Specified"
+    if (!found) {
+        maritalStatusSelect.value = "Not Specified";
+    }
+}
+
+
+                // Set photo
+                if (data.edit_photo) {
+                    setExistingPhoto(data.edit_photo, data.edit_photo.split("/").pop());
+                } else {
+                    setExistingPhoto(null, null);
+                }
+
+                removedPhoto = false;
+            })
+            .catch((error) => console.error("Error fetching patient details:", error));
+    });
+
+
+    // Handle file selection via click
+    editPhotoFileDropArea.addEventListener("click", function () {
+        editPhotoInput.click();
+    });
+
+    // Handle drag and drop
+    editPhotoFileDropArea.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        editPhotoFileDropArea.style.border = "2px dashed #007bff";
+    });
+
+    editPhotoFileDropArea.addEventListener("dragleave", function () {
+        editPhotoFileDropArea.style.border = "2px dashed #ccc";
+    });
+
+    editPhotoFileDropArea.addEventListener("drop", function (e) {
+        e.preventDefault();
+        editPhotoFileDropArea.style.border = "2px dashed #ccc";
+
+        if (e.dataTransfer.files.length > 0) {
+            newPhotoFile = e.dataTransfer.files[0];
+            editPhotoInput.files = e.dataTransfer.files;
+            editPhotoFileDropText.textContent = newPhotoFile.name;
+            updatePhotoView(newPhotoFile.name);
+            removedPhoto = false;
+        }
+    });
+
+    // Handle file selection via input field
+    editPhotoInput.addEventListener("change", function () {
+        if (editPhotoInput.files.length > 0) {
+            newPhotoFile = editPhotoInput.files[0];
+            editPhotoFileDropText.textContent = newPhotoFile.name;
+            updatePhotoView(newPhotoFile.name);
+            removedPhoto = false;
+        }
+    });
+
+    // ✅ FIX: Show "View Current Photo" when a new file is selected
+    function updatePhotoView(photoName) {
+        viewCurrentPhoto.style.display = "flex"; // Show the section
+        viewCurrentPhotoLink.style.display = "inline"; // Show the link
+        currentPhotoDisplay.style.display = "none"; // Initially hidden
+        currentPhotoName.textContent = ""; // Clear previous text
+
+        viewCurrentPhotoLink.textContent = "View Selected Photo";
+        viewCurrentPhotoLink.onclick = function (e) {
+            e.preventDefault();
+            if (currentPhotoDisplay.style.display === "none") {
+                currentPhotoDisplay.style.display = "flex";
+                currentPhotoName.textContent = photoName;
+                viewCurrentPhotoLink.textContent = "Hide Selected Photo";
+            } else {
+                currentPhotoDisplay.style.display = "none";
+                viewCurrentPhotoLink.textContent = "View Selected Photo";
+            }
+        };
+    }
+
+    // Handle form submission
+    document.addEventListener("DOMContentLoaded", function () {
+    const editPatientForm = document.getElementById("editPatientForm");
+
+    // Ensure all fields are included in FormData
+    editPatientForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const formData = new FormData(editPatientForm);
+
+        // Append TPA dropdown value correctly
+        const editTpaSelect = document.getElementById("edit_tpa");
+        if (editTpaSelect) {
+            formData.append("edit_tpa", editTpaSelect.value);
+        }
+
+        // Append removed photo status
+        if (removedPhoto) {
+            formData.append("remove_photo", "1");
+        }
+
+        fetch(this.action, {
+            method: "POST",
+            body: formData,
+            headers: { "X-CSRFToken": getCSRFToken() }, // Ensure CSRF token is sent
+        })
+        .then((response) => response.json())
+        .then((data) => {
+            if (data.success) {
+                alert("Patient details updated successfully!");
+                location.reload();
+            } else {
+                console.error("Backend Error:", data.error);
+                alert(data.error || "Error updating patient details.");
+            }
+        })
+        .catch((error) => {
+            console.error("Error:", error);
+            alert("An error occurred. Please try again.");
+        });
+    });
+});
+
+});
+
+    </script>
+    
+    
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const editPatientForm = document.getElementById('editPatientForm');
+
+    // Input Fields
+    const nameInput = document.getElementById('edit_name');
+    const nationalIdInput = document.getElementById('edit_national_id');
+    const phoneInput = document.getElementById('edit_phone_number');
+
+    // Validation Messages
+    function showErrorMessage(input, message) {
+        let errorElement = input.nextElementSibling;
+        if (!errorElement || !errorElement.classList.contains('error-message')) {
+            errorElement = document.createElement('small');
+            errorElement.classList.add('error-message');
+            errorElement.style.color = 'red';
+            input.parentNode.appendChild(errorElement);
+        }
+        errorElement.textContent = message;
+    }
+
+    function clearErrorMessage(input) {
+        let errorElement = input.nextElementSibling;
+        if (errorElement && errorElement.classList.contains('error-message')) {
+            errorElement.textContent = '';
+        }
+    }
+
+    // Live Validation for Name (Required)
+    nameInput.addEventListener('input', function () {
+        if (nameInput.value.trim() === '') {
+            showErrorMessage(nameInput, 'Name is required.');
+        } else {
+            clearErrorMessage(nameInput);
+        }
+    });
+
+    // Live Validation for National ID (Only Numbers, 12 Digits)
+    nationalIdInput.addEventListener('input', function () {
+        nationalIdInput.value = nationalIdInput.value.replace(/\D/g, ''); // Remove non-numeric characters
+        if (nationalIdInput.value.length !== 12) {
+            showErrorMessage(nationalIdInput, 'National ID must be exactly 12 digits.');
+        } else {
+            clearErrorMessage(nationalIdInput);
+        }
+    });
+
+    // Live Validation for Phone Number (Only Numbers, 10 Digits)
+    phoneInput.addEventListener('input', function () {
+        phoneInput.value = phoneInput.value.replace(/\D/g, ''); // Remove non-numeric characters
+        if (phoneInput.value.length !== 10) {
+            showErrorMessage(phoneInput, 'Phone number must be exactly 10 digits.');
+        } else {
+            clearErrorMessage(phoneInput);
+        }
+    });
+
+    // Prevent Form Submission if Invalid
+    editPatientForm.addEventListener('submit', function (e) {
+        let isValid = true;
+
+        if (nameInput.value.trim() === '') {
+            showErrorMessage(nameInput, 'Name is required.');
+            isValid = false;
+        }
+        if (nationalIdInput.value.trim() === '' || nationalIdInput.value.length !== 12) {
+            showErrorMessage(nationalIdInput, 'National ID must be exactly 12 digits.');
+            isValid = false;
+        }
+        if (phoneInput.value.trim() === '' || phoneInput.value.length !== 10) {
+            showErrorMessage(phoneInput, 'Phone number must be exactly 10 digits.');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+
+
+
+
+
+
+<!-- Image upload -->
+
+<script>
+  // Drag-and-Drop File Upload Logic for Patient Photo
+const photoInput = document.getElementById('patientPhotoInput');
+const photoDropArea = document.getElementById('photoDropArea');
+const photoDropText = document.getElementById('photoDropText');
+const viewCurrentPhotos = document.getElementById('viewCurrentPhotos');
+const selectedPhotoFilesDiv = document.getElementById('selectedPhotoFiles');
+const viewPhotosLink = document.getElementById('viewPhotosLink');
+
+let selectedPhotoFiles = new DataTransfer();
+let isViewingPhotos = false;
+
+if (photoDropArea && photoInput) {
+    // Initialize the text
+    photoDropText.textContent = 'Drop a file here';
+    photoDropArea.style.border = '1px solid #ced4da';
+
+    photoDropArea.addEventListener('click', function () {
+        photoInput.click();
+    });
+
+    photoDropArea.addEventListener('dragover', function (event) {
+        event.preventDefault();
+        photoDropArea.style.border = '2px dashed #007bff';
+    });
+
+    photoDropArea.addEventListener('dragleave', function () {
+        photoDropArea.style.border = '';
+    });
+
+    photoDropArea.addEventListener('drop', function (event) {
+        event.preventDefault();
+        
+        if (event.dataTransfer.files.length > 0) {
+            selectedPhotoFiles = new DataTransfer(); // Clear previous file selection
+            selectedPhotoFiles.items.add(event.dataTransfer.files[0]); // Only add the first file
+            photoInput.files = selectedPhotoFiles.files;
+            updatePhotoDisplay();
+        }
+        
+        photoDropArea.style.border = '1px solid #ced4da'; // Reset the border after dropping the file
+    });
+
+    photoInput.addEventListener('change', function () {
+        if (photoInput.files.length > 0) {
+            selectedPhotoFiles = new DataTransfer(); // Clear previous selection
+            selectedPhotoFiles.items.add(photoInput.files[0]); // Only add the first file
+            photoInput.files = selectedPhotoFiles.files;
+            updatePhotoDisplay();
+        }
+    });
+
+    function updatePhotoDisplay() {
+        if (selectedPhotoFiles.files.length > 0) {
+            photoDropText.textContent = `${selectedPhotoFiles.files[0].name}`;
+        } else {
+            photoDropText.textContent = 'Drop a file here';
+        }
+        viewCurrentPhotos.style.display = selectedPhotoFiles.files.length > 0 ? 'block' : 'none';
+        if (isViewingPhotos) {
+            displayPhotoFiles();
+        }
+    }
+
+    function displayPhotoFiles() {
+        selectedPhotoFilesDiv.innerHTML = '';
+        if (selectedPhotoFiles.files.length > 0) {
+            const fileDiv = document.createElement('div');
+            fileDiv.classList.add('file-display');
+
+            const fileLink = document.createElement('a');
+            fileLink.href = URL.createObjectURL(selectedPhotoFiles.files[0]);
+            fileLink.target = '_blank';
+            fileLink.textContent = selectedPhotoFiles.files[0].name;
+            fileDiv.appendChild(fileLink);
+
+            const removeBtn = document.createElement('span');
+            removeBtn.textContent = ' ×';
+            removeBtn.style.cursor = 'pointer';
+            removeBtn.style.color = 'red';
+            removeBtn.addEventListener('click', function () {
+                removePhotoFile();
+            });
+
+            fileDiv.appendChild(removeBtn);
+            selectedPhotoFilesDiv.appendChild(fileDiv);
+        }
+        selectedPhotoFilesDiv.style.display = 'inline-block';
+    }
+
+    viewPhotosLink.addEventListener('click', function (event) {
+        event.preventDefault();
+        isViewingPhotos = !isViewingPhotos;
+        if (isViewingPhotos) {
+            displayPhotoFiles();
+            viewPhotosLink.textContent = 'Hide Current File';
+        } else {
+            selectedPhotoFilesDiv.style.display = 'none';
+            viewPhotosLink.textContent = 'View Current File';
+        }
+    });
+
+    function removePhotoFile() {
+        const confirmation = confirm("Are you sure you want to remove this file?");
+        if (confirmation) {
+            selectedPhotoFiles = new DataTransfer(); // Clear the file selection
+            photoInput.value = ''; // Reset input
+            updatePhotoDisplay();
+        }
+    }
+
+    updatePhotoDisplay();
+}
+
+    </script>
+    
+    <script>
+        document.getElementById('tpa').addEventListener('change', function() {
+            var otherInput = document.getElementById('tpa_other');
+            if (this.value === "Others") {
+                otherInput.style.display = "block";
+            } else {
+                otherInput.style.display = "none";
+            }
+        });
+    </script>
+
+
+
+
+<!-- script for others section in tpa -->
+
+
+
+<!-- Select all patients -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const selectAllCheckbox = document.getElementById("selectAllPatients");
+    const patientCheckboxes = document.querySelectorAll(".patientCheckbox");
+
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener("change", function () {
+            patientCheckboxes.forEach(checkbox => {
+                checkbox.checked = selectAllCheckbox.checked;
+            });
+        });
+    }
+
+    patientCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener("change", function () {
+            if (!this.checked) {
+                selectAllCheckbox.checked = false;
+            } else {
+                selectAllCheckbox.checked = [...patientCheckboxes].every(cb => cb.checked);
+            }
+        });
+    });
+});
+
+</script>
+
+
+
+
+
+
+<!-- View patient details -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1️⃣ VIEW PATIENT DETAILS
+    document.querySelectorAll('.view-patient-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const patientId = this.dataset.patientId;  // Get Patient ID
+            const disableButton = document.getElementById("disable-patient");
+            console.log("Fetching patient details for:", patientId);
+
+            if (!patientId) {
+                console.error("Patient ID is missing.");
+                return;
+            }
+
+            // Update the "Disable Patient" button's data-patient-id attribute
+            if (disableButton) {
+                disableButton.setAttribute('data-patient-id', patientId);
+            }
+
+            // Store patient ID in Edit button
+            const editButton = document.getElementById('msd');
+            if (editButton) {
+                editButton.setAttribute('data-patient-id', patientId);
+            }
+
+            // Fetch patient details from API
+            fetch(`/patient/?patient_id=${patientId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.patient) {
+                        document.getElementById('modalPatientName').textContent = data.patient.name;
+                        document.getElementById('modalGuardianName').textContent = data.patient.guardian_name;
+                        document.getElementById('modalGender').textContent = data.patient.gender;
+                        document.getElementById('modalBloodGroup').textContent = data.patient.blood_group;
+                        document.getElementById('modalAge').textContent = data.patient.age;
+                        document.getElementById('modalPhone').textContent = data.patient.phone_number;
+                        document.getElementById('modalEmail').textContent = data.patient.email;
+                        document.getElementById('modalAddress').textContent = data.patient.address;
+                        document.getElementById('modalAllergies').textContent = data.patient.allergies;
+                        document.getElementById('modalRemarks').textContent = data.patient.remarks;
+                        document.getElementById('modalTpa').textContent = data.patient.tpa;
+                        document.getElementById('modalTpaId').textContent = data.patient.tpa_id;
+                        document.getElementById('modalTpaValidity').textContent = data.patient.tpa_validity;
+                        document.getElementById('modalNationalId').textContent = data.patient.national_id;
+                        document.getElementById('modalAltNumber').textContent = data.patient.alternative_number;
+
+                        // Update patient photo
+                        const photoUrl = data.patient.photo ? data.patient.photo : '/static/default-user.png';
+                        document.getElementById('modalPatientPhoto').src = photoUrl;
+
+                        // Populate visit records
+                        const visitRecords = data.patient.visits.map(visit => {
+                            return `<tr>
+                                <td>${visit.opd_no}</td>
+                                <td>${visit.case_id}</td>
+                                <td>${visit.date}</td>
+                                <td>${visit.opd_checkup_id}</td>
+                                <td>${visit.doctor_name}</td>
+                                <td>${visit.symptoms}</td>
+                                <td>${visit.findings}</td>
+                            </tr>`;
+                        }).join('');
+
+                        document.getElementById('modalVisitRecords').innerHTML = visitRecords || '<tr><td colspan="7" class="text-center">No visit records found</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching patient data:', error);
+                });
+        });
+    });
+});
+
+ 
+    
+
+    </script>
+    
+<!-- Disable patient -->
+
+    <script>
+   document.addEventListener("DOMContentLoaded", function () {
+    // Add event listener to the "Disable Patient" button
+    document.getElementById("disable-patient").addEventListener("click", function () {
+        const patientId = this.getAttribute("data-patient-id"); // Get the patient ID
+
+        if (!patientId) {
+            alert("No patient selected.");
+            return;
+        }
+
+        if (confirm("Are you sure you want to disable this patient?")) {
+            fetch("{% url 'disable_patient' %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}",
+                },
+                body: JSON.stringify({ patient_id: patientId }), // Send the patient ID in the request body
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        alert(data.message); // Show success message
+                        location.reload(); // Reload the page
+                    } else {
+                        alert(data.message); // Show error message
+                    }
+                })
+                .catch(error => {
+                    console.error("Error:", error);
+                    alert("An error occurred while disabling the patient.");
+                });
+        }
+    });
+});
+     
+    </script>
+    
+
+<!-- Edit patient  -->
+
+
+
+
+
+
+
+
+
+
+<script>
+    // Function to calculate age based on Date of Birth
+function calculateAge() {
+    const dob = document.getElementById('date_of_birth').value;
+    const dobDate = new Date(dob);
+    const today = new Date();
+    
+    const ageInMilliseconds = today - dobDate;
+    const ageDate = new Date(ageInMilliseconds);
+    
+    const years = ageDate.getUTCFullYear() - 1970;
+    const months = ageDate.getUTCMonth();
+    const days = ageDate.getUTCDate() - 1; // Subtract 1 since Date object gives day index from 1
+
+    document.getElementById('age').value = `${years} Years, ${months} Months, ${days} Days`;
+}
+
+// Validation function for required fields
+function validateForm() {
+    let isValid = true;
+
+    // Name validation
+    const name = document.getElementById('name').value;
+    if (name.trim() === '') {
+        document.getElementById('nameError').innerText = 'Name is required';
+        isValid = false;
+    } else {
+        document.getElementById('nameError').innerText = '';
+    }
+
+    // Guardian Name validation
+    const guardianName = document.getElementById('guardian_name').value;
+    if (guardianName.trim() !== '' && guardianName.length < 3) {
+        document.getElementById('guardianNameError').innerText = 'Guardian Name must be at least 3 characters';
+        isValid = false;
+    } else {
+        document.getElementById('guardianNameError').innerText = '';
+    }
+
+    // Phone number validation
+    const phone = document.getElementById('phone_number').value;
+    const phonePattern = /^[0-9]{10}$/;
+    if (!phone.match(phonePattern)) {
+        document.getElementById('phoneError').innerText = 'Please enter a valid 10-digit phone number';
+        isValid = false;
+    } else {
+        document.getElementById('phoneError').innerText = '';
+    }
+
+    // National ID validation
+    const nationalId = document.getElementById('national_id').value;
+    if (nationalId.trim() === '') {
+        document.getElementById('nationalIdError').innerText = 'National ID is required';
+        isValid = false;
+    } else {
+        document.getElementById('nationalIdError').innerText = '';
+    }
+
+    // Address validation
+    const address = document.getElementById('address').value;
+    if (address.trim() === '') {
+        document.getElementById('addressError').innerText = 'Address is required';
+        isValid = false;
+    } else {
+        document.getElementById('addressError').innerText = '';
+    }
+
+    return isValid;
+}
+
+// Event listener for the "Save" button to trigger form validation before submitting
+document.getElementById('addPatientForm').addEventListener('submit', function (e) {
+    if (!validateForm()) {
+        e.preventDefault(); // Prevent form submission if validation fails
+    }
+});
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+    // For opening the modal programmatically
+    var addPatientModal = new bootstrap.Modal(document.getElementById('addPatientModal'));
+  
+    // Open the modal
+    document.querySelector('[data-bs-toggle="modal"]').addEventListener('click', function () {
+      addPatientModal.show();
+    });
+  
+    // Optional: For closing the modal programmatically
+    document.querySelector('[data-bs-dismiss="modal"]').addEventListener('click', function () {
+      addPatientModal.hide();
+    });
+  </script>
+  
+
+
+
+
+  
+<!-- live validation in add patient -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Live validation for Name
+    const nameInput = document.getElementById('name');
+    const nameError = document.getElementById('nameError');
+    nameInput.addEventListener('input', () => {
+        if (nameInput.value.trim() === '') {
+            nameInput.classList.add('is-invalid');
+            nameError.textContent = 'Name is required.';
+        } else {
+            nameInput.classList.remove('is-invalid');
+            nameError.textContent = '';
+        }
+    });
+
+    // Allow only numbers for Alternative Number
+    const altNumberInput = document.getElementById('alternative_number');
+    const altNumberError = document.getElementById('alternativeNumberError');
+    altNumberInput.addEventListener('input', () => {
+        if (!/^\d*$/.test(altNumberInput.value)) {
+            altNumberInput.classList.add('is-invalid');
+            altNumberError.textContent = 'Only numbers are allowed.';
+            altNumberInput.value = altNumberInput.value.replace(/\D/g, '');
+        } else {
+            altNumberInput.classList.remove('is-invalid');
+            altNumberError.textContent = '';
+        }
+    });
+
+    // Allow only numbers for National ID
+    const nationalIdInput = document.getElementById('national_id');
+    const nationalIdError = document.getElementById('nationalIdError');
+    nationalIdInput.addEventListener('input', () => {
+        if (!/^\d*$/.test(nationalIdInput.value)) {
+            nationalIdInput.classList.add('is-invalid');
+            nationalIdError.textContent = 'Only numbers are allowed.';
+            nationalIdInput.value = nationalIdInput.value.replace(/\D/g, '');
+        } else {
+            nationalIdInput.classList.remove('is-invalid');
+            nationalIdError.textContent = '';
+        }
+    });
+
+    // TPA Validity: Automatically handled by the input type="date"
+    const tpaValidityInput = document.getElementById('tpa_validity');
+    if (tpaValidityInput) {
+        tpaValidityInput.addEventListener('change', () => {
+            const selectedDate = tpaValidityInput.value;
+            console.log('Selected TPA Validity Date:', selectedDate); // Optional: log the selected date
+        });
+    }
+});
+
+</script>
+
+
+<!-- live validation in the add patient -->
+
+<script>
+    // Calculate Age from DOB
+    function calculateAge() {
+        var dob = document.getElementById("date_of_birth").value;
+        var birthDate = new Date(dob);
+        var today = new Date();
+        var age = today.getFullYear() - birthDate.getFullYear();
+        var month = today.getMonth() - birthDate.getMonth();
+        if (month < 0 || (month === 0 && today.getDate() < birthDate.getDate())) {
+            age--;
+        }
+        document.getElementById("age").value = age;
+    }
+
+    // Validate form inputs
+    function validateForm(event) {
+        var valid = true;
+
+        // Clear previous errors
+        document.getElementById("nameError").textContent = "";
+        document.getElementById("genderError").textContent = "";
+        document.getElementById("dobError").textContent = "";
+        document.getElementById("phoneError").textContent = "";
+        document.getElementById("addressError").textContent = "";
+        document.getElementById("nationalIdError").textContent = "";
+
+        // Name validation
+        var name = document.getElementById("name").value;
+        if (!name.trim()) {
+            document.getElementById("nameError").textContent = "Name is required.";
+            valid = false;
+        }
+
+        // Gender validation
+        var gender = document.getElementById("gender").value;
+        if (gender === "Select") {
+            document.getElementById("genderError").textContent = "Gender is required.";
+            valid = false;
+        }
+
+        // Date of Birth validation
+        var dob = document.getElementById("date_of_birth").value;
+        if (!dob) {
+            document.getElementById("dobError").textContent = "Date of Birth is required.";
+            valid = false;
+        }
+
+        // Phone validation
+        var phone = document.getElementById("phone_number").value;
+        var phonePattern = /^[0-9]{10}$/;
+        if (!phonePattern.test(phone)) {
+            document.getElementById("phoneError").textContent = "Invalid phone number.";
+            valid = false;
+        }
+
+        // Address validation
+        var address = document.getElementById("address").value;
+        if (!address.trim()) {
+            document.getElementById("addressError").textContent = "Address is required.";
+            valid = false;
+        }
+
+        // National ID validation
+        var nationalId = document.getElementById("national_id").value;
+        if (!nationalId.trim()) {
+            document.getElementById("nationalIdError").textContent = "National ID is required.";
+            valid = false;
+        }
+
+        // If validation fails, prevent form submission
+        if (!valid) {
+            event.preventDefault();
+        }
+        
+        return valid;
+    }
+</script>
+
+
+
+
+
+
+   
+
+
+<!-- calculating the age based upon the dateofbirth -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const ageField = document.getElementById('age'); // Age display field
+        const dobField = document.getElementById('date_of_birth'); // Date of Birth input field
+
+        function calculateAge() {
+            const dobValue = dobField.value;
+            if (dobValue) {
+                const birthDate = new Date(dobValue);
+                const today = new Date();
+
+                if (birthDate > today) {
+                    ageField.value = "Invalid DOB"; // Handle future dates
+                    return;
+                }
+
+                // Calculate years
+                let years = today.getFullYear() - birthDate.getFullYear();
+
+                // Calculate months
+                let months = today.getMonth() - birthDate.getMonth();
+                if (months < 0) {
+                    years--; // Adjust years if months go negative
+                    months += 12;
+                }
+
+                // Calculate days
+                let days = today.getDate() - birthDate.getDate();
+                if (days < 0) {
+                    months--; // Adjust months if days go negative
+                    const lastMonth = new Date(today.getFullYear(), today.getMonth(), 0); // Last day of the previous month
+                    days += lastMonth.getDate();
+                }
+
+                // Ensure months don't go negative after day adjustment
+                if (months < 0) {
+                    months += 12;
+                    years--;
+                }
+
+                // Display age in "X years, Y months, Z days" format
+                ageField.value = `${years} years, ${months} months, ${days} days`;
+            } else {
+                ageField.value = ''; // Clear age field if DOB is empty
+            }
+        }
+
+        // Trigger the age calculation when the date of birth is selected or changed
+        dobField.addEventListener('change', calculateAge);
+
+        // Calculate the age on initial page load in case the date_of_birth is pre-filled
+        if (dobField.value) {
+            calculateAge();
+        }
+    });
+</script>
+
+
+
+
+
+
+
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+
+
+<!-- Bootstrap CSS (Latest Version) -->
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
+
+<!-- Popper.js (required for Bootstrap) -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+
+
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap JS (Latest Version) -->
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.6/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.min.js"></script>
+
+<!-- jsPDF and Plugins -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<!-- XLSX.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+
+<!-- PDF.js (optional, if needed for PDF viewing) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+
+
+ <!-- Print -->
+ <script>
+    function printTable(tableId) {
+    const dashboard = document.getElementById(tableId);
+
+    if (!dashboard) {
+        alert("Dashboard not found");
+        return;
+    }
+
+    // Clone the original table
+    const originalTable = dashboard.cloneNode(true);
+
+    // Hide unnecessary elements
+    const selectionCells = originalTable.querySelectorAll("thead th:first-child, tbody td:first-child");
+    const actionCells = originalTable.querySelectorAll("thead th:last-child, tbody td:last-child");
+    const icons = originalTable.querySelectorAll("i, svg");
+    const sortingIcons = originalTable.querySelectorAll(".sort-icon, [id^='sortIcon']");
+
+    selectionCells.forEach(cell => cell.classList.add("hidden-for-print"));
+    actionCells.forEach(cell => cell.classList.add("hidden-for-print"));
+    icons.forEach(icon => icon.classList.add("hidden-for-print"));
+    sortingIcons.forEach(icon => icon.classList.add("hidden-for-print"));
+
+    // Create a new print container
+    let printContainer = document.getElementById("print-container");
+    if (!printContainer) {
+        printContainer = document.createElement("div");
+        printContainer.id = "print-container";
+        document.body.appendChild(printContainer);
+    }
+
+    // Clear previous content
+    printContainer.innerHTML = "";
+
+    // Add heading for "Patient List"
+    const heading = document.createElement("h1");
+    heading.innerText = "Patient List"; 
+    heading.style.textAlign = "center";
+    heading.style.fontSize = "22px"; /* Increased font size */
+    heading.style.fontWeight = "bold";
+    heading.style.color = "#000";
+    heading.style.marginBottom = "20px"; /* Increased spacing before the table */
+    printContainer.appendChild(heading);
+
+    // Append the table
+    printContainer.appendChild(originalTable);
+
+    // Add print styles dynamically
+    const printStyle = document.createElement("style");
+    printStyle.innerHTML = `
+        @media print {
+            * {
+                visibility: hidden !important;
+                font-family: "Arial", sans-serif !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            #print-container, #print-container * {
+                visibility: visible !important;
+            }
+            #print-container {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                padding: 30px;
+                margin-top: 5px !important; /* Moves everything down */
+            }
+            h1 {
+                font-size: 22px;
+                font-weight: bold;
+                color: #000;
+                text-align: center;
+                margin-bottom: 20px !important;
+            }
+            table {
+                width: 95%; /* Slightly reduce width for better spacing */
+                border-collapse: collapse;
+                border: 1px solid #333; /* Darker border */
+                margin: auto;
+                box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.1); /* Adds light shadow */
+            }
+         th, td {
+    border: 1px solid #333;
+    padding: 16px; /* Increased padding for more space */
+    text-align: center !important; /* Fully centers text */
+    vertical-align: middle !important; /* Centers text vertically */
+    font-size: 14px; /* Normal font size */
+    color: #000;
+    height: 50px; /* Sets fixed row height */
+    min-height: 40px; /* Ensures rows have enough space */
+    min-width: 120px; /* Ensures each column has enough width */
+    width: auto; /* Distributes space evenly */
+    word-wrap: break-word; /* Ensures long words wrap properly */
+}
+
+th {
+    background-color: #f4f4f4;
+    font-weight: bold;
+    text-align: center !important; /* Fully centers heading */
+    vertical-align: middle !important;
+    min-width: 120px; /* Ensures header width matches */
+    height: 55px; /* Slightly taller headers */
+}
+
+
+            
+            tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+            tr:hover {
+                background-color: #f1f1f1 !important; /* Light hover effect */
+            }
+            .hidden-for-print {
+                display: none !important;
+            }
+            @page {
+                size: auto;
+                margin: 15mm;
+            }
+        }
+    `;
+    document.head.appendChild(printStyle);
+
+    // Trigger print
+    window.print();
+
+    // Cleanup
+    setTimeout(() => {
+        printContainer.remove();
+        printStyle.remove();
+    }, 1000);
+}
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+    
+
+
+
+
+
+
+
+
+
+
+    
+    
+    
+    
+    
+
+
+
+
+
+
+ <!-- Export as PDF -->
+
+<script>
+    function downloadFilteredTableAsPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+    
+        // Add heading to the PDF
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("Patient List", 105, 15, { align: "center" }); // Centered title
+    
+        // Get the table and prepare the data
+        const table = document.getElementById('patientTable');
+        const rows = table ? table.rows : [];
+    
+        if (rows.length === 0) {
+            alert("The table is empty or not properly loaded.");
+            return;
+        }
+    
+        // Find the index of the "dead" column (case-insensitive and trim extra spaces)
+        const headers = Array.from(rows[0].cells).map(cell => {
+            let cleanHeaderText = cell.innerHTML
+                .replace(/<span class="sort-icon">.*?<\/span>/g, '') // Remove sorting icon inside <span>
+                .replace(/<i.*?<\/i>/g, '') // Remove any <i> tag content
+                .replace(/[%¼]/g, '') // Remove unwanted symbols
+                .trim();
+            return cleanHeaderText;
+        });
+        
+        const deadColumnIndex = headers.findIndex(header => header.toLowerCase().includes('dead'));
+    
+        if (deadColumnIndex === -1) {
+            alert("The 'dead' column is not found.");
+            console.error("Headers found:", headers);
+            return;
+        }
+    
+        // Skip the first column and limit columns up to "dead"
+        const filteredHeaders = headers.slice(1, deadColumnIndex + 1);
+    
+        // Create an array to hold the table data, excluding the first column and last row
+        const filteredData = [];
+        for (let i = 1; i < rows.length - 1; i++) { // Skip the last row
+            const rowData = Array.from(rows[i].cells)
+                .slice(1, deadColumnIndex + 1) // Skip the first column and include the "dead" column
+                .map(cell => cell.innerText.trim()); // Trim cell text
+            filteredData.push(rowData);
+        }
+    
+        // Use Bootstrap primary color for the heading
+        const modalColor = [0, 123, 255]; // RGB for #007bff (Bootstrap's primary color)
+        const modalTextColor = [255, 255, 255]; // White text for contrast
+    
+        // Generate PDF using jsPDF and autoTable plugin
+        doc.autoTable({
+            head: [filteredHeaders],
+            body: filteredData,
+            startY: 25, // Adjusted start position for table (after title)
+            theme: 'grid',
+            headStyles: { 
+                fillColor: modalColor, // Use modal color for the heading
+                textColor: modalTextColor // White text for contrast
+            },
+            bodyStyles: { fontSize: 10 },
+            columnStyles: {
+                0: { cellWidth: 50 }, // Adjust for "Patient Name"
+                1: { cellWidth: 30 }, // Adjust for next columns
+                2: { cellWidth: 30 }  // Continue as needed
+            },
+            margin: { top: 10, left: 10, bottom: 10 },
+            showHead: 'everyPage',
+        });
+    
+        // Save the PDF with a filename
+        doc.save('patient-list.pdf');
+    }
+</script>
+
+    
+    
+    
+    
+    
+    
+    
+
+
+    
+ <!-- Export as excel    -->
+    
+<script>
+    function downloadFilteredTableAsExcel() {
+        // Get the table and prepare the data
+        const table = document.getElementById('patientTable');
+        const rows = table ? table.rows : [];
+
+        if (rows.length === 0) {
+            alert("The table is empty or not properly loaded.");
+            return;
+        }
+
+        // Find the index of the "dead" column (case-insensitive and trim extra spaces)
+        const headers = Array.from(rows[0].cells).map(cell => {
+            let cleanHeaderText = cell.innerHTML
+                .replace(/<span class="sort-icon">.*?<\/span>/g, '') // Remove sorting icon inside <span>
+                .replace(/<i.*?<\/i>/g, '') // Remove any <i> tag content
+                .replace(/[%¼]/g, '') // Remove unwanted symbols
+                .trim();
+            return cleanHeaderText;
+        });
+
+        const deadColumnIndex = headers.findIndex(header => header.toLowerCase().includes('dead'));
+
+        if (deadColumnIndex === -1) {
+            alert("The 'dead' column is not found.");
+            console.error("Headers found:", headers);
+            return;
+        }
+
+        // Skip the first column and limit columns up to "dead"
+        const filteredHeaders = headers.slice(1, deadColumnIndex + 1);
+
+        // Create an array to hold the table data, excluding the first column and last row
+        const filteredData = [];
+        for (let i = 1; i < rows.length - 1; i++) { // Skip the last row
+            const rowData = Array.from(rows[i].cells)
+                .slice(1, deadColumnIndex + 1) // Skip the first column and include the "dead" column
+                .map(cell => cell.innerText.trim()); // Trim cell text
+            filteredData.push(rowData);
+        }
+
+        // Add title as the first row in Excel
+        const titleRow = ["Patient List"];
+        const emptyRow = [];
+        
+        // Create a new worksheet with the title, empty row, then headers and data
+        const ws = XLSX.utils.aoa_to_sheet([titleRow, emptyRow, filteredHeaders, ...filteredData]);
+
+        // Create a new workbook
+        const wb = XLSX.utils.book_new();
+
+        // Append the worksheet to the workbook
+        XLSX.utils.book_append_sheet(wb, ws, 'Filtered Patients');
+
+        // Export the workbook to an Excel file
+        XLSX.writeFile(wb, 'patient-list.xlsx');
+    }
+</script>
+
+    
+    
+<!-- import patient -->
+    
+    <script>
+        // Function to import patient data from an Excel or PDF file
+        function importPatientData() {
+            const fileInput = document.getElementById('importPatientFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+    
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            if (fileExtension === 'xlsx' || fileExtension === 'xls') {
+                importFromExcel(file);
+            } else if (fileExtension === 'pdf') {
+                importFromPDF(file);
+            } else {
+                alert('Unsupported file type');
+            }
+        }
+    
+        // Function to parse Excel files using SheetJS
+        function importFromExcel(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const data = e.target.result;
+                const workbook = XLSX.read(data, { type: 'binary' });
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                const jsonData = XLSX.utils.sheet_to_json(sheet);
+    
+                // Process the extracted data and send to server
+                processImportedData(jsonData);
+            };
+            reader.readAsBinaryString(file);
+        }
+    
+        // Function to parse PDF files using PDF.js
+        function importFromPDF(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const arrayBuffer = e.target.result;
+                pdfjsLib.getDocument(arrayBuffer).promise.then(function(pdf) {
+                    const totalPages = pdf.numPages;
+                    let textContent = '';
+    
+                    // Extract text from all pages
+                    for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+                        pdf.getPage(pageNum).then(function(page) {
+                            page.getTextContent().then(function(text) {
+                                text.items.forEach(function(item) {
+                                    textContent += item.str + ' ';
+                                });
+    
+                                if (pageNum === totalPages) {
+                                    // Process the extracted text and send to server
+                                    processImportedData(parsePDFText(textContent));
+                                }
+                            });
+                        });
+                    }
+                });
+            };
+            reader.readAsArrayBuffer(file);
+        }
+    
+        // Function to process imported data (e.g., extract patient data)
+        function processImportedData(data) {
+            console.log('Imported data:', data);
+    
+            // Ensure the data is in the correct format
+            const formattedData = data.map(patient => ({
+                name: patient.name || '',
+                age: patient.age || '',
+                gender: patient.gender || '',
+                guardian_name: patient.guardian_name || '',
+                blood_group: patient.blood_group || '',
+                marital_status: patient.marital_status || '',
+                phone_number: patient.phone_number || '',
+                email: patient.email || '',
+                address: patient.address || '',
+                allergies: patient.allergies || '',
+                remarks: patient.remarks || '',
+                dead: patient.dead || false
+            }));
+    
+            // Send the formatted data to the server
+            fetch('/import_patient/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formattedData)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.message) {
+                    alert('Data imported successfully');
+                } else {
+                    alert('Error importing data');
+                }
+            })
+            .catch(error => {
+                alert('Error importing data');
+                console.error('Error:', error);
+            });
+        }
+    
+        // Function to parse PDF text into structured data (if necessary)
+        function parsePDFText(text) {
+            // Implement logic to convert extracted PDF text into patient data
+            const lines = text.split('\n');
+            const patients = lines.map(line => {
+                const columns = line.split(' '); // Adjust based on your PDF structure
+                return {
+                    name: columns[0] || '',
+                    age: columns[1] || '',
+                    gender: columns[2] || '',
+                    guardian_name: columns[3] || '',
+                    blood_group: columns[4] || '',
+                    marital_status: columns[5] || '',
+                    phone_number: columns[6] || '',
+                    email: columns[7] || '',
+                    address: columns[8] || '',
+                    allergies: columns[9] || '',
+                    remarks: columns[10] || '',
+                    dead: columns[11] === 'Yes' ? true : false // Assuming 'Yes' indicates deceased
+                };
+            });
+            return patients;
+        }
+    </script>
+
+<!-- Sorting column -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Ensure all icons start as 'down'
+        document.querySelectorAll(".sort-icon").forEach(icon => {
+            icon.className = "sort-icon bi bi-caret-down-fill";
+        });
+    });
+
+    function sortTable(columnIndex, headerElement) {
+        const table = document.getElementById("patientTable");
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        const isDescending = headerElement.getAttribute("data-sort") === "desc";
+
+        // Toggle the sorting order
+        headerElement.setAttribute("data-sort", isDescending ? "asc" : "desc");
+
+        // Reset all icons to default (caret down)
+        document.querySelectorAll(".sort-icon").forEach(icon => {
+            icon.className = "sort-icon bi bi-caret-down-fill"; 
+        });
+
+        // Change the clicked column's icon
+        const sortIcon = headerElement.querySelector(".sort-icon");
+        sortIcon.className = isDescending ? "sort-icon bi bi-caret-up-fill" : "sort-icon bi bi-caret-down-fill";
+
+        // Sort rows
+        rows.sort((a, b) => {
+            const aText = a.cells[columnIndex].innerText.trim();
+            const bText = b.cells[columnIndex].innerText.trim();
+
+            if (!isNaN(aText) && !isNaN(bText)) {
+                return isDescending ? bText - aText : aText - bText;
+            }
+            return isDescending ? bText.localeCompare(aText) : aText.localeCompare(bText);
+        });
+
+        // Rebuild the table body
+        const tbody = table.querySelector("tbody");
+        tbody.innerHTML = "";
+        rows.forEach(row => tbody.appendChild(row));
+    }
+</script>
+
+
+
+
+
+
+<!-- Searching patient -->
+<script>
+    document.getElementById('searchPatient').addEventListener('input', function () {
+        const searchQuery = this.value.toLowerCase().trim(); // Get the search input and trim spaces
+        const tableRows = document.querySelectorAll('#patientTable tbody tr'); // Select all table rows
+
+        tableRows.forEach(row => {
+            const patientName = row.querySelector('td:nth-child(2)').textContent.toLowerCase(); // Adjust to the correct column for the patient's name
+            if (patientName.includes(searchQuery)) {
+                row.style.display = ''; // Show the row
+            } else {
+                row.style.display = 'none'; // Hide the row
+            }
+        });
+    });
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <!-- END MAIN CONTENT -->
+</body>
+
+
+
+{% endblock %}

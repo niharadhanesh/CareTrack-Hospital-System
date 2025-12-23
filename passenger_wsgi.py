@@ -1,0 +1,1 @@
+from hospitalmanagement.wsgi import application

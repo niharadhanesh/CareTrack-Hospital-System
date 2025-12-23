@@ -1,0 +1,737 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!-- Basic -->
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <!-- Mobile Metas -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <!-- Site Metas -->
+  <meta name="keywords" content="" />
+  <meta name="description" content="" />
+  <meta name="author" content="" />
+  <link rel="shortcut icon" href="/static/images/favicon.png" type="">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+  <title> Orthoc </title>
+
+  <!-- bootstrap core css -->
+  <link rel="stylesheet" type="text/css" href="/static/css/bootstrap.css" />
+
+  <!-- fonts style -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <!--owl slider stylesheet -->
+  <link rel="stylesheet" type="text/css"
+    href="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/assets/owl.carousel.min.css" />
+
+  <!-- font awesome style -->
+  <link href="/static/css/font-awesome.min.css" rel="stylesheet" />
+
+  <!-- Custom styles for this template -->
+  <link href="/static/css/style.css" rel="stylesheet" />
+  <!-- responsive style -->
+  <link href="/static/css/responsive.css" rel="stylesheet" />
+
+  <style>
+    .login-form-container {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      max-width: 400px;
+      margin: -80px auto 20px;
+      z-index: 10;
+      position: relative;
+      margin-top: -150px;
+      
+      
+    }
+
+    .login-form-container h3 {
+      color: #178066;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .form-control {
+      border: 1px solid #178066;
+      border-radius: 5px;
+      margin-bottom: 15px;
+    }
+
+    .form-control:focus {
+      box-shadow: 0 0 5px rgba(23, 128, 102, 0.5);
+      border-color: #178066;
+    }
+
+    .login-form-container .btn {
+      background-color: #178066;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 10px;
+      width: 100%;
+      transition: background-color 0.3s ease;
+    }
+
+    .login-form-container .btn:hover {
+      background-color: #145a4e;
+    }
+
+    .login-form-container .forgot-password,
+    .login-form-container .sign-up {
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .login-form-container .forgot-password a,
+    .login-form-container .sign-up a {
+      color: #178066;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-form-container .forgot-password a:hover,
+    .login-form-container .sign-up a:hover {
+      text-decoration: underline;
+    }
+
+    .hero_area {
+      position: relative;
+    }
+
+    .hero_bg_box img {
+      width: 100%;
+      height: 80vh;
+    }
+    .login_section {
+  background-color: #f8f9fa;
+  padding: 50px 0;
+}
+
+.card {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.hospital_content_section h2,
+.other_info_section h3 {
+  color: #178066;
+  margin-bottom: 20px;
+}
+
+.other_info_section {
+  background-color: #f1f1f1;
+}
+
+/* General Modal Styles */
+.modal {
+  display: none; /* Default hidden */
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* Error Modal Styles (Above Login Form) */
+.error-modal {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  width: 100%;
+  max-width: 400px;
+  padding: 10px;
+}
+
+.error-modal-content.card {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  text-align: center;
+}
+
+/* Signup Modal Card Style */
+.modal-content.card {
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 40%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+/* Close Button for Modals */
+.btn-close-messages {
+  background-color: #178066;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  margin-top: 20px;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-close-messages:hover {
+  background-color: #145f52;
+}
+
+/* Signup Options List */
+.signup-options {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+}
+
+.signup-options li {
+  margin: 10px 0;
+}
+
+.signup-options a {
+  text-decoration: none;
+  color: #178066;
+}
+
+.signup-options a:hover {
+  text-decoration: underline;
+}
+
+/* Media Query for Signup Modal Responsiveness */
+@media (max-width: 768px) {
+  #signupModal .modal-content.card {
+    width: 90%; /* Full width for smaller screens */
+    padding: 15px; /* Reduce padding for smaller screens */
+    font-size: 14px; /* Adjust font size */
+  }
+
+  #signupModal .signup-options li {
+    margin: 8px 0; /* Reduce spacing between options */
+  }
+
+  #signupModal h4 {
+    font-size: 18px; /* Adjust heading size */
+  }
+}
+
+@media (max-width: 480px) {
+  #signupModal .modal-content.card {
+    width: 95%; /* Even narrower for very small screens */
+    padding: 10px; /* Further reduce padding */
+    font-size: 12px; /* Adjust font size for small screens */
+  }
+
+  #signupModal h4 {
+    font-size: 16px; /* Smaller heading size */
+  }
+
+  #signupModal .btn-close-messages {
+    font-size: 14px; /* Smaller close button */
+    padding: 8px 16px; /* Adjust button padding */
+  }
+}
+
+/* Remember Me Checkbox Styles */
+.form-group.remember-me {
+  display: flex;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.form-group.remember-me label {
+  font-size: 14px;
+  margin-left: 5px;
+  color: #178066;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+nav .dropdown-menu{
+  background-color:transparent;
+  border:none;
+}
+nav .dropdown-menu a{
+  color:white;
+  opacity: 1;
+}
+
+nav .dropdown-menu li :active{
+  background-color:#178066;
+}
+
+nav .dropdown-menu li :hover{
+  background-color:transparent;
+  font-weight:bold;
+  color:white;
+}
+
+
+
+
+  </style>
+</head>
+
+<body>
+
+  <div class="hero_area">
+
+    <div class="hero_bg_box">
+      <img src="/static/images/l2jpg.jpg" alt="">
+    </div>
+
+    <!-- header section strats -->
+    <header class="header_section">
+      <div class="container">
+        <nav class="navbar navbar-expand-lg custom_nav-container ">
+          <a class="navbar-brand" href="index.html">
+            <span>
+              Appollo
+            </span>
+          </a>
+
+          <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class=""> </span>
+          </button>
+
+          <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <ul class="navbar-nav">
+              <li class="nav-item active">
+                <a class="nav-link" href="{% url 'index' %}">Home <span class="sr-only">(current)</span></a>
+              </li>
+             
+              <li class="nav-item">
+                <a class="nav-link" href="#">Doctors</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="{% url 'loginpage' %}">Login</a>
+              </li>
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="signupDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Sign-up
+                </a>
+                <ul class="dropdown-menu" aria-labelledby="signupDropdown">
+                  <li><a class="dropdown-item" href="{% url 'signup_manager' %}">Manager</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_superadmin' %}">Superadmin</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_admin' %}">Admin</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_doctor' %}">Doctor</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_accountant' %}">Accountant</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_headnurse' %}">Headnurse</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_nurse' %}">Nurse</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_receptionist' %}">Receptionist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_pathologist' %}">Pathologist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_radiologist' %}">Radiologist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_billing' %}">Billing Exicutive</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_pharmacist' %}">Pharmacist</a></li>
+                  <li><a class="dropdown-item" href="{% url 'signup_patient' %}">Patient</a></li>
+                </ul>
+              </li>
+                            
+              <li class="nav-item">
+                <a class="nav-link" href="#">Book Appointment</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="#">Contact Us</a>
+              </li>
+              <form class="form-inline">
+                <button class="btn  my-2 my-sm-0 nav_search-btn" type="submit">
+                  <i class="fa fa-search" aria-hidden="true"></i>
+                </button>
+              </form>
+            </ul>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <!-- end header section -->
+    <!-- slider section -->
+    <section class="slider_section ">
+      <div id="customCarousel1" class="carousel slide" data-ride="carousel">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Comprehensive Medical Expertise
+                    </h1>
+                    <p>
+                      At Apollo, we bring together a multidisciplinary team of experts to address all your healthcare needs. From routine check-ups to specialized treatments, our commitment is to deliver unparalleled care with a personal touch. Experience healthcare that blends expertise, innovation, and compassion seamlessly.
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item ">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Empowering Your Health Journey
+                    </h1>
+                    <p>
+                      We believe in empowering you with the knowledge and resources to take charge of your health. Our personalized care plans, preventive programs, and 24/7 support ensure that you have everything you need for a healthier tomorrow. Partner with Apollo for a fulfilling health journey.
+
+
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="carousel-item">
+            <div class="container ">
+              <div class="row">
+                <div class="col-md-7">
+                  <div class="detail-box">
+                    <h1>
+                      Innovation at the Core of Care
+                    </h1>
+                    <p>
+                      Apollo Hospital combines advanced medical technologies with patient-centric care. Whether it’s telemedicine, robotic surgeries, or innovative treatment protocols, we are constantly redefining the future of healthcare for a better and healthier world.
+
+
+                    </p>
+                    <div class="btn-box">
+                      <a href="" class="btn1">
+                        Read More
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ol class="carousel-indicators">
+          <li data-target="#customCarousel1" data-slide-to="0" class="active"></li>
+          <li data-target="#customCarousel1" data-slide-to="1"></li>
+          <li data-target="#customCarousel1" data-slide-to="2"></li>
+        </ol>
+      </div>
+
+    </section>
+    <!-- end slider section -->
+  </div>
+
+
+
+  <!-- Login form below the hero image -->
+  <div class="login-form-container">
+    <h3>Login</h3>
+    <form action="{% url 'login_view' %}" method="post" id="loginForm"
+    onsubmit="updateAction(this)">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="username"><i class="fa fa-user"></i> Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          class="form-control"
+          placeholder="Enter your username"
+          oninput="checkForm()"
+        />
+      </div>
+      <div class="form-group">
+        <label for="password"><i class="fa fa-lock"></i> Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          oninput="checkForm()"
+        />
+      </div>
+      <div class="form-group">
+        <label for="role"><i class="fa fa-user"></i> Designation</label>
+        <select id="role" name="role" class="form-control" onchange="checkForm()">
+          <option value="" disabled selected>Select Designation</option>
+          {% for role in roles %}
+          <option value="{{ role.id }}">{{ role.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      
+      <button type="submit" id="loginButton" class="btn" disabled>
+        <i class="fa fa-sign-in"></i> Login
+      </button>
+      <div class="form-group remember-me">
+        <label for="rememberMe">
+          <input type="checkbox" id="rememberMe" name="remember_me" /> Remember Me
+        </label>
+      </div>
+      <div class="forgot-password">
+        <a href="#">Forgot Password?</a>
+      </div>
+      <div class="sign-up">
+        <a href="#" onclick="openSignupModal()">Don't have an account? Sign Up</a>
+      </div>
+    </form>
+  
+    <!-- Login Error Modal -->
+    {% if messages %}
+    <div id="loginErrorModal" class="error-modal">
+      <div class="error-modal-content card">
+        <div class="error-messages">
+          {% for message in messages %}
+          <p>{{ message }}</p>
+          {% endfor %}
+        </div>
+        <button class="btn-close-messages" onclick="closeLoginErrorModal()">Close</button>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  
+  <!-- Signup Modal -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content card">
+      <h4>Sign Up</h4>
+      <p>Select your role to create an account:</p>
+      <ul class="signup-options">
+        <li><a href="{% url 'signup_superadmin' %}">Superadmin Signup</a></li>
+        <li><a href="{% url 'signup_admin' %}">Admin Signup</a></li>
+        <li><a href="{% url 'signup_manager' %}">Manager Signup</a></li>
+        <li><a href="{% url 'signup_accountant' %}">Accountant Signup</a></li>
+        <li><a href="{% url 'signup_doctor' %}">Doctor Signup</a></li>
+      </ul>
+      <button class="btn-close-messages" onclick="closeSignupModal()">Close</button>
+    </div>
+  </div>
+    
+  <!-- Other Information Section -->
+  <section class="other_info_section py-5 bg-light">
+    <div class="container">
+      <div class="row">
+        <!-- Vision -->
+        <div class="col-md-4">
+          <h3>Our Vision</h3>
+          <p>
+            To be a leading healthcare provider, delivering world-class services that improve the lives of our patients.
+          </p>
+        </div>
+        <!-- Mission -->
+        <div class="col-md-4">
+          <h3>Our Mission</h3>
+          <p>
+            To deliver exceptional healthcare with compassion, innovation, and excellence.
+          </p>
+        </div>
+        <!-- Values -->
+        <div class="col-md-4">
+          <h3>Our Values</h3>
+          <p>
+            We prioritize patient care, uphold integrity, and strive for continuous improvement.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer_section">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6 col-lg-3 footer_col">
+          <div class="footer_contact">
+            <h4>
+              Reach at..
+            </h4>
+            <div class="contact_link_box">
+              <a href="">
+                <i class="fa fa-map-marker" aria-hidden="true"></i>
+                <span>
+                  kakkanad,Eranakulam
+                </span>
+              </a>
+              <a href="">
+                <i class="fa fa-phone" aria-hidden="true"></i>
+                <span>
+                  Call +91 9447233710
+                </span>
+              </a>
+              <a href="">
+                <i class="fa fa-envelope" aria-hidden="true"></i>
+                <span>
+                  appolloekm@gmail.com
+                </span>
+              </a>
+            </div>
+          </div>
+          <div class="footer_social">
+            <a href="">
+              <i class="fa fa-facebook" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-twitter" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-linkedin" aria-hidden="true"></i>
+            </a>
+            <a href="">
+              <i class="fa fa-instagram" aria-hidden="true"></i>
+            </a>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 footer_col">
+          <div class="footer_detail">
+            <h4>
+              About
+            </h4>
+            <p>
+              <p>
+                Our hospital is committed to providing top-notch medical care with a focus on compassion and excellence. With a team of experienced doctors and cutting-edge technology, we ensure our patients receive the best possible treatment.
+              </p>
+              
+            </p>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-2 mx-auto footer_col">
+          <div class="footer_link_box">
+            <h4>
+              Links
+            </h4>
+            <div class="footer_links">
+              <a class="" href="index.html">
+                Home
+              </a>
+              <a class="active" href="about.html">
+                About
+              </a>
+              <a class="" href="departments.html">
+                Departments
+              </a>
+              <a class="" href="doctors.html">
+                Doctors
+              </a>
+              <a class="" href="contact.html">
+                Contact Us
+              </a>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3 footer_col ">
+          <h4>
+            Newsletter
+          </h4>
+          <form action="#">
+            <input type="email" placeholder="Enter email" />
+            <button type="submit">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="footer-info">
+        <p>
+          &copy; <span id="displayYear"></span> All Rights Reserved By
+          <a href="https://html.design/">Appollo Hospital<br><br></a>
+           
+        </p>
+      </div>
+    </div>
+  </footer>
+  <!-- footer section -->
+
+  <!-- jQery -->
+  <script type="text/javascript" src="/static/js/jquery-3.4.1.min.js"></script>
+  <!-- popper js -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js" integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo" crossorigin="anonymous">
+  </script>
+  <!-- bootstrap js -->
+  <script type="text/javascript" src="/static/js/bootstrap.js"></script>
+  <!-- owl slider -->
+  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js">
+  </script>
+  <!-- custom js -->
+  <script type="text/javascript" src="/static/js/custom.js"></script>
+  <!-- Google Map -->
+  <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCh39n5U-4IoWpsVGUHWdqB6puEkhRLdmI&callback=myMap">
+  </script>
+  <!-- End Google Map -->
+<script>
+
+  function updateAction(form) {
+    const role = document.getElementById("role").value;
+    form.action = form.action.replace("dynamic", role.toLowerCase());
+  }
+// Show Login Error Modal if Backend Sends Messages
+document.addEventListener("DOMContentLoaded", function () {
+  const loginErrorModal = document.getElementById("loginErrorModal");
+  if (loginErrorModal) {
+    loginErrorModal.style.display = "block"; // Show error modal
+  }
+});
+
+// Close Login Error Modal
+function closeLoginErrorModal() {
+  const loginErrorModal = document.getElementById("loginErrorModal");
+  if (loginErrorModal) {
+    loginErrorModal.style.display = "none";
+  }
+}
+
+// Enable Login Button if Username and Password Are Entered
+function checkForm() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const role = document.getElementById("role").value.trim();
+  const loginButton = document.getElementById("loginButton");
+
+  // Enable button only if both fields have input
+  loginButton.disabled = !(username && password && role);
+}
+
+// Open Signup Modal
+function openSignupModal() {
+  const signupModal = document.getElementById("signupModal");
+  signupModal.style.display = "block";
+}
+
+// Close Signup Modal
+function closeSignupModal() {
+  const signupModal = document.getElementById("signupModal");
+  signupModal.style.display = "none";
+}
+
+// Close Modal When Clicking Outside
+window.onclick = function (event) {
+  const signupModal = document.getElementById("signupModal");
+  if (event.target === signupModal) {
+    signupModal.style.display = "none";
+  }
+};
+</script>
+</body>
+
+</html>

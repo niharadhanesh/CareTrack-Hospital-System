@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pathology Payments</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Font awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"> 
+    <!-- Jquery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
+    <style>
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: sans-serif;
+            overscroll-behavior: none;
+            padding: 0; /* Ensure no extra padding */
+        }
+        .header-section {
+            padding: 5px;
+            padding: 5px;
+            width: 100%; /* Ensures full width */
+            margin: 0 !important;
+        }
+        .container-fluid .main-container-fluid{
+            width: 100% !important; /* Ensures full width */
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+        .table-bordered {
+            border: 1px solid var(--bs-border-color) !important; /* Use Bootstrap's default border color */
+        }
+        .file-drop-area {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            text-align: center;
+            cursor: pointer;
+            color: #333;
+            font-size: 1em;
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            transition: background-color 0.3s;
+            height: 35px;
+        }
+        .file-drop-area:hover {
+            background-color: #eef;
+        }
+        .file-drop-area p {
+            margin: 0;
+            color: #666;
+        }
+        .file-drop-area input[type="file"] {
+            display: none; /* Hide file input */
+        }
+        .file-drop-area img {
+            max-width: 50px;
+            max-height: 20px;
+            margin-top: 10px;
+        }
+        #viewCurrentDocuments {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .file-display {
+            display: inline-block;
+            padding: 3px 8px;
+            margin-right: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        #viewvisitCurrentDocuments {
+            display: flex;
+            align-items: center; /* Aligns items vertically in the center */
+            flex-wrap: wrap; /* Allows files to wrap to the next line if needed */
+        }
+        #selectedvisitFiles {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        @media (max-width: 767.9px) {
+            table {
+                margin-bottom: 25px;
+            }
+        }
+        @media (max-width: 374.9px) {
+            #visitfileDropText {
+                font-size: small;
+            }
+        }
+        @media (max-width: 991.9px) and (min-width: 768px){
+            #visitfileDropText {
+                font-size:x-small;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid main-container-fluid p-0">
+        <div class="d-flex justify-content-between align-items-center bg-primary border-bottom header-section w-100">
+            <div class="d-flex gap-2" style="display: flex;align-items: center;">
+                <h5 class="text-light m-1"><b>Payments</b></h5>
+            </div>
+            <div>
+                <a href="{% url 'pathology_billing' %}" class="btn border-0 shadow-none" data-bs-toggle="tooltip" 
+                    data-bs-placement="bottom" 
+                    title="Close">
+                        <i class="fa-solid fa-xmark text-light"></i>
+                </a>  
+            </div>
+        </div>
+        <div class="container-fluid p-3">
+            <div class="row">
+                <div class="col-sm-6 col-md-5" >
+                    <table>
+                        <tr>
+                            <th>Case ID&nbsp;&nbsp;</th>
+                            <td>{{ bill.case_id}}</td>
+                        </tr>
+                        <tr>
+                            <th>Patient Name&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.name}}({{bill.patient_details.id}})</td>
+                        </tr>
+                        <tr>
+                            <th>Doctor Name&nbsp;&nbsp;</th>
+                            <td>{{bill.doctor.first_name}} {{bill.doctor.last_name}}({{bill.doctor.id}})</td>
+                        </tr>
+                        <tr>
+                            <th>Generated By&nbsp;&nbsp;</th>
+                            <td>{{bill.generated_by}}</td>
+                        </tr>
+                        <tr>
+                            <th>Age&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.age}}</td>
+                        </tr>
+                        <tr>
+                            <th>Gender&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.gender}}</td>
+                        </tr>
+                        <tr>
+                            <th>Blood Group&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.blood_group}}</td>
+                        </tr>
+                        <tr>
+                            <th>Mobile No&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.phone_number}}</td>
+                        </tr>
+                        <tr>
+                            <th>Email&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.email}}</td>
+                        </tr>
+                        <tr>
+                            <th>Address&nbsp;&nbsp;</th>
+                            <td>{{bill.patient_details.address}}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <table>
+                        <tr>
+                            <th>Total&nbsp;&nbsp;</th>
+                            <td>{{bill.total}}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Discount({{bill.discount}}%)&nbsp;&nbsp;</th>
+                            <td>{{bill.discount_amount}}</td>
+                        </tr>
+                        <tr>
+                            <th>Total Tax&nbsp;&nbsp;</th>
+                            <td>{{bill.tax_amount}}</td>
+                        </tr>
+                        <tr>
+                            <th>Net Amount&nbsp;&nbsp;</th>
+                            <td>{{bill.net_amount}}</td>
+                        </tr>
+                        <tr>
+                            <th>Paid Amount&nbsp;&nbsp;</th>
+                            <td>{{bill.total_amount}}</td>
+                        </tr>
+                        <tr>
+                            <th>Due Amount&nbsp;&nbsp;</th>
+                            <td>{{bill.due_amount}}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-3 col-lg-4">
+                    <form action="" method="post" enctype="multipart/form-data" id="form-payment">
+                    {% csrf_token %}
+                        <div class="row">
+                            <div class="col-sm-6 col-md-12 col-xl-6 mb-3">
+                                <label><b>Date</b> <span class="text-danger">*</span></label>
+                                <input type="datetime-local" class="form-control" name="date" id="date">
+                                <small id="dateError" class="text-danger"></small>
+                            </div>
+                            <div class="col-sm-6 col-md-12 col-xl-6 mb-3">
+                                <label><b>Amount</b> <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control" name="amount" min="0" step="0.01" max="{{bill.due_amount}}" id="amount">
+                                <small id="amountError" class="text-danger"></small>
+                            </div>
+                        </div>
+                        <label><b>Payment Mode</b></label>
+                        <select class="form-control mb-3" id="mode" name="mode">
+                            <option value="Cash">Cash</option>
+                            <option value="Cheque">Cheque</option>
+                            <option value="Transfer to Bank Account">Transfer to Bank Account</option>
+                            <option value="UPI">UPI</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <!-- This row will be shown only when "Cheque" is selected -->
+                        <div class="row" id="chequeDetails" style="display: none;">
+                            <div class="col-sm-6 col-md-12 col-lg-6 mb-2">
+                                <label><b>Cheque No</b> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control mb-2" name="cheque_no" id="cheque_no">
+                                <small id="cheque_noError" class="text-danger"></small>
+                            </div>
+                            <div class="col-sm-6 col-md-12 col-lg-6 mb-2">
+                                <label><b>Cheque Date</b> <span class="text-danger">*</span></label>
+                                <input type="date" id="cheque_date" class="form-control mb-2" name="cheque_date" id="cheque_date">
+                                <small id="cheque_dateError" class="text-danger"></small>
+                            </div>
+                            <div class="col-sm-12 col-md-12 col-lg-12 mb-2">
+                                <label><b>Attach Document</b></label>
+                                <div class="file-drop-area" id="fileDropArea" style="display: flex; gap: 10px; text-align: center; justify-content: center;">
+                                    <i class="fas fa-cloud-upload-alt" style="color: #999898; font-size: 20px;"></i>
+                                    <p id="visitfileDropText">Drop file here or click to select file</p>
+                                    <!-- File Input -->
+                                    <input type="file" id="cheque_file" name="cheque_file" class="form-control me-3" accept="image/*">
+                                </div>
+                                <div id="viewCurrentDocuments" style="display: none; margin-top: 10px;">
+                                    <a href="#" id="viewDocumentsLink" style="color: #666; text-decoration: none;">View current File</a>
+                                    <div id="selectedFiles" style="display: inline-block;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- This row will be shown only when "Transfer to Bank Account" is selected -->
+                        <div class="row mb-3" id="bankDetails" style="display: none;">
+                            <div class="col-sm-4 col-md-12 col-lg-6 mb-2">
+                                <label><b>Bank Account No</b> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="bank_account_no" id="bank_account_no">
+                                <small id="bank_account_noError" class="text-danger"></small>
+                            </div>
+                            <div class="col-sm-4 col-md-12 col-lg-6 mb-2">
+                                <label><b>IFSC Code</b> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="ifsc_code" id="ifsc_code">
+                                <small id="ifsc_codeError" class="text-danger"></small>
+                            </div>
+                            <div class="col-sm-4 col-md-12 col-lg-12 mb-2">
+                                <label><b>Branch Name</b> </label>
+                                <input type="text"class="form-control" name="branch_name">
+                            </div>
+                        </div>
+                        <!-- This row will be shown only when "UPI" is selected -->
+                        <div class="row mb-3" id="upiDetails" style="display: none;">
+                            <div class="col-lg-12">
+                                <label><b>UPI ID</b> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="upi_id" id="upi_id">
+                                <small id="upi_idError" class="text-danger"></small>
+                            </div>
+                        </div>
+                         <!-- This row will be shown only when "Other" is selected -->
+                         <div class="row mb-3" id="otherPaymentDetails" style="display: none;">
+                            <div class="col-lg-12">
+                                <label><b>Other Payment Mode</b> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="other_payment_mode" id="other_payment_mode">
+                                <small id="other_payment_modeError" class="text-danger"></small>
+                            </div>
+                        </div>
+                        <label><b>Note</b></label>
+                        <input type="text" class="form-control mb-3" name="note" id="note">
+                        <div style="display: flex;justify-content: end;">
+                            <button type="submit" class="btn btn-primary"><i class="fa-solid fa-circle-check"></i> Save</button>
+                        </div>
+                    </form>
+                </div>
+            </div>    
+        </div>
+        <div class="container-fluid p-3">
+            <h5>Transaction History</h5>
+            <div class="table-responsive mt-3">
+                <table class="table table-bordered">
+                    <tr>
+                        <th>Transaction ID</th>
+                        <th>Date</th>
+                        <th>Mode</th>
+                        <th>Cheque No</th>
+                        <th>Bank Account No</th>
+                        <th>UPI ID</th>
+                        <th>Note</th>
+                        <th>Amount</th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                    {% if transaction %}
+                        {% for t in transaction %}
+                            <tr>
+                                <td>{{t.transaction_id}}</td>
+                                <td>{{t.date}}</td>
+                                <td>{{t.mode}}</td>
+                                {% if t.cheque_no %}
+                                    <td>{{t.cheque_no}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                                {% if t.bank_account_no %}
+                                    <td>{{t.bank_account_no}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                                {% if t.upi_id %}
+                                    <td>{{t.upi_id}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                                {% if t.note %}
+                                    <td>{{t.note}}</td>
+                                {% else %}
+                                    <td>N/A</td>
+                                {% endif %}
+                                <td>{{t.amount}}</td>
+                                <td style="text-align: center;">
+                                    <button class="btn btn-sm printBtn" data-bs-toggle="tooltip" style="border: none;"
+                                        data-bs-placement="bottom" 
+                                        title="Print" data-transaction-id="{{t.id}}">
+                                        <i class="fa fa-print icon-large" style="color: #333333;"></i>  <!-- Dark Gray/Black for Print -->
+                                    </button> 
+                                    <a href="{% url 'pathologyPaymentDelete' t.id %}" class="btn btn-sm" data-bs-toggle="tooltip" style="border: none;" 
+                                        data-bs-placement="bottom" 
+                                        title="Delete"
+                                        onclick="return confirmDelete(event, this)">
+                                        <i class="fa-solid fa-trash-can" style="color: #df3535;"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="9" style="text-align: center;">No Transactions.</td>
+                        </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl);
+            });
+        });
+    </script> 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let formPayment = document.getElementById("form-payment");
+            let mode = $("#mode");
+            let date = document.getElementById("date");
+            let dateError = document.getElementById("dateError");
+            let amount = document.getElementById("amount");
+            let amountError = document.getElementById("amountError");
+            
+            // Show/hide payment fields based on selection
+            mode.change(function () {
+                let selectedMode = $(this).val();
+                // Hide all sections and clear inputs
+                $("#cheque_noError, #cheque_dateError, #bank_account_noError, #ifsc_codeError, #upi_idError, #other_payment_modeError").text("");
+                $("input[name='cheque_no'], input[name='cheque_date'], input[name='bank_account_no'], input[name='ifsc_code'], input[name='upi_id'], input[name='other_payment_mode']").removeClass("is-invalid");
+                $("#chequeDetails, #bankDetails, #upiDetails, #otherPaymentDetails").hide().find("input").val("");
+
+                // Reset file input manually (for cheque document upload)
+                $("#cheque_file").val("");
+                selectedFiles = new DataTransfer();  // Reset selected files
+                updateFileDisplay();  // Refresh UI
+                if (selectedMode === "Cheque") $("#chequeDetails").show();
+                if (selectedMode === "Transfer to Bank Account") $("#bankDetails").show();
+                if (selectedMode === "UPI") $("#upiDetails").show();
+                if (selectedMode === "Other") $("#otherPaymentDetails").show();
+            });
+            
+            function validatePaymentFields() {
+                let isValid = true;
+                let selectedMode = $("#mode").val(); // Get selected payment mode
+                // Clear only payment-related errors
+                $("#cheque_noError, #cheque_dateError, #bank_account_noError, #ifsc_codeError, #upi_idError, #other_payment_modeError").text("");
+                $("input[name='cheque_no'], input[name='cheque_date'], input[name='bank_account_no'], input[name='ifsc_code'], input[name='upi_id'], input[name='other_payment_mode']").removeClass("is-invalid");
+                if (selectedMode === "Cheque") {
+                    let chequeNo = $("input[name='cheque_no']");
+                    let chequeDate = $("input[name='cheque_date']");
+                    if (!chequeNo.val().trim()) {
+                        $("#cheque_noError").text("Cheque number is required.");
+                        chequeNo.addClass("is-invalid");
+                        isValid = false;
+                    }
+                    if (!chequeDate.val().trim()) {
+                        $("#cheque_dateError").text("Cheque date is required.");
+                        chequeDate.addClass("is-invalid");
+                        isValid = false;
+                    }
+                }
+                if (selectedMode === "Transfer to Bank Account") {
+                    let bankAccountNo = $("input[name='bank_account_no']");
+                    let ifscCode = $("input[name='ifsc_code']");
+                    if (!bankAccountNo.val().trim()) {
+                        $("#bank_account_noError").text("Bank account number is required.");
+                        bankAccountNo.addClass("is-invalid");
+                        isValid = false;
+                    }
+                    if (!ifscCode.val().trim()) {
+                        $("#ifsc_codeError").text("IFSC code is required.");
+                        ifscCode.addClass("is-invalid");
+                        isValid = false;
+                    }
+                }
+                if (selectedMode === "UPI") {
+                    let upiId = $("input[name='upi_id']");
+                    if (!upiId.val().trim()) {
+                        $("#upi_idError").text("UPI ID is required.");
+                        upiId.addClass("is-invalid");
+                        isValid = false;
+                    }
+                }
+                if (selectedMode === "Other") {
+                    let otherPaymentMode = $("input[name='other_payment_mode']");
+                    if (!otherPaymentMode.val().trim()) {
+                        $("#other_payment_modeError").text("Other payment mode is required.");
+                        otherPaymentMode.addClass("is-invalid");
+                        isValid = false;
+                    }
+                }
+                return isValid;
+            }
+            function validateDate() {
+                if (date.value.trim() === "") {
+                    dateError.textContent = "Date field cannot be empty.";
+                    date.classList.add("is-invalid");
+                    return false;
+                } else {
+                    dateError.textContent = "";
+                    date.classList.remove("is-invalid");
+                    return true;
+                }
+            }
+            function validateAmount() {
+                if (amount.value.trim() === "") {
+                    amountError.textContent = "Amount field cannot be empty.";
+                    amount.classList.add("is-invalid");
+                    return false;
+                } 
+                else if (amount.value < 0.01) {
+                    amountError.textContent = "Amount field cannot be empty.";
+                    amount.classList.add("is-invalid");
+                    return false;
+                } 
+                else {
+                    amountError.textContent = "";
+                    amount.classList.remove("is-invalid");
+                    return true;
+                }
+            }
+
+            date.addEventListener("input", validateDate);
+            amount.addEventListener("input", validateAmount);
+
+            formPayment.addEventListener("submit", function (event) {
+                validateDate();
+                validateAmount();
+                validatePaymentFields();
+                event.preventDefault(); // Stop form submission
+                let isValid = true;
+                if (!validateDate() || !validateAmount() || !validatePaymentFields()) {
+                    isValid = false;
+                }
+                if (!isValid) {
+                    return;
+                }
+                else {
+                    formPayment.submit(); // Only submit if all fields are valid
+                }
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let now = new Date();
+            let localDateTime = now.toISOString().slice(0, 16); // Extract YYYY-MM-DDTHH:MM
+            document.getElementById("date").setAttribute("max", localDateTime);
+        });
+    </script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let printBtns = document.querySelectorAll(".printBtn"); // Select all print buttons
+            printBtns.forEach(function (btn) {  // Loop through each button
+                btn.addEventListener("click", function () {
+                    // Hide the Bootstrap tooltip
+                    let tooltipInstance = bootstrap.Tooltip.getInstance(this);
+                    if (tooltipInstance) {
+                        tooltipInstance.hide();
+                        tooltipInstance.dispose(); // Completely remove the tooltip
+                    }
+
+                    // Forcefully remove any tooltip elements
+                    document.querySelectorAll(".tooltip").forEach(el => el.remove());
+                    let transactionId = this.getAttribute("data-transaction-id"); // Get transaction ID
+                    // Fetch transaction details from Django using AJAX
+                    fetch(`/get_pathology_billing_transaction_details/${transactionId}/`)
+                        .then(response => response.json())
+                        .then(data => {
+                            let printWindow = window.open("", "_blank");
+                            printWindow.document.open();
+                            printWindow.document.write(`
+                                <html>
+                                <head>
+                                    <title>Payment Receipt</title>
+                                    <style>
+                                        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+                                        .receipt-container { width: 100%; margin: auto; border-collapse: collapse; }
+                                        table { width: 100%; border-collapse: collapse; }
+                                        th, td { padding: 10px; text-align: left; border-bottom: 1px solid black; }
+                                        .total-row td { font-weight: bold; text-align: right; }
+                                        .generated-by { text-align: right; margin-top: 20px; font-size: 12px; }
+                                        @media print {
+                                            #image-container {
+                                                -webkit-print-color-adjust: exact;
+                                                print-color-adjust: exact;
+                                                background: url('{{print.header_image.url}}') center/cover no-repeat !important;
+                                                -webkit-filter: none !important;
+                                                filter: none !important;
+                                            }
+                                            * {
+                                                color-adjust: exact !important;
+                                                -webkit-print-color-adjust: exact !important;
+                                                print-color-adjust: exact !important;
+                                            }
+                                        }
+                                    </style>
+                                </head>
+                                <body>
+                                    <div id="image-container" class="s" style="border: 1px solid #d8d8d8; height: 150px; margin: auto; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative;width: 100%;background: url('{{print.header_image.url}}') center/cover no-repeat;">
+                                        <div id="image-label" style="position: absolute;font-size: 14px; color: white; background-color: rgba(0, 0, 0, 0.944); padding: 5px 10px; top: 50%; left: 50%; transform: translate(-50%, -50%); margin-top: 50px; text-align: center; width: 100%;">Payment Receipt</div>
+                                    </div>
+                                    <hr class="mt-3">
+                                    <table class="receipt-container">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Description</th>
+                                            <th style="text-align: right;">Amount</th>
+                                        </tr>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>Payment Received <br> By ${data.mode}</td>
+                                            <td style="text-align: right;">${data.amount}</td>
+                                        </tr>
+                                        <tr class="total-row">
+                                            <td colspan="2">Total</td>
+                                            <td>${data.amount}</td>
+                                        </tr>
+                                    </table>
+                                    <div class="generated-by">
+                                        Generated By <br>
+                                        <strong>{{bill.generated_by}}</strong>
+                                    </div>
+                                </body>
+                                </html>
+                            `);
+                            printWindow.document.close();
+                            printWindow.document.title = "Payment Receipt"; // Set title before printing
+                            // Delay the print to ensure the image is loaded
+                            setTimeout(() => {
+                                new bootstrap.Tooltip(this, { trigger: "hover" }); // Re-initialize for hover only
+                                printWindow.print();
+                            }, 100); // Give some time for the image to appear
+                        })
+                        .catch(error => console.error("Error fetching transaction details:", error));
+                });
+            });
+        });
+    </script>     
+    <script>
+        function confirmDelete(event, element) {
+            event.preventDefault(); // Prevent the default link action
+            // Manually hide the tooltip before showing the confirmation dialog
+            let tooltipTrigger = bootstrap.Tooltip.getInstance(element);
+            if (tooltipTrigger) {
+                tooltipTrigger.hide();
+                tooltipTrigger.dispose(); // Completely remove the tooltip instance
+            }
+            let isConfirmed = confirm("Are you sure you want to delete this transaction?");
+            if (isConfirmed) {
+                window.location.href = element.href; // Navigate if confirmed
+            }
+            else {
+                // Allow Bootstrap to recreate tooltip on hover
+                setTimeout(() => {
+                    new bootstrap.Tooltip(element); // Reinitialize tooltip
+                }, 100); // Delay to ensure proper reinitialization
+            }
+        }
+    </script>   
+     <script>
+        // Drag-and-Drop File Upload Logic
+        const fileInput = document.getElementById('cheque_file');
+        const fileDropArea = document.getElementById('fileDropArea');
+        const fileDropText = document.getElementById('visitfileDropText');
+        const viewCurrentDocuments = document.getElementById('viewCurrentDocuments');
+        const selectedFilesDiv = document.getElementById('selectedFiles');
+        const viewDocumentsLink = document.getElementById('viewDocumentsLink');
+    
+        let selectedFiles = new DataTransfer();
+        let isViewingDocuments = false;
+    
+        if (fileDropArea && fileInput) {
+            // Initialize the text to show "Drop a file here or click to select"
+            fileDropText.textContent = 'Drop a file here or click to select';
+    
+            fileDropArea.addEventListener('click', function () {
+                fileInput.click();
+            });
+    
+            fileDropArea.addEventListener('dragover', function (event) {
+                event.preventDefault();
+                fileDropArea.style.border = '2px dashed #007bff';
+            });
+    
+            fileDropArea.addEventListener('dragleave', function () {
+                fileDropArea.style.border = '';
+            });
+    
+            fileDropArea.addEventListener('drop', function (event) {
+                event.preventDefault();
+                Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+                fileInput.files = selectedFiles.files;
+                updateFileDisplay();
+                fileDropArea.style.border = ''; // Reset the border after dropping the file
+            });
+    
+            fileInput.addEventListener('change', function () {
+                Array.from(fileInput.files).forEach(file => selectedFiles.items.add(file));
+                fileInput.files = selectedFiles.files;
+                updateFileDisplay();
+            });
+    
+            function updateFileDisplay() {
+                if (selectedFiles.files.length > 0) {
+                    fileDropText.textContent = `${selectedFiles.files.length} file selected`;
+                } else {
+                    fileDropText.textContent = 'Drop a file here or click to select'; // Reset text if no files are selected
+                }
+                viewCurrentDocuments.style.display = selectedFiles.files.length > 0 ? 'block' : 'none';
+                if (isViewingDocuments) {
+                    displayFiles();
+                }
+            }
+    
+            function displayFiles() {
+                selectedFilesDiv.innerHTML = '';
+                Array.from(selectedFiles.files).forEach((file, index) => {
+                    const fileDiv = document.createElement('div');
+                    fileDiv.classList.add('file-display');
+                    
+                    const fileLink = document.createElement('a');
+                    fileLink.style.color = '#666';
+                    fileLink.style.textDecoration = 'none';
+                    fileLink.href = URL.createObjectURL(file);
+                    fileLink.target = '_blank';
+                    fileLink.textContent = file.name;
+                    fileDiv.appendChild(fileLink);
+                    
+                    const removeBtn = document.createElement('span');
+                    removeBtn.textContent = ' ×';
+                    removeBtn.style.cursor = 'pointer';
+                    removeBtn.style.color = 'red';
+                    removeBtn.addEventListener('click', function () {
+                        removeFile(index);
+                    });
+                    fileDiv.appendChild(removeBtn);
+                    selectedFilesDiv.appendChild(fileDiv);
+                });
+                selectedFilesDiv.style.display = 'inline-block';
+            }
+    
+            viewDocumentsLink.addEventListener('click', function (event) {
+                event.preventDefault();
+                isViewingDocuments = !isViewingDocuments;
+                if (isViewingDocuments) {
+                    displayFiles();
+                    viewDocumentsLink.textContent = 'Hide current File';
+                } else {
+                    selectedFilesDiv.style.display = 'none';
+                    viewDocumentsLink.textContent = 'View current File';
+                }
+            });
+    
+            function removeFile(index) {
+                const confirmation = confirm("Are you sure you want to remove this file?");
+                if (confirmation) {
+                    selectedFiles.items.remove(index);
+                    fileInput.files = selectedFiles.files;
+                    updateFileDisplay();
+                    if (isViewingDocuments) {
+                        displayFiles();
+                    }
+                }
+            }
+    
+            updateFileDisplay();
+        }
+    </script>
+</body>
+</html>

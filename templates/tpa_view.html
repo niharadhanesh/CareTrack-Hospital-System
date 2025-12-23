@@ -1,0 +1,1560 @@
+{% extends base_template %}
+{% block content %}
+<!-- Bootstrap CSS -->
+
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+
+<!-- Bootstrap JS (includes Popper.js for modal functionality) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+<style>
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: #fff;
+        padding: 20px;
+        margin-top: 15px;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+      
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      
+      .header h1 {
+        font-size: 24px;
+        color: #333;
+      }
+      
+      .add-button {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      
+      .add-button:hover {
+        background-color: #0056b3;
+      }
+      
+      .filter-section {
+        margin-bottom: 20px;
+      }
+      
+      .filter label {
+        font-size: 14px;
+        color: #333;
+        margin-right: 10px;
+      }
+      
+      .filter select {
+        padding: 5px 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      
+      .table-section .search-bar {
+        margin-bottom: 10px;
+      }
+      
+      .table-section .search-bar input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 14px;
+      }
+      
+      .table-responsive {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+      
+      .table-responsive th
+       {
+        border: none;
+    padding: 14px 8px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(223, 223, 223); /* Removes the column-wise lines */
+      }
+      .table-responsive td{
+
+        border: none;
+    padding: 14px 8px;
+    text-align: left;
+    white-space: nowrap;
+      }
+      .table-responsive th {
+        background-color: #f4f4f4;
+    
+        border-bottom: 2px solid rgb(218, 218, 218);
+      }
+      
+      .edit-btn, .delete-btn {
+        color: black; /* Black color for the icons */
+        text-decoration: none;
+        font-size: 18px; /* Optional: adjust icon size */
+        margin-right: 10px; /* Space between the icons */
+      }
+      
+      .edit-btn:hover, .delete-btn:hover {
+        color: #555; /* Slightly lighter shade of black on hover */
+      }
+      
+      .fas {
+        margin-right: 5px; /* Space between icon and potential text, if needed */
+      }
+      
+      
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      
+        .header h1 {
+          margin-bottom: 10px;
+        }
+      
+        .add-button {
+          align-self: flex-end;
+        }
+       table th{
+        background-color: #f8f9fa;
+       }
+        table th,
+        table td {
+          font-size: 12px;
+          padding: 8px;
+        }
+      }
+
+
+
+
+
+      .add-modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+/* Modal Content */
+.add-modal-content {
+    background-color: white;
+    margin: 5% auto;
+    
+    border-radius: 8px;
+    width: 50%;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Modal Header */
+.add-modal-header {
+    background-color: #208cff;
+    color: white;
+    padding: 10px;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    text-align: center;
+    font-size: 18px;
+    width: 100%;
+}
+@media (max-width: 768px) {
+    .add-modal{
+        display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+    }
+    .add-modal-content {
+    background-color: white;
+    margin: 5% auto;
+    
+    border-radius: 8px;
+    width: 100%;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+@media(max-width: 768px){
+    .modal-dialog{
+        
+    z-index: 9999;
+    left: 0;
+    top: 0;
+    width: 100% !important;
+    min-width: 95% !important;
+    height: 100%;
+    overflow: auto;
+    }
+    .modal-content{
+        width: 100% !important;
+        min-width: 95% !important;
+        margin: 5% auto;
+    }
+}
+   
+   
+}
+
+/* Close Button */
+.add-modal-close {
+    color: white;
+    float: right;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+
+/* .add-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+} */
+
+/* Field Layout */
+.add-field {
+    flex: 1;
+    margin-right: 15px;
+    margin-left: 15px;
+}
+
+.add-field-full {
+    flex: 1;
+    width: 100%;
+}
+
+/* Input and Textarea */
+.add-input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+}
+
+/* Error Message */
+.add-error-message {
+    color: red;
+    font-size: 12px;
+    margin-top: 5px;
+}
+ /* .add-row {
+    padding: 10px;
+    display: flex;
+    justify-content: flex-end; 
+}  */
+.add-sub-row{
+    padding: 10px;
+    display: flex;
+    justify-content: flex-end;
+
+}
+.add-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 10px;
+    align-items: flex-start;
+}
+
+
+
+
+/* Submit Button */
+.add-submit-button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.add-submit-button:hover {
+    background-color: #0056b3;
+}
+
+
+.search-bar {
+    margin-right: 10px; /* Small space between search bar and export icons */
+}
+/* Style for table header row */
+thead tr {
+    background-color: #f8f9fa; 
+}
+
+.export-icons .btn {
+    margin-top: 0;
+    padding: 8px 6px;
+    border-radius: 5px;
+    font-size: 16px;
+    color: black; /* Remove extra margin from buttons */
+}
+.export-icons .btn:hover,
+.export-icons .btn:focus,
+.export-icons .btn:active {
+    background-color: transparent !important; /* Prevent background color change */
+    border-color: transparent !important;    /* Prevent border color change */
+    box-shadow: none !important;              /* Prevent box-shadow */
+}
+
+/* Ensure the icons are black */
+.export-icons .btn i {
+    color: black !important; /* Ensures icons are black */
+}
+
+.export-icons button,
+.export-icons i {
+    color: black !important; /* Ensures the icons are black */
+    font-size: 1.5rem; /* Sets icon size */
+}
+
+/* For responsive behavior on smaller screens */
+@media (max-width: 768px) {
+    .search-bar {
+        width: 100%; /* Makes the search bar full width on smaller screens */
+    }
+   
+   
+}
+
+@media (max-width: 768px) { 
+    .export-icons {
+        flex-wrap: nowrap !important; /* Prevent wrapping */
+        justify-content: start; /* Align buttons closer */
+        gap: 5px !important; /* Reduce spacing between icons */
+    }
+
+    .export-icons button {
+        width: auto; /* Maintain natural width */
+        padding: 5px 8px; /* Reduce button padding */
+        margin-right: 3px !important; /* Reduce right margin */
+    }
+
+    .export-icons form {
+        display: inline; /* Keep forms inline */
+        margin: 0; /* Remove extra margin */
+    }
+}
+
+
+
+
+
+
+  
+
+.pagination-controls {
+        margin-top: 10px;
+        margin-right: 20px;
+    }
+
+    .pagination {
+        justify-content: center;
+        font-size: 16px;
+        padding: 0;
+        gap:2px !important
+    }
+
+    .pagination .page-item {
+        border-radius: 5px;
+        margin: 0 2px;
+    }
+    
+.page-item a {
+    padding: 8px 10px !important;
+}
+    .pagination .page-link {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        color:#848484;
+        background-color:white ;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .page-item.active .page-link {
+        background-color: #666;
+        border-color: #666;
+        color: white;
+        padding: 4px 8px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+    }
+    .page-item i {
+        font-size: 18px;
+    }
+    
+   
+
+    .page-item.disabled .page-link {
+        color: #aaa;
+        pointer-events: none;
+        background-color: transparent;
+        border: 1px solid transparent;
+    }
+
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+    .page-item.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    .pagination .page-numberlink {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        color:white;
+        background-color: #848484;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .full-width-line {
+    border: 1px solid #ccc; /* Line color */
+    width: calc(100% + 40px); /* Expands beyond container padding */
+    margin: 10px -20px; /* Negative margin cancels out container padding */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.required {
+    color: red;
+}
+/* Remove column-wise borders */
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+table th, table td {
+    border: none; /* Removes the column-wise lines */
+}
+
+.modal-dialog {
+    max-width: 50%;  /* Adjust width as needed */
+    width: 50%;
+    margin: 5% auto;
+}
+
+.page-link:focus, .page-link:active {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+
+
+
+</style>
+<div class="container">
+    <div class="header d-flex justify-content-between align-items-center">
+        <h1>TPA Management</h1>
+        <button class="add-button btn btn-primary" onclick="openModal()" style="font-weight: bold;">+ Add TPA</button>
+    </div>
+    <hr class="full-width-line">
+
+    <div class="table-section mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-3" style="
+        padding: 10px;
+        background-color: #f8f9fa;
+        margin-bottom: 30px;
+        margin-top: 20px;
+        border-radius: 5px;
+        box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);height: 70px;">
+            <!-- Search Bar on the Left -->
+            <div class="search-bar" style="width: 40%;">
+                <input type="text" id="search" class="form-control" placeholder="Search..." onkeyup="filterTable()">
+            </div>
+        
+            <!-- Export Icons on the Right -->
+            <div class="export-icons d-flex align-items-center flex-wrap">
+                <!-- Export to PDF -->
+                <form method="get" action="{% url 'tpa_pdf' %}" style="display: inline;">
+                    <input type="hidden" name="type" value="{{ selected_type }}">
+                    <input type="hidden" name="page" value="{{ page_obj.number }}">
+                    <input type="hidden" name="sorted_data" id="sortedDataPdfInput" value="">
+                    <button class="btn btn-outline-danger me-2">
+                        <i class="fas fa-file-pdf" style="color: black;"></i>
+                    </button>
+                </form>
+                <!-- Export to Excel -->
+                <form method="get" action="{% url 'tpa_excel' %}" style="display: inline;">
+                    <input type="hidden" name="type" value="{{ selected_type }}">
+                    <input type="hidden" name="page" value="{{ page_obj.number }}">
+                    <input type="hidden" name="sorted_data" id="sortedDataExcelInput" value="">
+                    <button class="btn btn-outline-primary me-2">
+                        <i class="fas fa-file-excel" style="color: black;"></i>
+                    </button>
+                </form>
+                
+                
+                
+                <!-- Print -->
+                <button class="btn btn-outline-secondary" onclick="printItemStoreTable()">
+                    <i class="fas fa-print" style="color: black;"></i>
+                </button>
+            </div>
+            
+        </div>
+        
+        <div class="table-responsive" id="printtable">
+            <table id="tpa-table" class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th style=" background-color: #f4f4f4;">
+                            Name
+                            <button onclick="sortTable(0, 'sortButtonName')" id="sortButtonName" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconName" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button>
+                        </th>
+                        <th style=" background-color: #f4f4f4;">
+                            Code
+                            <button onclick="sortTable(1, 'sortButtonCode')" id="sortButtonCode" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconCode" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button>
+                        </th>
+                        <th style=" background-color: #f4f4f4;">
+                            Phone
+                            <button onclick="sortTable(2, 'sortButtonPhone')" id="sortButtonPhone" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconPhone" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button>
+                        </th>
+                        <th style=" background-color: #f4f4f4;">
+                            Address
+                            <button onclick="sortTable(3, 'sortButtonAddress')" id="sortButtonAddress" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconAddress" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button>
+                        </th>
+                        <th style=" background-color: #f4f4f4;">
+                            Contact Person Name
+                            <button onclick="sortTable(4, 'sortButtonContactName')" id="sortButtonContactName" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                <i id="sortIconContactName" class="bi bi-caret-down-fill" style="color: #a5a5a5;"></i>
+                            </button>
+                        </th>
+                        <th style=" background-color: #f4f4f4;">Contact Person Phone</th>
+                        <th style=" background-color: #f4f4f4;" class="no-print actions-column">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tpa in tpa_objects %}
+                    <tr>
+                        <td>{{ tpa.name }}</td>
+                        <td>{{ tpa.code }}</td>
+                        <td>{{ tpa.contact_no }}</td>
+                        <td style=" word-wrap: break-word; 
+                        overflow-wrap: break-word; 
+                        white-space: normal; /* Allows text to wrap */
+                        max-width: 200px;">{{ tpa.address }}</td>
+                        <td>{{ tpa.contact_person_name }}</td>
+                        <td>{{ tpa.contact_person_phone }}</td>
+                        <td style="display: flex; align-items: center;">
+                            <!-- Edit Button -->
+                            <a href="#" class="edit-btn" data-bs-toggle="modal" data-bs-target="#edit-tpa-modal"
+                                data-id="{{ tpa.id }}"
+                                data-name="{{ tpa.name }}"
+                                data-code="{{ tpa.code }}"
+                                data-contact="{{ tpa.contact_no }}"
+                                data-address="{{ tpa.address }}"
+                                data-contact-person-name="{{ tpa.contact_person_name }}"
+                                data-contact-person-phone="{{ tpa.contact_person_phone }}"
+                                style="text-decoration: none;">
+                                <i class="fa fa-edit text-primary" style="font-size: 1.0rem;"></i>
+                            </a>
+                        
+                            <!-- Delete Button -->
+                            <form method="post" action="{% url 'delete_tpa' tpa.id %}" style="margin: 0; display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="delete-btn btn" onclick="return confirm('Are you sure you want to delete this TPA?');" style="background: none; border: none; padding: 0;">
+                                    <i class="fa fa-trash-alt text-danger" style="font-size: 1.0rem;"></i>
+                                </button>
+                            </form>
+                        </td>
+                        
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No TPA records found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <nav aria-label="Page navigation" class="d-flex justify-content-end mt-3">
+            <ul class="pagination" style="border-radius: 5px; overflow: hidden;">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}" style="border-radius: 5px; overflow: hidden;background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                        <i class="bi bi-caret-left-fill"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" style="border-radius: 5px; overflow: hidden;background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                        <i class="bi bi-caret-left-fill"></i>
+                    </a>
+                </li>
+                {% endif %}
+
+                
+                
+
+                <!-- <li class="page-item active">
+                    <a class="page-numberlink" href="?page={{ num }}">{{ num }}</a>
+                </li> -->
+                <li class="page-item active">
+                    <a class="page-numberlink" href="?page={{ page_obj.number }}" style="border-radius: 5px; overflow: hidden;pointer-events: none;">{{ page_obj.number }}</a>
+                </li>
+                
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}" style="border-radius: 5px; overflow: hidden;background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                        <i class="bi bi-caret-right-fill"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <a class="page-link" href="#" style="border-radius: 5px; overflow: hidden;background-color: transparent; border: none; color: inherit; text-decoration: none;">
+                        <i class="bi bi-caret-right-fill"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+</div>
+
+
+<!-- add modal -->
+
+<!-- Modal -->
+<div id="add-modal" class="add-modal">
+    <div class="add-modal-content">
+        <div class="add-modal-header" style="background-color: #208cff;">
+            <span class="add-modal-close" onclick="closeModal()" style="font-size: 1.5rem;
+                            font-weight: bold;">&times;</span>
+            <h5 style="font-weight: bold;text-align: left;">Add TPA</h5>
+        </div>
+        <div class="add-modal-body">
+            <form id="add-tpa-form" method="post" action="{% url 'add_tpa' %}">
+                {% csrf_token %}
+            
+                <!-- Name, Code, Contact -->
+                <div class="add-row">
+                    <div class="add-field">
+                        <label for="add-name" style="font-weight: bold;color: black;">Name<span class="required">*</span></label>
+                        <input type="text" id="add-name" name="name" class="form-control" style="margin-top: 5px;" value="{{ tpa.name }}" required>
+                    </div>
+                    <div class="add-field">
+                        <label for="add-code" style="font-weight: bold;color: black;">Code<span class="required">*</span></label>
+                        <input type="text" id="add-code" name="code" style="margin-top: 5px;" class="form-control" required>
+                        <small id="code-error" class="add-error-message" style="color: red;"></small>
+
+                    </div>
+                    <div class="add-field">
+                        <label for="add-contact" style="font-weight: bold;color: black;">Contact No<span class="required">*</span></label>
+                        <input type="text" id="add-contact" name="contact_no" style="margin-top: 5px;" class="form-control" required>
+                        <small id="contact-error" class="add-error-message"></small>
+                    </div>
+                </div>
+                
+                <!-- Address -->
+                <div class="add-row">
+                    <div class="add-field-full" style="margin-left: 15px;margin-right: 15px;">
+                        <label for="add-address" style="font-weight: bold;color: black;">Address<span class="required">*</span></label>
+                        <textarea id="add-address" class="form-control" name="address" style="margin-top: 5px;" rows="2" required></textarea>
+                    </div>
+                </div>
+
+                <!-- Contact Person Name and Phone -->
+                <div class="add-row ">
+                    <div class="add-field">
+                        <label for="add-contact-person-name" style="font-weight: bold;color: black;">Contact Person Name<span class="required">*</span></label>
+                        <input type="text" id="add-contact-person-name" class="form-control" style="margin-top: 5px;" name="contact_person_name" required>
+                        <small id="name-error" class="add-error-message"></small>
+                    </div>
+                    <div class="add-field">
+                        <label for="add-contact-person-phone" style="font-weight: bold;color: black;">Contact Person Phone<span class="required">*</span></label>
+                        <input type="text" id="add-contact-person-phone" class="form-control" style="margin-top: 5px;" name="contact_person_phone" required>
+                        <small id="phone-error" class="add-error-message"></small>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="add-sub-row" style="padding: 20px;">
+                    <button type="submit" class="add-submit-button" ><i class="bi bi-check-circle-fill"></i>&nbsp;Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let nameInput = document.getElementById("add-contact-person-name");
+        let phoneInput = document.getElementById("add-contact-person-phone");
+        let contactInput = document.getElementById("add-contact");
+        let form = document.getElementById("add-tpa-form");
+        let nameErrorMessage = document.getElementById("name-error");
+        let phoneErrorMessage = document.getElementById("phone-error");
+        let contactErrorMessage = document.getElementById("contact-error");
+        let submitButton = form.querySelector(".add-submit-button");
+
+        // Function to validate name (only alphabets allowed)
+        function validateName(name) {
+            const regex = /^[A-Za-z\s]+$/;
+            if (name.length > 0 && !regex.test(name)) { 
+                nameErrorMessage.textContent = "Only alphabets are allowed!";
+                return false;
+            } else {
+                nameErrorMessage.textContent = "";
+                return true;
+            }
+        }
+
+        // Function to validate phone number (only numbers allowed)
+        function validatePhone(phone) {
+            if (phone.length > 0 && phone.length !== 10) {
+                phoneErrorMessage.textContent = "Phone number must be exactly 10 digits!";
+                return false;
+            } else {
+                phoneErrorMessage.textContent = "";
+                return true;
+            }
+        }
+
+        // Function to validate contact number
+        function validateContact(phone) {
+            if (phone.length > 0 && phone.length !== 10) {
+                contactErrorMessage.textContent = "Phone number must be exactly 10 digits!";
+                return false;
+            } else {
+                contactErrorMessage.textContent = "";
+                return true;
+            }
+        }
+        nameInput.addEventListener("keypress", function (e) {
+            if (!/[A-Za-z\s]/.test(e.key)) {
+                e.preventDefault();  // Block non-alphabet input
+                nameErrorMessage.textContent = "Only alphabets are allowed!";
+            } else {
+                nameErrorMessage.textContent = "";
+            }
+        });
+
+        // Prevent alphabet input in phone field
+        phoneInput.addEventListener("keypress", function (e) {
+            if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();  // Block non-numeric input
+                phoneErrorMessage.textContent = "Only numbers are allowed!";
+            } else {
+                phoneErrorMessage.textContent = "";
+            }
+        });
+
+        // Prevent alphabet input in contact field
+        contactInput.addEventListener("keypress", function (e) {
+            if (!/[0-9]/.test(e.key)) {
+                e.preventDefault();  // Block non-numeric input
+                contactErrorMessage.textContent = "Only numbers are allowed!";
+            } else {
+                contactErrorMessage.textContent = "";
+            }
+        });
+
+        // Prevent spaces in phone and contact fields
+        phoneInput.addEventListener("input", function () {
+            phoneInput.value = phoneInput.value.replace(/\D/g, ""); // Remove non-numeric characters
+            validatePhone(phoneInput.value.trim());
+        });
+
+        contactInput.addEventListener("input", function () {
+            contactInput.value = contactInput.value.replace(/\D/g, ""); // Remove non-numeric characters
+            validateContact(contactInput.value.trim());
+        });
+
+        // Prevent form submission if validation fails
+        form.addEventListener("submit", function (event) {
+            let isNameValid = validateName(nameInput.value.trim());
+            let isPhoneValid = validatePhone(phoneInput.value.trim());
+            let isContactValid = validateContact(contactInput.value.trim());
+
+            if (!isNameValid || !isPhoneValid || !isContactValid) {
+                event.preventDefault(); // Prevent form submission if validation fails
+                console.log("❌ Form submission blocked due to validation errors.");
+            }
+        });
+
+        // Disable submit button initially
+        submitButton.disabled = true;
+
+        // Enable submit button only if all fields are valid
+        form.addEventListener("input", function () {
+            let isNameValid = validateName(nameInput.value.trim());
+            let isPhoneValid = validatePhone(phoneInput.value.trim());
+            let isContactValid = validateContact(contactInput.value.trim());
+
+            submitButton.disabled = !(isNameValid && isPhoneValid && isContactValid);
+        });
+    });
+</script>
+
+
+
+<!-- Modal Template -->
+
+<!-- edit modal -->
+<!-- Modal -->
+
+<div class="modal fade" id="edit-tpa-modal" tabindex="-1" aria-labelledby="edit-tpa-modalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" > 
+            <!-- bg-primary -->
+            <div class="modal-header text-white" style="background-color: #208cff;">
+                <h5 class="modal-title" id="edit-tpa-modalLabel" style="font-weight: bold">Edit TPA</h5>
+                <span class="add-modal-close" onclick="closeEditModal()" data-bs-dismiss="modal" style="font-size: 1.5rem;
+                            font-weight: bold;">&times;</span>
+
+        
+    
+            </div>
+            <div class="modal-body">
+                <!-- Form to edit TPA details -->
+                <form method="post" action="{% url 'edit_tpa' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" id="edit-tpa-id">
+                
+                    <!-- Name, Code, Contact in one row -->
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label for="edit-tpa-name" class="form-label" style="font-weight: bold;color: black;">Name<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="edit-tpa-name" name="name" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit-tpa-code" class="form-label" style="font-weight: bold;color: black;">Code<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="edit-tpa-code" name="code" required>
+                            <small id="edit-code-error" class="text-danger"></small>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="edit-tpa-contact" class="form-label" style="font-weight: bold;color: black;">Contact No<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="edit-tpa-contact" name="contact" required>
+                            <small id="edit-contact-error" class="text-danger"></small>
+                        </div>
+                    </div>
+                
+                    <!-- Address in full width -->
+                    <div class="mb-3" style="margin-top: -20px;">
+                        <label for="edit-tpa-address" class="form-label" style="font-weight: bold;color: black;">Address<span class="required">*</span></label>
+                        <textarea class="form-control" id="edit-tpa-address" name="address" style="height: 60px;" required></textarea>
+                    </div>
+                
+                    <!-- Contact Person Name & Contact Person Phone in one row -->
+                    <div class="row mb-3">
+                        <div class="col-md-6 contact-name-col">
+                            <label for="edit-tpa-contact-person-name" class="form-label" style="font-weight: bold;color: black;">Contact Person Name<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="edit-tpa-contact-person-name" name="contact_person_name">
+                            <small id="edit-name-error" class="text-danger"></small>
+                        </div>
+                        <div class="col-md-6 contact-phone-col">
+                            <label for="edit-tpa-contact-person-phone" class="form-label" style="font-weight: bold;color: black;">Contact Person Phone<span class="required">*</span></label>
+                            <input type="text" class="form-control" id="edit-tpa-contact-person-phone" name="contact_person_phone">
+                            <small id="edit-phone-error" class="text-danger"></small>
+                        </div>
+                    </div>
+                
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" id="edit-submit-btn" class="btn btn-primary d-flex align-items-center" style="background-color: #007bff; color: white;">
+                            <i class="bi bi-check-circle-fill me-2"></i> Save Changes
+                        </button>
+                    </div>
+                    
+                </form>
+                
+            </div>
+        </div>
+    </div>
+</div>
+<!-- <script>
+    function closeEditModal() {
+        var modal = document.getElementById("edit-tpa-modal");
+        var bootstrapModal = bootstrap.Modal.getInstance(modal); // Get the Bootstrap modal instance
+        
+        if (bootstrapModal) {
+            bootstrapModal.hide(); // Hide the modal
+        }
+
+        // Remove the backdrop manually if it still remains
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+            backdrop.remove();
+        });
+
+        // Remove 'modal-open' class from body to prevent background from staying dark
+        document.body.classList.remove('modal-open');
+    }
+</script> -->
+
+
+
+<script>
+
+function sortTable(columnIndex, buttonId) {
+    const table = document.getElementById("tpa-table");
+    const tbody = table.getElementsByTagName("tbody")[0];
+
+    if (!tbody) {
+        console.error("❌ No <tbody> found!");
+        return;
+    }
+    console.log("✅ <tbody> found:", tbody);
+
+    const rows = Array.from(tbody.rows);
+    const sortButton = document.getElementById(buttonId);
+    const sortIcon = document.getElementById(buttonId.replace("sortButton", "sortIcon"));
+    const sortDirection = sortButton.getAttribute("data-sort");
+    const isAscending = sortDirection === "asc";
+
+    rows.sort((a, b) => {
+        const valueA = a.cells[columnIndex].innerText.toLowerCase();
+        const valueB = b.cells[columnIndex].innerText.toLowerCase();
+
+        if (valueA < valueB) return isAscending ? -1 : 1;
+        if (valueA > valueB) return isAscending ? 1 : -1;
+        return 0;
+    });
+
+    tbody.innerHTML = "";
+    rows.forEach(row => tbody.appendChild(row));
+
+    // Toggle sort direction
+    sortButton.setAttribute("data-sort", isAscending ? "desc" : "asc");
+
+    // Update icon direction
+    sortIcon.className = isAscending ? "bi bi-caret-up-fill" : "bi bi-caret-down-fill";
+
+    console.log(`🔄 Sorted column ${columnIndex} in ${isAscending ? "ascending" : "descending"} order`);
+     // Extract sorted data and store it in a hidden input
+     const sortedData = rows.map(row => 
+            Array.from(row.cells).map(cell => cell.innerText.trim()).join(",")
+        ).join("||"); // Use "|" as a row separator
+
+        document.getElementById("sortedDataPdfInput").value = sortedData;
+        document.getElementById("sortedDataExcelInput").value = sortedData;
+}
+
+
+
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let codeInput = document.getElementById("edit-tpa-code");
+        let errorMessage = document.getElementById("edit-code-error");
+        let submitButton = document.getElementById("edit-submit-btn");
+    
+        if (!codeInput || !errorMessage || !submitButton) {
+            console.error("❌ Missing form elements!"); // Debugging log
+            return;
+        }
+    
+        codeInput.addEventListener("input", function () {
+            let code = codeInput.value.trim();
+    
+            if (code.length === 0) {
+                errorMessage.textContent = ""; // Clear error when empty
+                submitButton.disabled = false; // Enable button if empty
+                return;
+            }
+    
+            console.log("📤 Checking code:", code);  // Debugging log
+    
+            fetch("{% url 'check_edit_code' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams({ code: code }) // Send as form data
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("🔄 Processed JSON:", data);  // Debugging log
+    
+                if (data.exists) {
+                    console.log("⚠ Code already exists! Form disabled.");
+                    errorMessage.textContent = "Code already exists!";
+                    submitButton.disabled = true; // Disable submit button
+                } else {
+                    console.log("✅ Code is unique. Form enabled.");
+                    errorMessage.textContent = "";
+                    submitButton.disabled = false; // Enable submit button
+                }
+            })
+            .catch(error => {
+                console.error("❌ Error during fetch:", error);
+            });
+        });
+    });
+    </script>
+
+    
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let nameInput = document.getElementById("edit-tpa-contact-person-name");
+        let errorName = document.getElementById("edit-name-error");
+        let submitButton = document.getElementById("edit-submit-btn");
+
+        nameInput.addEventListener("input", function () {
+            let name = nameInput.value;
+
+            // If input contains numbers, show error and remove them
+            if (/[0-9]/.test(name)) {
+                errorName.textContent = "Only alphabets are allowed!";
+                nameInput.value = name.replace(/[0-9]/g, ""); // Remove numbers
+            } else {
+                errorName.textContent = ""; // Clear error if input is valid
+            }
+
+            checkFormValidity();
+        });
+
+        function checkFormValidity() {
+            submitButton.disabled = nameInput.value.trim() === "";
+        }
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let phoneInput = document.getElementById("edit-tpa-contact-person-phone");
+        let contactInput = document.getElementById("edit-tpa-contact");
+        let errorPhone = document.getElementById("edit-phone-error");
+        let errorContact = document.getElementById("edit-contact-error");
+        let submitButton = document.getElementById("edit-submit-btn");
+
+        // Function to validate phone/contact number
+        function validateNumber(inputField, errorField) {
+            let value = inputField.value;
+
+            // Check if input contains anything other than numbers
+            if (/[^0-9]/.test(value)) {
+                errorField.textContent = "Only numbers are allowed!";
+                inputField.value = value.replace(/\D/g, ""); // Remove non-numeric characters
+            } 
+            // Check for 10-digit length
+            else if (value.length > 0 && value.length !== 10) {
+                errorField.textContent = "Enter a valid 10-digit phone number!";
+            } 
+            // Valid input
+            else {
+                errorField.textContent = "";
+            }
+
+            checkFormValidity(); // Check if both fields are valid before enabling submit button
+        }
+
+        // Check if both fields are valid before enabling the submit button
+        function checkFormValidity() {
+            if (phoneInput.value.length === 10 && contactInput.value.length === 10) {
+                submitButton.disabled = false;
+            } else {
+                submitButton.disabled = true;
+            }
+        }
+
+        // Event listeners for validation
+        phoneInput.addEventListener("input", function () {
+            validateNumber(phoneInput, errorPhone);
+        });
+
+        contactInput.addEventListener("input", function () {
+            validateNumber(contactInput, errorContact);
+        });
+    });
+</script>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let codeInput = document.getElementById("add-code");
+        let errorMessage = document.getElementById("code-error");
+        let form = document.querySelector("form"); // Assuming the form is the parent element
+        let submitButton = document.querySelector(".add-submit-button"); // Your submit button
+
+        if (!codeInput) {
+            console.error("❌ Input with ID 'add-code' not found!");
+            return;
+        }
+
+        codeInput.addEventListener("input", function () {
+            let code = codeInput.value.trim();
+
+            if (code.length === 0) {
+                errorMessage.textContent = ""; // Clear error when empty
+                return;
+            }
+
+            console.log("📤 Checking code:", code);  // Debugging log
+
+            fetch("{% url 'check_code' %}", {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/x-www-form-urlencoded",
+                },
+                body: new URLSearchParams({ code: code }) // Send as form data
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log("🔄 Processed JSON:", data);  // Debugging log
+
+                if (data.exists) {
+                    console.log("⚠ Code already exists!");
+                    errorMessage.textContent = "Code already exists!";
+                    submitButton.disabled = true; // Disable submit button
+                } else {
+                    console.log("✅ Code is unique.");
+                    errorMessage.textContent = "";
+                    submitButton.disabled = false; // Enable submit button
+                }
+            })
+            .catch(error => {
+                console.error("❌ Error during fetch:", error);
+            });
+        });
+
+        form.addEventListener("submit", function (event) {
+            if (errorMessage.textContent) {
+                event.preventDefault(); // Prevent form submission if there's an error message
+                console.log("❌ Form submission blocked due to error.");
+            }
+        });
+    });
+</script>
+
+
+    
+<script>
+    // Get all edit buttons
+    const editButtons = document.querySelectorAll('.edit-btn');
+
+    // Add event listener for each button
+    editButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            // Get data attributes from the clicked button
+            const id = this.getAttribute('data-id');
+            const name = this.getAttribute('data-name');
+            const code = this.getAttribute('data-code');
+            const contact = this.getAttribute('data-contact');
+            const address = this.getAttribute('data-address');
+            const contactPersonName = this.getAttribute('data-contact-person-name');
+            const contactPersonPhone = this.getAttribute('data-contact-person-phone');
+
+            // Set the values in the modal fields
+            document.getElementById('edit-tpa-id').value = id;
+            document.getElementById('edit-tpa-name').value = name;
+            document.getElementById('edit-tpa-code').value = code;
+            document.getElementById('edit-tpa-contact').value = contact;
+            document.getElementById('edit-tpa-address').value = address;
+            document.getElementById('edit-tpa-contact-person-name').value = contactPersonName;
+            document.getElementById('edit-tpa-contact-person-phone').value = contactPersonPhone;
+        });
+    });
+</script>
+
+
+
+ <script>
+
+    
+
+function closeEditModal() {
+    document.getElementById("edit-tpa-modal").style.display = "none";
+    let nameErrorMessage = document.getElementById("edit-name-error");
+        let phoneErrorMessage = document.getElementById("edit-phone-error");
+        let contactErrorMessage = document.getElementById("edit-contact-error");
+        let codeErrorMessage = document.getElementById("edit-code-error");
+        nameErrorMessage.textContent = "";
+        phoneErrorMessage.textContent = "";
+        contactErrorMessage.textContent = "";
+        codeErrorMessage.textContent = "";
+}
+
+document.getElementById("edit-tpa-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const contactPersonName = document.getElementById("edit-contact-person-name").value.trim();
+    const contactPersonPhone = document.getElementById("edit-contact-person-phone").value.trim();
+
+    let isValid = true;
+
+    // Validate Contact Person Name (only alphabets)
+    if (!/^[A-Za-z\s]+$/.test(contactPersonName)) {
+        alert("Contact Person Name must contain only alphabets.");
+        isValid = false;
+    }
+
+    // Validate Contact Person Phone (exactly 10 digits)
+    if (!/^\d{10}$/.test(contactPersonPhone)) {
+        alert("Contact Person Phone must be exactly 10 digits.");
+        isValid = false;
+    }
+
+    if (isValid) {
+        // Proceed with the form submission
+        const tpaId = this.dataset.tpaId;
+        const formData = {
+            name: document.getElementById("edit-name").value,
+            code: document.getElementById("edit-code").value,
+            contact_no: document.getElementById("edit-contact").value,
+            address: document.getElementById("edit-address").value,
+            contact_person_name: contactPersonName,
+            contact_person_phone: contactPersonPhone,
+        };
+
+        fetch(`/update-tpa/${tpaId}/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}", // Replace with actual CSRF token
+            },
+            body: JSON.stringify(formData),
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                alert(data.message || "TPA updated successfully!");
+                closeEditModal();
+                // Optionally refresh or update the table row
+            })
+            .catch((error) => {
+                console.error("Error updating TPA:", error);
+            });
+    }
+});
+
+
+</script>
+
+
+
+
+
+<!-- search -->
+<script>
+    function filterTable() {
+        const searchInput = document.getElementById("search").value.toLowerCase();
+        const table = document.getElementById("tpa-table");
+        const rows = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < rows.length; i++) {
+            const cells = rows[i].getElementsByTagName("td");
+            let match = false;
+
+            for (let j = 0; j < cells.length - 1; j++) { // Exclude the actions column
+                if (cells[j] && cells[j].innerText.toLowerCase().includes(searchInput)) {
+                    match = true;
+                    break;
+                }
+            }
+            rows[i].style.display = match ? "" : "none";
+        }
+    }
+</script>
+
+
+
+<!-- add modal -->
+<script>
+    // Open Modal
+    function openModal() {
+        document.getElementById("add-modal").style.display = "block";
+    }
+
+    // Close Modal
+    function closeModal() {
+        document.getElementById("add-tpa-form").reset(); 
+        let nameErrorMessage = document.getElementById("name-error");
+        let phoneErrorMessage = document.getElementById("phone-error");
+        let codeErrorMessage = document.getElementById("code-error");
+        let contactErrorMessage = document.getElementById("contact-error");
+        nameErrorMessage.textContent = "";
+        phoneErrorMessage.textContent = "";
+        codeErrorMessage.textContent = "";
+        contactErrorMessage.textContent = "";
+        document.getElementById("add-modal").style.display = "none";
+    }
+</script>
+
+   <!-- Validate Contact Person Name when typing
+document.getElementById("add-contact-person-name").addEventListener("input", function () {
+    const nameRegex = /^[A-Za-z\s]+$/;
+    const nameError = document.getElementById("name-error");
+
+    if (this.value.length > 0 && !nameRegex.test(this.value)) {
+        nameError.textContent = "Only alphabets are allowed.";
+    } else {
+        nameError.textContent = "";
+    }
+});
+
+// Validate Contact Person Phone when typing
+document.getElementById("add-contact-person-phone").addEventListener("input", function () {
+    const phoneRegex = /^\d{10}$/;
+    const phoneError = document.getElementById("phone-error");
+
+    // Remove non-digit characters
+    this.value = this.value.replace(/\D/g, "");
+
+    if (this.value.length > 0 && this.value.length !== 10) {
+        phoneError.textContent = "Phone must be exactly 10 digits.";
+    } else {
+        phoneError.textContent = "";
+    }
+});
+
+// Validate on form submission
+document.getElementById("add-tpa-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    let isValid = true;
+
+    // Validate Contact Person Name
+    const nameInput = document.getElementById("add-contact-person-name");
+    const nameError = document.getElementById("name-error");
+    const nameRegex = /^[A-Za-z\s]+$/;
+
+    if (nameInput.value.length > 0 && !nameRegex.test(nameInput.value)) {
+        nameError.textContent = "Only alphabets are allowed.";
+        isValid = false;
+    } else {
+        nameError.textContent = "";
+    }
+
+    // Validate Contact Person Phone
+    const phoneInput = document.getElementById("add-contact-person-phone");
+    const phoneError = document.getElementById("phone-error");
+
+    if (phoneInput.value.length > 0 && phoneInput.value.length !== 10) {
+        phoneError.textContent = "Phone must be exactly 10 digits.";
+        isValid = false;
+    } else {
+        phoneError.textContent = "";
+    }
+
+    // Submit if valid
+    if (isValid) {
+        alert("TPA saved successfully!");
+        this.submit();
+        closeModal();
+    }
+});
+
+ -->
+
+
+
+
+
+<script>
+    function printTable() {
+    // Get the content of the table
+    var printContents = document.getElementById('print-section').innerHTML;
+
+    // Open a new window for printing
+    var printWindow = window.open('', '', 'height=600, width=800');
+
+    // Write the table content in the new window
+    printWindow.document.write('<html><head><title>Print Calendar</title>');
+    
+    printWindow.document.write('<style>');
+    printWindow.document.write(`
+    body{
+    font-size: 16px; /* Increased base font size */
+            line-height: 1.6;
+    }
+        table {
+            width: 99% !important; 
+            
+             
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 18px; 
+             word-wrap: break-word;
+    white-space: normal;
+    
+    overflow-wrap: break-word;
+             
+        }
+            h3 {
+                text-align: center;
+                font-size: 26px;
+                font-weight: bold;
+                margin-bottom: 20px;
+            }
+        table, th, td {
+            border: 1px solid black !important;
+            padding: 10px;
+        }
+        th, td {
+            padding: 5px;
+            text-align: left;
+             
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+         
+        .no-print, 
+    .actions-column {
+        display: none !important;
+    }
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+                table{
+                width: 93% !important;
+                }
+                td:nth-child(4) {  /* Target Address column (adjust index if needed) */
+        display: block;
+        max-width: 150px; /* Adjust width as per need */
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+        line-height: 1.2; /* Reduce line height for compact look */
+    }
+            .no-print, 
+    .actions-column {
+        display: none !important;
+    }
+        }
+    `);
+    printWindow.document.write('</style></head><body>');
+    printWindow.document.write('<h3>TPA Management List</h3>');
+    printWindow.document.write(printContents);
+    printWindow.document.write('</body></html>');
+
+    // Close the document to finish loading the content
+    printWindow.document.close();
+
+    // Trigger the print dialog
+    printWindow.print();
+}
+</script>
+
+<script>
+    
+   
+    function printItemStoreTable() {
+        const originalTable = document.getElementById("tpa-table");
+        const printTable = document.createElement("table");
+        printTable.style.borderCollapse = "collapse";
+        printTable.style.width = "100%";
+        
+        printTable.innerHTML = `
+            <thead>
+                <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Name</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Code</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Phone</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Address</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Contact Person Name</th>
+                    <th style="text-align: left; padding: 10px; font-size: 20px;">Contact Person Phone</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                    .map(row => {
+                        const cells = row.querySelectorAll("td");
+                        if (cells.length > 1) {
+                            return `<tr style="border: 1px solid #ddd;">
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[0].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[1].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[2].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[3].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[4].innerText.trim()}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd; font-size: 20px;">${cells[5].innerText.trim()}</td>
+                            </tr>`;
+                        } else if (row.classList.contains("no-records")) {
+                            return `<tr style="border: 1px solid #ddd;">
+                                <td colspan="2" style="text-align: center; padding: 12px; font-size: 20px; color: #555; background-color: #f9f9f9;">
+                                    ${cells[0].innerText.trim()}
+                                </td>
+                            </tr>`;
+                        }
+                        return '';
+                    })
+                    .join("")}
+            </tbody>
+        `;
+        
+        const printWindow = window.open('', '', 'height=600,width=900');
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>TPA Management List</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { border: 1px solid #ddd; padding: 10px; font-size: 20px; } /* Increased font size */
+                        th { background-color: #f2f2f2; text-align: left; }
+                        tr:nth-child(even) { background-color: #f9f9f9; }
+                          @media print and (max-width: 768px) {
+                        table {
+                            width: 90% !important;
+                            margin-right: 5% !important;
+                            font-size: 16px;
+                        }
+                        td, th {
+                            padding: 6px;
+                        }
+                    }
+                    </style>
+                </head>
+                <body>
+                    <h1 style="text-align: center; ">TPA Management List</h1>
+                    ${printTable.outerHTML}
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.print();
+    }
+    
+    
+        
+    </script>
+{% endblock content %}

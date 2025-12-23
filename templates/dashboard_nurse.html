@@ -1,0 +1,1361 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel='stylesheet' href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&display=swap">
+    <link rel='stylesheet' href='https://unpkg.com/boxicons@2.0.7/css/boxicons.min.css'>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src="https://kit.fontawesome.com/ba8fe04b0c.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="https://kit.fontawesome.com/ba8fe04b0c.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+    <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.12.9/dist/umd/popper.min.js" integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/js/bootstrap.min.js" integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.30/jspdf.plugin.autotable.min.js"></script> -->
+
+   <style>:root {
+        --body-bg: #fafafb;
+        --box-bg: #ffffff;
+        --main-color: #178066;
+        --text-color: #455560;
+        --text-second-color: #72849ab3;
+        --border-color: #e9e9e9;
+        --menu-item-active-bg: rgba(62, 121, 247, 0.1);
+        --box-border-radius: 15px;
+        --sidebar-size: 250px;
+        --sidebar-logo-img-size: 45px;
+        --sidebar-logo-size: 80px;
+        --profile-image-size: 45px;
+        --main-header-height: 80px;
+        --shadow: 0 1px 4px -1px rgb(0 0 0 / 15%);
+        --darkmode-toggle-size: 20px;
+    }
+    
+    .dark {
+        --body-bg: #1a191f;
+        --box-bg: #1a191f;
+        --border-color: #222028;
+        --text-color: #b9b9b9;
+    }
+    
+    * {
+        padding: 0;
+        margin: 0;
+        box-sizing: border-box;
+    }
+    
+    body {
+        font-family: "Roboto", sans-serif;
+        background-color: var(--body-bg);
+        color: var(--text-color);
+        position: relative;
+    }
+    
+    a {
+        text-decoration: none;
+        color: unset;
+        display: inline-block;
+    }
+    
+    .sidebar {
+        background-color: var(--box-bg);
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: var(--sidebar-size);
+        height: 100vh;
+        box-shadow: var(--shadow);
+        overflow-y: auto;
+    }
+    
+    .dark .sidebar {
+        border-right: 2px solid var(--border-color);
+    }
+    
+    .sidebar-logo {
+        height: var(--sidebar-logo-size);
+        position: relative;
+        padding: 10px 5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .sidebar-logo img {
+        height: var(--sidebar-logo-img-size);
+        max-width: 100%;
+    }
+    
+    .sidebar-close {
+        display: none;
+    }
+    
+    .sidebar-user {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px;
+    }
+    
+    .sidebar-user-info {
+        display: flex;
+        align-items: center;
+    }
+    
+    .sidebar-user-name {
+        margin-left: 10px;
+        font-size: 1.25rem;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+    
+    .profile-image {
+        width: var(--profile-image-size);
+        height: var(--profile-image-size);
+        border-radius: 10px;
+    }
+    
+    .btn {
+        background-color: transparent;
+        border: none;
+        outline: none;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        color: var(--main-color);
+        padding: 0.5rem;
+        border-radius: 0.25rem;
+    }
+    
+    .btn i {
+        font-size: 1.25rem;
+    }
+    
+    .btn-outline {
+        border: 2px solid var(--main-color);
+        transition: background-color 0.2s ease-in-out;
+    }
+    
+    .btn-outline:hover {
+        background-color: var(--main-color);
+        color: #fff;
+    }
+    
+    .sidebar-menu {
+        padding: 10px 0;
+        list-style-type: none;
+    }
+    
+    .sidebar-menu > li > a {
+        width: 100%;
+        padding: 15px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        font-size: 1rem;
+        font-weight: 600;
+        text-transform: capitalize;
+        transition: color 0.2s ease-in-out;
+    }
+    
+    .sidebar-menu > li > a.active {
+        background-color: var(--menu-item-active-bg);
+        color: var(--main-color);
+        border-right: 4px solid var(--main-color);
+    }
+    
+    .sidebar-menu > li > a:hover {
+        color: var(--main-color);
+    }
+    
+    .sidebar-menu > li > a > i {
+        font-size: 1.5rem;
+        margin-right: 10px;
+    }
+    
+    .sidebar-menu-dropdown {
+        position: relative;
+    }
+    
+    .sidebar-menu-dropdown .dropdown-icon {
+        position: absolute;
+        right: 15px;
+    }
+    
+    .dropdown-icon {
+        --size: 15px;
+        --color: var(--text-color);
+        height: var(--size);
+        width: var(--size);
+        position: relative;
+        cursor: pointer;
+    }
+    
+    .dropdown-icon::after,
+    .dropdown-icon::before {
+        --height: 2px;
+        content: "";
+        width: 50%;
+        height: var(--height);
+        border-radius: 2.5px;
+        position: absolute;
+        top: calc(50% - var(--height) / 2);
+        background-color: var(--color);
+        transition: transform 0.3s ease;
+    }
+    
+    .dropdown-icon::before {
+        left: calc(50% - var(--height) / 3);
+        transform-origin: center left;
+        transform: rotate(-45deg);
+    }
+    
+    .dropdown-icon::after {
+        right: calc(50% - var(--height) / 3);
+        transform-origin: right;
+        transform: rotate(45deg);
+    }
+    
+    .dropdown-icon.active::before {
+        transform: rotate(45deg);
+    }
+    
+    .dropdown-icon.active::after {
+        transform: rotate(-45deg);
+    }
+    
+    .sidebar-menu > li > a:hover > .dropdown-icon {
+        --color: var(--main-color);
+    }
+    
+    .sidebar-menu-dropdown-content {
+        padding: 0;
+        height: 0;
+        overflow: hidden;
+        transition: height 0.25s ease-in-out;
+    }
+    
+    .sidebar-menu-dropdown-content > li > a {
+        padding-left: 50px;
+    }
+    
+    .darkmode-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    
+    .darkmode-switch {
+        --height: var(--darkmode-toggle-size);
+        --width: calc(var(--height) * 2);
+        height: var(--height);
+        width: var(--width);
+        border-radius: calc(var(--height) / 2);
+        background-color: #f5f6fa;
+        position: relative;
+    }
+    
+    .darkmode-switch::before {
+        content: "";
+        --height: 20px;
+        --main-color: #0652dd;
+        width: var(--height);
+        height: var(--height);
+        position: absolute;
+        left: 0;
+        border-radius: 50%;
+        background-color: var(--main-color);
+        transition: left 0.3s ease-in-out;
+    }
+    
+    .darkmode-switch.active::before {
+        left: 50%;
+    }
+    
+    .main {
+        padding-left: var(--sidebar-size);
+    }
+    
+    .main-header {
+        height: var(--main-header-height);
+        display: flex;
+        align-items: center;
+        padding: 20px;
+        background-color: var(--box-bg);
+        box-shadow: var(--shadow);
+    }
+    
+    .dark .main-header {
+        border-bottom: 2px solid var(--border-color);
+    }
+    
+    .mobile-toggle {
+        display: none;
+    }
+    
+    .main-title {
+        text-transform: capitalize;
+        font-size: 1.5rem;
+    }
+    
+    .main-content {
+        padding: 20px;
+    }
+    
+    .box {
+        background-color: var(--box-bg);
+        padding: 20px;
+        border: 0.5px solid var(--border-color);
+        border-radius: var(--box-border-radius);
+    }
+    
+    .box-hover:hover {
+        border-color: var(--main-color);
+    }
+    
+    .counter-title {
+        margin-bottom: 20px;
+        text-transform: capitalize;
+    }
+    
+    .counter-info {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    
+    .counter-info i {
+        color: var(--main-color);
+    }
+    
+    .box-header {
+        text-transform: capitalize;
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+    
+    .box-body {
+        padding: 20px 0;
+    }
+    
+    
+    
+    .text-second {
+        color: var(--text-second-color);
+    }
+    
+    .item-sale-info {
+        text-align: right;
+    }
+    
+    .f-height {
+        height: 100%;
+    }
+    
+    /* Sidebar styles for mobile view */
+@media (max-width: 768px) {
+    .sidebar {
+        width: 100%;
+        position: fixed;
+        top: 0;
+        left: -100%;
+        height: 100vh;
+        transition: all 0.3s ease;
+        z-index: 9999;
+    }
+    .sidebar.active {
+        left: 0;
+    }
+    .overlay.active {
+        display: block;
+    }
+}
+
+    @media only screen and (max-width: 900px) {
+        .sidebar {
+            transition: transform 0.3s ease-in-out;
+            max-width: 100%;
+            z-index: 99;
+            transform: translateX(-100%);
+        }
+    
+        .sidebar.active {
+            transform: translateX(0);
+        }
+    
+        .main {
+            padding-left: 0;
+        }
+    
+        .mobile-toggle,
+        .sidebar-close {
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            margin-right: 30px;
+            cursor: pointer;
+        }
+    
+        .sidebar-close {
+            position: absolute;
+            right: -15px;
+        }
+    }
+    
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -15px;
+    }
+    
+    [class*="col-"] {
+        padding: 0 15px;
+        margin-bottom: 20px;
+    }
+    
+    .col-1 {
+        width: 8.33%;
+    }
+    
+    .col-2 {
+        width: 16.66%;
+    }
+    
+    .col-3 {
+        width: 25%;
+    }
+    
+    .col-4 {
+        width: 33.33%;
+    }
+    
+    .col-5 {
+        width: 41.66%;
+    }
+    
+    .col-6 {
+        width: 50%;
+    }
+    
+    .col-7 {
+        width: 58.33%;
+    }
+    
+    .col-8 {
+        width: 66.66%;
+    }
+    
+    .col-9 {
+        width: 75%;
+    }
+    
+    .col-10 {
+        width: 83.33%;
+    }
+    
+    .col-11 {
+        width: 91.66%;
+    }
+    
+    .col-12 {
+        width: 100%;
+    }
+    
+    /* MEDIUM SCREEN */
+    @media only screen and (max-width: 850px) {
+        .col-md-1 {
+            width: 8.33%;
+        }
+    
+        .col-md-2 {
+            width: 16.66%;
+        }
+    
+        .col-md-3 {
+            width: 25%;
+        }
+    
+        .col-md-4 {
+            width: 33.33%;
+        }
+    
+        .col-md-5 {
+            width: 41.66%;
+        }
+    
+        .col-md-6 {
+            width: 50%;
+        }
+    
+        .col-md-7 {
+            width: 58.33%;
+        }
+    
+        .col-md-8 {
+            width: 66.66%;
+        }
+    
+        .col-md-9 {
+            width: 75%;
+        }
+    
+        .col-md-10 {
+            width: 83.33%;
+        }
+    
+        .col-md-11 {
+            width: 91.66%;
+        }
+    
+        .col-md-12 {
+            width: 100%;
+        }
+    }
+    
+    /* SMALL SCREEN */
+    @media only screen and (max-width: 650px) {
+        .col-sm-1 {
+            width: 8.33%;
+        }
+    
+        .col-sm-2 {
+            width: 16.66%;
+        }
+    
+        .col-sm-3 {
+            width: 25%;
+        }
+    
+        .col-sm-4 {
+            width: 33.33%;
+        }
+    
+        .col-sm-5 {
+            width: 41.66%;
+        }
+    
+        .col-sm-6 {
+            width: 50%;
+        }
+    
+        .col-sm-7 {
+            width: 58.33%;
+        }
+    
+        .col-sm-8 {
+            width: 66.66%;
+        }
+    
+        .col-sm-9 {
+            width: 75%;
+        }
+    
+        .col-sm-10 {
+            width: 83.33%;
+        }
+    
+        .col-sm-11 {
+            width: 91.66%;
+        }
+    
+        .col-sm-12 {
+            width: 100%;
+        }
+    }
+    .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+/* Base Styling */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.main-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Ensures items are spread across the header */
+    padding: 10px 20px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid #ddd;
+}
+
+.main-title {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Notification Dropdown */
+.notification-dropdown {
+    position: relative;
+    margin-left: auto; /* Pushes the notification to the right end */
+}
+
+.notification-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+}
+
+.notification-btn i {
+    font-size: 24px;
+    color: #333;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 40px;
+    background-color: white;
+    border: 1px solid #ccc;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 10;
+    min-width: 200px;
+}
+
+.dropdown-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dropdown-menu li {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.dropdown-menu li:last-child {
+    border-bottom: none;
+}
+
+.dropdown-menu li a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+    width: 100%;
+}
+
+.dropdown-menu li:hover {
+    background-color: #f5f5f5;
+}
+
+.notification-dropdown:hover .dropdown-menu {
+    display: block;
+}
+
+/* Responsive Adjustments */
+@media screen and (max-width: 768px) {
+    .main-header {
+        flex-wrap: wrap;
+    }
+
+    .header-right {
+        margin-left: auto;
+    }
+
+    .dropdown-menu {
+        right: 10px;
+        left: auto;
+        width: calc(100% - 20px); /* Adjust for padding */
+        top: 50px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .main-title {
+        font-size: 18px;
+    }
+
+    .notification-btn i {
+        font-size: 28px; /* Larger icon for small screens */
+    }
+
+    .dropdown-menu {
+        top: 60px; /* Adjust to match larger icon size */
+    }
+
+    .notification-count {
+        font-size: 10px; /* Slightly smaller for compact displays */
+    }
+}
+.containers {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Ensure the graphs-container is full width and removes extra spacing */
+.graphs-container {
+    display: flex;
+    flex-wrap: wrap; /* Allow wrapping for mobile view */
+    width: 100%; /* Ensure full width */
+    margin: 0; /* Remove any extra margin */
+    padding: 0; /* Remove extra padding */
+}
+
+/* Style for individual graph containers */
+.graph {
+    flex: 1 1 50%; /* Default to 50% width for larger screens */
+    max-width: 50%; /* Prevent them from growing beyond 50% width */
+    height: 400px; /* Fixed height for the graph */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #f9f9f9;
+    text-align: center;
+}
+
+/* Style for canvas element to make it responsive */
+canvas {
+    width: 100%; /* Ensure canvas width matches container */
+    height: 100%; /* Matches the container height */
+}
+
+/* Style for the title inside the graph container */
+.graph h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+
+/* Media query for mobile devices */
+@media screen and (max-width: 768px) {
+    .graph {
+        flex: 1 1 100%; /* Make each graph take up full width on smaller screens */
+        max-width: 100%; /* Prevent them from growing beyond 100% width */
+        height: auto; /* Adjust height for smaller screens */
+        margin-bottom: 20px; /* Add space between graphs */
+    }
+}
+
+
+.graph h3 {
+    margin-bottom: 10px;
+    color: #333;
+}
+.table-wrapper {
+    overflow-x: auto;
+    margin-bottom: 20px;
+}
+
+.pagination {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.pagination a {
+    padding: 8px 16px;
+    margin: 0 4px;
+    border: 1px solid #ddd;
+    cursor: pointer;
+}
+
+.pagination a.active {
+    background-color: #007bff;
+    color: white;
+}
+
+.pagination a:hover {
+    background-color: #ddd;
+}
+
+.notification-dropdown {
+    position: relative;
+    margin-left: auto;
+}
+
+.notification-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2; /* Ensure the button is above the dropdown */
+}
+
+.notification-btn i {
+    font-size: 24px;
+    color: #333;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: red;
+    color: white;
+    border-radius: 50%;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 40px; /* Adjust this if necessary */
+    background-color: white;
+    border: 1px solid #ccc;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    overflow: hidden;
+    z-index: 1; /* Ensure the dropdown is below the button */
+    min-width: 200px;
+}
+
+.dropdown-menu ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.dropdown-menu li {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.dropdown-menu li:last-child {
+    border-bottom: none;
+}
+
+.dropdown-menu li a {
+    text-decoration: none;
+    color: #333;
+    display: block;
+    width: 100%;
+}
+
+.dropdown-menu li:hover {
+    background-color: #f5f5f5;
+}
+
+/* Show dropdown only if 'show' class is added */
+.dropdown-menu.show {
+    display: block;
+}
+
+.user-dropdown {
+    position: relative;
+    margin-left: auto;
+}
+
+.user-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    z-index: 2; 
+}
+
+.user-btn i {
+    font-size: 24px;
+    color: #333;
+}
+
+.user-btn {
+    display: flex; /* Align icon and name in a row */
+    align-items: center; /* Vertically align them */
+    gap: 8px; /* Add space between the icon and the text */
+}
+
+.user-btn .user-name {
+    font-size: 16px; /* Adjust font size for the name */
+    color: #333; /* Match the text color with the icon */
+    white-space: nowrap; /* Prevent text wrapping */
+    overflow: hidden; /* Ensure text stays within bounds */
+    text-overflow: ellipsis; /* Add ellipsis if the name is too long */
+}
+
+
+
+
+
+
+    </style>
+    <body>
+        
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <span class="ml-2 ms-5 " style="color: #008080; font-size: large;">Hospital</span>
+            <div class="sidebar-close" id="sidebar-close">
+                <i class='bx bx-left-arrow-alt'></i>
+            </div>
+        </div>
+        <!-- <div class="sidebar-user">
+            <div class="sidebar-user-info">
+                <img src="https://raw.githubusercontent.com/trananhtuat/apex-admin-dashboard/main/images/user-image.jpg" alt="User picture" class="profile-image">
+                <div class="sidebar-user-name">
+                    anh tuat
+                </div>
+            </div>
+            <button class="btn btn-outline">
+                <i class='bx bx-log-out bx-flip-horizontal'></i>
+            </button>
+        </div> -->
+        <!-- SIDEBAR MENU -->
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{% url 'dashboard_nurse' %}" class="{% if request.path == '/dashboard_nurse' or request.path == '/profile_nurse' %}active{% endif %}">
+                    <i class='bx bx-home'></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+
+                        <li>
+                <a href="#">
+                    <i class='bx bx-wallet'></i>
+                    <span>Billing</span>
+                </a>
+            </li>
+            <li class="slider-submenu">
+                <a href="{% url 'duty_roster' %}">
+                    <i class="fa-solid fa-user-clock"></i>
+                    <span>Duty Roster</span>
+                </a>
+            </li>
+
+            <li>
+                <a href="{% url 'opd' %}">
+                    <i class='bx bxs-thermometer'></i>
+                    <span>OPD-Out Patient</span>
+                </a>
+            </li>
+
+
+
+            <li class="sidebar-submenu">
+                <a href="#" class="sidebar-menu-dropdown">
+                    <i class='bx bx-cog'></i>
+                    <span>Setup</span>
+                    <div class="dropdown-icon"></div>
+                </a>
+                <ul class="sidebar-menu sidebar-menu-dropdown-content">
+                    <li>
+                        <a href="#" class="darkmode-toggle" id="darkmode-toggle">
+                            darkmode
+                            <span class="darkmode-switch"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'hospital_charges' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            hospital Charges
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'products_nurse' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            Blood Bank
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'findings_listnurse' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            Findings
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'vitals' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            Vitals
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'SymptomsHead' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            Symptoms
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'patient' %}" class="darkmode-toggle" id="darkmode-toggle">
+                            Patient
+                        </a>
+                    </li>
+                </ul>
+            </li>
+            <li>
+                <a href="#">
+                    <i class='bx bx-calendar'></i>
+                    <span>Appointment</span>
+                </a>
+            </li>
+            <li class="sidebar-submenu">
+                <a href="#" class="sidebar-menu-dropdown">
+                    <i class='bx bx-user'></i>
+                    <span>Patient</span>
+                    <div class="dropdown-icon"></div>
+                </a>
+                <ul class="sidebar-menu sidebar-menu-dropdown-content">
+                    <li>
+                        <a href="{% url 'ipd_patients_page' %}">
+                            <span>IPD-in Patient</span>
+                        </a>
+                    </li>        
+                </ul>
+            </li>
+            <li>
+                <a href="#">
+                    <i class='bx bx-capsule'></i>
+                    <span>Pharmacy</span>
+                </a>
+            </li>
+            <li class="sidebar-submenu">
+                <a href="#" class="sidebar-menu-dropdown {% if request.path == '/admin_pathology' %} active {% endif %}">
+
+                    <i class='bx bx-dna'></i>
+                    <span>Pathology</span>
+                    <div class="dropdown-icon"></div>
+                </a>
+                <ul class="sidebar-menu sidebar-menu-dropdown-content">
+                <li>
+                    <a href="{% url 'adminpathology' %}">
+                      
+                       Pathology Test
+                    </a>
+                </li>
+                </ul>
+            </li>
+            <li class="sidebar-submenu">
+                <a href="#" class="sidebar-menu-dropdown {% if request.path == '/radiology_bills' or request.path == '/radiology_testdetails_radiology' %}active{% endif %}">
+                    <i class='bx bx-dna'></i>
+                    <span>Radiology</span>
+                    <div class="dropdown-icon"></div>
+                </a>
+                <ul class="sidebar-menu sidebar-menu-dropdown-content">
+                    <li>
+                        <a href="{% url 'radiology_bills' %}">
+                             Radiology Bills
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'radiology_testdetails_radiology' %}">
+                            Radiology Tests
+                        </a>
+                    </li>
+                </ul>
+            </li>   
+            <li>
+                <a href="#">
+                    <i class='bx bx-droplet'></i>
+                    <span>Blood Bank</span>
+                </a>
+            </li>
+
+           
+
+            <li>
+                <a href="{% url 'ambulance_requests' %}">
+                    <i class='bx bxs-ambulance'></i>
+                    <span>Ambulance</span>
+                </a>
+            </li>
+            <li class="sidebar-submenu">
+                <a href="#" class="sidebar-menu-dropdown {% if request.path == '/birth_record' or request.path == '/death_record' %}active{% endif %}">
+                    <i class='bx bx-cake'></i>
+                    <span>Birth & Death </span>
+                    <div class="dropdown-icon"></div>
+                </a>
+                <ul class="sidebar-menu sidebar-menu-dropdown-content">
+                    <li>
+                        <a href="{% url 'birth-records' %}">
+                            Birth Record
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'death_record' %}">
+                            Death Record
+                        </a>
+                    </li>
+                </ul>
+            </li>
+         
+
+            <li>
+                <a href="{% url 'logout_view' %}">
+                    <i class='bx bx-log-out bx-flip-horizontal'></i>
+
+                    <span>logout</span>
+                </a>
+            </li>
+            
+        </ul>
+        <!-- END SIDEBAR MENU -->
+    </div>
+    <!-- END SIDEBAR -->
+    
+    <!-- MAIN CONTENT -->
+    <div class="main">
+        <!-- Main Header -->
+        <div class="main-header">
+            <div class="mobile-toggle" id="mobile-toggle">
+                <i class="bx bx-menu-alt-right"></i>
+            </div>
+            <div class="main-title">
+                Nurse Dashboard
+            </div>
+            <div class="header-right">
+                <!-- Notification Dropdown -->
+                <div class="notification-dropdown">
+                    <button class="notification-btn">
+                        <i class="bx bx-bell"></i>
+                        <!--
+                        <span class="notification-count">3</span>
+                        -->
+                    </button>
+                    <div class="dropdown-menu">
+                        <!---
+                        <ul>
+                            <li><a href="#">Notification 1</a></li>
+                            <li><a href="#">Notification 2</a></li>
+                            <li><a href="#">Notification 3</a></li>
+                        </ul>
+                    -->
+                </div>
+                </div>
+                <div class="user-dropdown">
+                    <button class="user-btn">
+                        <i class="bx bx-user-circle"></i>
+                        <span class="user-name">{{ user.first_name }}</span>
+                    </button>
+                    <div class="dropdown-menu">
+                        <ul>
+                            <li><a href="{% url 'profile_nurse' %}">Profile</a></li>
+                            <li><a href="{% url 'reset_nurse' %}">Reset Password</a></li>
+
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+{% block content %}
+    
+    
+        <div class="main-content">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-12">
+                    <div class="box box-hover ">
+                        <!-- COUNTER -->
+                        <div class="counter">
+                            <div class="counter-title">
+                         New Patients
+                            </div>
+                            <div class="counter-info">
+                                <div class="counter-count">
+                                    6578
+                                </div>
+                                <i class="fas fa-user-plus icon"></i>                            </div>
+                        </div>
+                        <!-- END COUNTER -->
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-12">
+                    <div class="box box-hover">
+                        <!-- COUNTER -->
+                        <div class="counter">
+                            <div class="counter-title">
+                                consultation rate
+                            </div>
+                            <div class="counter-info">
+                                <div class="counter-count">
+                                    30.5%
+                                </div>
+                                <i class='bx bx-chat'></i>
+                            </div>
+                        </div>
+                        <!-- END COUNTER -->
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-12">
+                    <div class="box box-hover">
+                        <!-- COUNTER -->
+                        <div class="counter">
+                            <div class="counter-title">
+                                emergency patients
+                            </div>
+                            <div class="counter-info">
+                                <div class="counter-count">
+                                    780
+                                </div>
+                                <i class="fas fa-ambulance icon"></i>
+                            </div>
+                        </div>
+                        <!-- END COUNTER -->
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 col-sm-12">
+                    <div class="box box-hover">
+                        <!-- COUNTER -->
+                        <div class="counter">
+                            <div class="counter-title">
+                                current patient
+                            </div>
+                            <div class="counter-info">
+                                <div class="counter-count">
+                                    690
+                                </div>
+                                <i class='bx bx-user'></i>
+                            </div>
+                        </div>
+                        <!-- END COUNTER -->
+                    </div>
+                </div>
+            </div>
+
+            {% for notification in notification %}
+            <div class="alert alert-info">
+                <h5>Notifications</h5>
+                <ul>
+                    <li>{{ notification }}</li>
+                </ul>
+            </div>
+            {% endfor %}
+
+            {% endblock content %}
+ 
+                    
+                    <!-- END ORDERS TABLE -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- END MAIN CONTENT -->
+    </body>
+    
+    <script>
+        document.querySelectorAll(".sidebar-submenu").forEach((e) => {
+        e.querySelector(".sidebar-menu-dropdown").onclick = (event) => {
+            event.preventDefault();
+            e.querySelector(".sidebar-menu-dropdown .dropdown-icon").classList.toggle(
+                "active"
+            );
+            let dropdown_content = e.querySelector(".sidebar-menu-dropdown-content");
+            let dropdown_content_lis = dropdown_content.querySelectorAll("li");
+            let active_height =
+                dropdown_content_lis[0].clientHeight * dropdown_content_lis.length;
+            dropdown_content.classList.toggle("active");
+            dropdown_content.style.height = dropdown_content.classList.contains("active")
+                ? active_height + "px"
+                : "0";
+        };
+    });
+    window.addEventListener("resize", () => {
+    if (window.innerWidth > 768 && sidebar.classList.contains("active")) {
+        sidebar.classList.remove("active");
+        overlay.classList.remove("active");
+    }
+});
+
+    
+    
+    // DARK MODE TOGGLE
+    let darkmode_toggle = document.querySelector("#darkmode-toggle");
+    
+    darkmode_toggle.onclick = (e) => {
+        e.preventDefault();
+        document.querySelector("body").classList.toggle("dark");
+        darkmode_toggle.querySelector(".darkmode-switch").classList.toggle("active");
+        setDarkChart(document.querySelector("body").classList.contains("dark"));
+    };
+    
+    let overlay = document.querySelector(".overlay");
+    let sidebar = document.querySelector(".sidebar");
+    
+    document.querySelector("#mobile-toggle").onclick = () => {
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+    };
+    
+    document.querySelector("#sidebar-close").onclick = () => {
+        sidebar.classList.toggle("active");
+        overlay.classList.toggle("active");
+    };
+    document.querySelector('.notification-btn').addEventListener('click', function () {
+    const dropdown = document.querySelector('.dropdown-menu');
+    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+});
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function (event) {
+    const notificationDropdown = document.querySelector('.notification-dropdown');
+    const dropdown = document.querySelector('.dropdown-menu');
+    if (!notificationDropdown.contains(event.target)) {
+        dropdown.style.display = 'none';
+    }
+});
+
+    document.querySelectorAll('.notification-btn').forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.stopPropagation(); // Prevent click event from bubbling up
+            let dropdown = this.nextElementSibling; // Get the dropdown menu (the next sibling)
+            dropdown.classList.toggle('show'); // Toggle the 'show' class to display or hide the menu
+        });
+    });
+
+    // Close dropdowns if clicking anywhere outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.notification-dropdown')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+    document.querySelectorAll('.user-btn').forEach(button => {
+        button.addEventListener('click', function(event) {
+            event.stopPropagation(); // Prevent click event from bubbling up
+            let dropdown = this.nextElementSibling; // Get the dropdown menu (the next sibling)
+            dropdown.classList.toggle('show'); // Toggle the 'show' class to display or hide the menu
+        });
+    });
+
+    // Close dropdowns if clicking anywhere outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.closest('.user-dropdown')) {
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.classList.remove('show');
+            });
+        }
+    });
+
+
+
+    </script>
+    <div class="overlay"></div>
+</html>

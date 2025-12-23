@@ -1,0 +1,982 @@
+{% extends base_template %}
+{% load static %}
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+
+
+
+   <style>
+    .main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap; /* Ensures children wrap on smaller screens */    
+    overflow-x: hidden;
+    color: black;
+    }
+
+    .charges {
+        width: 200px;
+        height: 100%; /* Adjust the width as needed */
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        margin:20px 10px 20px 15px;
+        flex-shrink: 0;
+        background-color: white;
+        border-radius: 8px;
+    }
+
+    .charges ul {
+        list-style: none; /* Remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+    .charges li {
+        border-bottom: 1px solid #ddd; /* Add a divider between items */
+        text-align: left; /* Align text to the left */
+    }
+
+    .charges li:last-child {
+        border-bottom: none; /* Remove the bottom border from the last item */
+    }
+
+    .charges li a {
+        display: block; /* Make the link fill the list item */
+        padding: 12px 15px; /* Add spacing inside each item */
+        text-decoration: none; /* Remove underline from links */
+        color: #333; /* Default text color */
+        font-size: 16px; /* Font size */
+    }
+
+    .charges li.selected a {
+        color: #007bff; /* Blue text for the selected item */
+        font-weight: bold; /* Bold text for selected item */
+    }
+
+
+
+    .main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+    }
+
+    .card-head{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .add-btn{
+        align-items: center;
+        padding: 10px 15px;
+        font-size: 15px;
+        color: white;
+        background-color: #007bff; /* Blue color */
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .add-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    }
+
+
+    /* Close Button */
+    .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+
+
+/* Buttons in the table */
+.edit-btn,
+.delete-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #0056b3;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #a71d2a;
+}
+
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px; /* Ensures a minimum width for better readability */
+}
+
+.responsive-table th, .responsive-table td {
+    padding: 14px 8px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(223, 223, 223);
+}
+
+.responsive-table th {
+    background-color: #f4f4f4;
+    border-bottom: 2px solid rgb(218, 218, 218);
+}
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+
+.card-mid div {
+    display: flex;
+    align-items: center;
+    gap: 16px; /* Adds spacing between icons */
+}
+.hidden-for-print {
+    display: none !important;
+}
+.icon-large {
+        font-size: 24px; /* Adjust size as needed */
+    }
+    .modal {
+    display: none; /* Hidden by default */
+    position: fixed;
+    z-index: 1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5); /* Overlay background */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.modal-content {
+    background-color: #fefefe;
+    margin: 0; /* Remove the default margin */
+    width: 80%;
+    max-width: 500px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+
+    /* Center the modal content */
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.modal-head{
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    }
+    .modal-body{
+        padding: 25px;
+    }
+    
+
+
+    /* Close Button */
+    .close {
+        color: #ffffff;
+        float: right;
+        font-size: 24px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(163, 163, 163);
+        text-decoration: none;
+    }
+    .form-control1{
+        width: 100%;
+        padding: 10px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+
+
+/* Buttons in the table */
+
+
+
+    
+
+@media (max-width: 768px) { /* Adjust the max-width value as needed */
+    .main-container {
+        flex-direction: column; /* Stack contents vertically on smaller screens */
+    }
+    .main-card {
+        width: 100%; /* Take full width */
+        margin: 0; /* Remove side margins */
+    }
+}
+@media (max-width: 568px) {
+    .charges {
+        width: 90%; /* Take up most of the viewport width */
+        max-width: none; /* Remove hard cap on width */
+    }
+}
+
+
+
+    </style>
+    
+
+       
+       <div class="main-container">
+
+        <div class="charges">
+            <ul>
+                <li>
+                    <a href="{% url 'hospital_charges' %}">Charges</a>
+                </li>
+                <li>
+                    <a href="{% url 'charge_category' %}">Charge Category</a>
+                </li>
+                <li class="selected">
+                    <a href="{% url 'charge_type' %}">Charge Type</a>
+                </li>
+                <li>
+                    <a href="{% url 'tax_category' %}">Tax Category</a>
+                </li>
+                <li>
+                    <a href="{% url 'unit_type' %}">Unit Type</a>
+                </li>
+            </ul>
+        </div>
+
+
+        <div class="main-card">
+
+            <div class="card-head">
+
+                <h5>Charge Type List</h5>
+
+                <button class="add-btn" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Charge Type</button>
+                <div id="myModal" class="modal">
+                    <div class="modal-content">
+                       <div class="modal-head">
+                            <span class="close" onclick="closeAddModal()">&times;</span>
+                            <div  style="margin: 0px 10px;">
+                               Add Charge Type
+                            </div>
+                       </div>
+                        <div class="modal-body">
+                            <form action="{% url 'charge_type' %}" method="post" id="formAdd">
+                                {% csrf_token %}
+                                <label for="chargeType"><strong>Charge Type</strong><b style="color: red;">*</b></label><br>
+                                <input type="text" id="chargeTypeAdd" class="form-control mt-2" name="charge_type" placeholder="Enter charge type" required>
+                                <p id="error-messageAdd" class="text-danger mt-1" style="display: none;margin: 0px; padding: 0px;"></p>
+                                <label class="mt-4"><strong>Module</strong><b style="color: red;">*</b></label><br>
+                                <input style="margin-top: 10px;" class="include-checkbox"   type="Checkbox" id="module" name="appointment"> Appointment <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="opd"> OPD <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="ipd"> IPD <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="pathology"> Pathology <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="radiology"> Radiology <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="blood"> Blood Bank <br>
+                                <input style="margin-top: 10px;" class="include-checkbox" type="Checkbox" id="module" name="ambulance"> Ambulance <br>
+                                <div style="text-align: right;"><button class="add-btn" style="padding-left:30px; padding-right: 30px;"><i class="bi bi-check-circle-fill"></i>&nbsp;Save</button></div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="card-mid">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search Charge Type" onkeyup="filterTable()">
+                <div>
+                    <a href="#" onclick="exportToPDF('unitTable', 'ChargesList')" style="margin-right:12px;">
+                        <i class="fa fa-file-pdf icon-large"></i>
+                    </a>
+
+                    <a href="#" onclick="exportToExcel('unitTable', 'ChargeTypeList')" style="margin-right:12px; margin-top: 4px; margin-bottom: 4px;">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+
+                    <a href="#" onclick="printTable('unitTable')" style="margin-right:12px;">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>                    
+                    
+                </div>
+            </div>
+
+            <div class="table-container table-responsive">
+                <table class="responsive-table"  id="unitTable">
+                    <thead>
+                        <tr>
+                            <th>Charge Type
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc" style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th style="text-align: center;">Appointment</th>
+                            <th style="text-align: center;">OPD</th>
+                            <th style="text-align: center;">IPD</th>
+                            <th style="text-align: center;">Pathology</th>
+                            <th style="text-align: center;">Radiology</th>
+                            <th style="text-align: center;">Blood Bank</th>
+                            <th style="text-align: center;">Ambulance</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in charge %}
+                        <tr>
+                            <td>{{ c.charge_type }}</td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.appointment == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.opd == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.ipd == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.pathology == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.radiology == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.blood == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="text-align: center;"><input type="checkbox" {% if c.ambulance == 1 %}checked{% endif %} style="pointer-events: none;"></td>
+                            <td style="display:flex; justify-content:right ;" >
+                                <a href="#" class="btn-edit" onclick="openEditModal({{ c.id }}); validateEditUnitType({{ c.id }});"><i class="fa fa-edit"></i></a>
+
+                                <div id="editModal{{ c.id }}" class="modal">
+                                    <div class="modal-content">
+                                        <div class="modal-head">
+                                            <span class="close" onclick="closeEditModal({{ c.id }})">&times;</span>
+                                            <div  style="margin: 0px 10px;">
+                                                Edit Charge Types
+                                            </div>
+                                        </div>
+                                        <div class="modal-body">
+                                            <form action="{% url 'edit_chargetype' c.id %}" method="post" id="editForm{{ c.id }}">
+                                                {% csrf_token %}
+                                                <label for="chargeType"><strong>Charge Type</strong><b style="color: red;">*</b></label><br>
+                                                <input type="text" id="chargeTypeEdit{{ c.id }}" class="form-control mt-2" value="{{ c.charge_type }}" name="charge_type" placeholder="Enter charge type" required>
+                                                <p id="error-messageEdit{{ c.id }}" class="text-danger mt-1" style="display: none; margin: 0; padding: 0;"></p>
+                                                <label class="mt-4"><strong>Module</strong><b style="color: red;">*</b></label><br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="appointment" {% if c.appointment == 1 %}checked{% endif %}> Appointment <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="opd"  {% if c.opd == 1 %}checked{% endif %}> OPD <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="ipd"  {% if c.ipd == 1 %}checked{% endif %}> IPD <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="pathology"  {% if c.pathology == 1 %}checked{% endif %}> Pathology <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="radiology"  {% if c.radiology == 1 %}checked{% endif %}> Radiology <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="blood"  {% if c.blood == 1 %}checked{% endif %}> Blood Bank <br>
+                                                <input style="margin-top: 10px;" type="Checkbox" id="module" name="ambulance"  {% if c.ambulance == 1 %}checked{% endif %}> Ambulance <br>
+                                                <div style="text-align: right; margin-top: 20px;"><button class="add-btn" style="padding-left:30px; padding-right: 30px;"><i class="bi bi-check-circle-fill"></i>&nbsp;Save Changes</button></div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="{% url 'delete_chargetype' c.id %}" class="btn-delete"  onclick="return confirmDelete(event)"><i class="fa-solid fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" style="text-align: center;">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table> 
+            </div>
+
+            <nav aria-label="Page navigation">
+                <div class="pagination1">
+                    {% if charge.has_previous %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ charge.previous_page_number }}">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="page-number">
+                        <span style="margin: 0px 10px;">{{ charge.number }}</span>
+                    </div>
+                    
+                    {% if charge.has_next %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ charge.next_page_number }}">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                    </div>
+                    {% endif %}
+                </div>
+            </nav>            
+            
+
+        </div>
+
+       </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="path/to/Roboto-Regular-normal.js"></script>
+
+    <script>
+    // Function to check if the unit type already exists using AJAX
+    const form = document.querySelector("#formAdd");
+const chargeType = document.querySelector("#chargeTypeAdd");
+const errorMessage = document.querySelector("#error-messageAdd");
+let timeoutId; // To implement debouncing
+
+chargeType.addEventListener("keyup", () => {
+    clearTimeout(timeoutId); // Clear previous timeout to prevent multiple API calls
+
+    timeoutId = setTimeout(() => {
+        const chargeTypeVal = chargeType.value.trim();
+        if (chargeTypeVal.length === 0) {
+            chargeType.classList.remove("is-invalid");
+            errorMessage.style.display = "none";
+            return;
+        }
+
+        fetch(`/check_charge_type?charge_type=${encodeURIComponent(chargeTypeVal)}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("Network response was not ok");
+                return res.json();
+            })
+            .then((data) => {
+                if (data.error) {
+                    chargeType.classList.add("is-invalid");
+                    errorMessage.style.display = "block";
+                    errorMessage.innerHTML = `<p>${data.error}</p>`;
+                    form.dataset.invalid = "true"; // Store state
+                } else {
+                    chargeType.classList.remove("is-invalid");
+                    errorMessage.style.display = "none";
+                    form.dataset.invalid = "false";
+                }
+            })
+            .catch((error) => {
+                console.error("Error:", error);
+                errorMessage.style.display = "block";
+                errorMessage.innerHTML = `<p>Something went wrong. Try again later.</p>`;
+            });
+    },); // 500ms debounce delay
+});
+
+// Prevent form submission if invalid
+form.addEventListener("submit", (event) => {
+    if (form.dataset.invalid === "true") {
+        event.preventDefault();
+    }
+});
+
+
+
+    </script>
+    <script>
+
+        function validateEditUnitType(unitId) {
+            const chargeTypeInput = document.querySelector(`#chargeTypeEdit${unitId}`);
+            const errorMessage = document.querySelector(`#error-messageEdit${unitId}`);
+            const editForm = document.querySelector(`#editForm${unitId}`);
+    
+            chargeTypeInput.addEventListener("keyup", () => {
+                const chargeTypeVal = chargeTypeInput.value.trim();
+                console.log("chargeTypeVal",chargeTypeVal)
+    
+                // Check if the input is empty
+                if (!chargeTypeVal) {
+                    chargeTypeInput.classList.add("is-invalid");
+                    errorMessage.style.display = "block";
+                    errorMessage.textContent = "Charge type cannot be empty.";
+                    return;
+                }
+    
+                // Remove any previous error state
+                chargeTypeInput.classList.remove("is-invalid");
+                errorMessage.style.display = "none";
+    
+                // Make AJAX request to check if the unit type exists
+                fetch(`/validate_charge_type?charge_type=${encodeURIComponent(chargeTypeVal)}&exclude_id=${unitId}`)
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.error) {
+                            // Unit type already exists
+                            chargeTypeInput.classList.add("is-invalid");
+                            errorMessage.style.display = "block";
+                            errorMessage.textContent = data.error;
+                            console.log("data",data)
+                        } else {
+                            // Unit type is valid
+                            chargeTypeInput.classList.remove("is-invalid");
+                            errorMessage.style.display = "none";
+                            console.log("data",data)
+                        }
+                    })
+                    .catch((error) => {
+                        console.error("Error during fetch:", error);
+                    });
+            });
+            editForm.addEventListener("submit", (event) => {
+                if (errorMessage.style.display === "block") {
+                    event.preventDefault(); // Stop form submission
+                }
+            });
+        }
+    
+    </script>
+
+        <!-- Delete popup -->
+        <script>
+            function confirmDelete(event) {
+                // Prevent the default behavior of the link
+                event.preventDefault();
+    
+                // Show a confirmation dialog
+                const userConfirmed = confirm("Are you sure you want to delete this item?");
+                
+                // If the user clicked "OK", navigate to the href
+                if (userConfirmed) {
+                    window.location.href = event.target.closest('a').href;
+                }
+                
+                // If "Cancel", do nothing
+                return false;
+            }
+           </script>
+
+
+    <!-- Print -->
+    <script>
+        function printTable(tableId) {
+            const table = document.getElementById(tableId);
+    
+            // Hide the "Action" column during print
+            const actionCells = table.querySelectorAll("thead th:last-child, tbody td:last-child");
+            const sortButton = document.getElementById("sortButton");
+            actionCells.forEach(cell => cell.classList.add("hidden-for-print"));
+            if (sortButton) sortButton.classList.add("hidden-for-print");
+    
+            // Convert checkboxes to ticks or dashes for printing
+            const checkboxes = table.querySelectorAll("tbody input[type='checkbox']");
+            checkboxes.forEach((checkbox) => {
+                const parentCell = checkbox.parentElement;
+                const replacement = document.createElement("span");
+                replacement.textContent = checkbox.checked ? "✓" : "";
+                replacement.classList.add("print-only");
+                parentCell.appendChild(replacement);
+                checkbox.classList.add("hidden-for-print");
+            });
+    
+            // Add print styles dynamically
+            const printStyle = document.createElement("style");
+            printStyle.innerHTML = `
+                @media print {
+                    body * { visibility: hidden; } /* Hide all content */
+                    #${tableId}, #${tableId} * { visibility: visible; } /* Show only the table */
+                    #printTitle { 
+                        visibility: visible; 
+                        position: absolute; 
+                        top: 0; 
+                        left: 50%; 
+                        transform: translateX(-50%); 
+                        margin: 0 0 10px 0; 
+                        font-size: 18px; 
+                        text-align: center; 
+                    }
+                    #${tableId} { 
+                        position: absolute; 
+                        top: 40px; 
+                        left: 0; 
+                        width: 100%; 
+                        border-collapse: collapse; 
+                    }
+                    th, td { 
+                        border: 1px solid #000; 
+                        padding: 8px; 
+                        text-align: left; 
+                    }
+                    .hidden-for-print { display: none !important; } /* Hide unnecessary elements during print */
+                    .print-only { display: inline !important; } /* Show the replacement ticks/dashes */
+                }
+            `;
+            document.head.appendChild(printStyle);
+    
+            // Add a title for the print
+            const printTitle = document.createElement("h1");
+            printTitle.id = "printTitle";
+            printTitle.textContent = "Charge Type List";
+            table.parentElement.insertBefore(printTitle, table);
+    
+            // Trigger the print
+            window.print();
+    
+            // Cleanup: Remove the print styles and temporary elements
+            printStyle.remove();
+            printTitle.remove();
+            actionCells.forEach(cell => cell.classList.remove("hidden-for-print"));
+            checkboxes.forEach((checkbox) => {
+                checkbox.classList.remove("hidden-for-print");
+                const replacement = checkbox.parentElement.querySelector(".print-only");
+                if (replacement) replacement.remove();
+            });
+        }
+    </script>
+    
+        
+        
+
+    <!-- PDF Export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    
+    <script>
+        async function exportToPDF(tableID, filename = '') {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+    
+            // Add Heading to the PDF
+            const title = "Charge Type List";
+            pdf.setFontSize(18);
+            pdf.text(title, 105, 10, { align: 'center' }); // Center the title
+    
+            const table = document.getElementById(tableID);
+    
+            // Remove the "Action" column by hiding it
+            const actionColumnIndex = table.rows[0].cells.length - 1;  // Assuming the "Action" column is the last one
+            for (let row of table.rows) {
+                row.cells[actionColumnIndex].style.display = 'none';
+            }
+    
+            // Use html2canvas to render the table without the "Action" column
+            const canvas = await html2canvas(table, {
+                scale: 2, // Adjust scale for better quality
+                useCORS: true, // Enable cross-origin resource sharing if needed
+                onclone: (clonedDoc) => {
+                    // Replace checkboxes with "✓" or ""
+                    const checkboxes = clonedDoc.querySelectorAll('input[type=checkbox]');
+                    checkboxes.forEach(checkbox => {
+                        const parent = checkbox.parentElement;
+                        const tickMark = document.createElement('span');
+                        tickMark.textContent = checkbox.checked ? '✓' : '';
+                        parent.replaceChild(tickMark, checkbox);
+                    });
+                }
+            });
+    
+            // Get the image data from the canvas
+            const imgData = canvas.toDataURL('image/png');
+    
+            // Add the image to the PDF below the title
+            pdf.addImage(imgData, 'PNG', 10, 20, 190, 0); // Adjust dimensions and position as needed
+    
+            // Save the PDF
+            pdf.save(filename ? `${filename}.pdf` : 'export.pdf');
+    
+            // Restore the "Action" column visibility (optional, in case you want to keep it for the page)
+            for (let row of table.rows) {
+                row.cells[actionColumnIndex].style.display = '';
+            }
+        }
+    </script>
+
+
+    
+    
+
+    <!-- Excel Export -->
+    <script>
+        function exportToExcel(tableID, filename = '') {
+            // Get the table element
+            let table = document.getElementById(tableID);
+
+            // Create a new table element without the "Action" column
+            let clonedTable = table.cloneNode(true);
+            let rows = clonedTable.rows;
+
+            for (let i = 0; i < rows.length; i++) {
+                // Remove the last cell (Action column) from each row
+                rows[i].deleteCell(-1);
+
+                // Loop through the cells to replace checkboxes with text
+                for (let j = 0; j < rows[i].cells.length; j++) {
+                    let cell = rows[i].cells[j];
+                    let input = cell.querySelector('input[type="checkbox"]');
+                    if (input) {
+                        // Replace the checkbox with a tick or dash
+                        cell.textContent = input.checked ? '✔' : '-';
+                    }
+                }
+            }
+
+            // Convert the filtered table to a worksheet
+            let worksheet = XLSX.utils.table_to_sheet(clonedTable);
+
+            // Create a new workbook and append the worksheet
+            let workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+
+            // Generate Excel file and trigger a download
+            let excelFile = filename ? `${filename}.xlsx` : 'export.xlsx';
+            XLSX.writeFile(workbook, excelFile);
+        }
+    </script>
+        
+        
+    <!-- Search -->
+    <script>
+        // Function to filter the table based on the search input
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase(); // Get the search term and convert it to lowercase
+            const table = document.getElementById("unitTable");
+            const rows = table.tBodies[0].rows; // Get all rows in the table body
+    
+            // Loop through each row and hide/show based on the search term
+            for (let i = 0; i < rows.length; i++) {
+                const unitTypeCell = rows[i].cells[0]; // Get the "Unit Type" cell
+                const unitTypeText = unitTypeCell.textContent || unitTypeCell.innerText;
+    
+                // Check if the search term is found in the "Unit Type" text
+                if (unitTypeText.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = ""; // Show the row
+                } else {
+                    rows[i].style.display = "none"; // Hide the row
+                }
+            }
+        }
+    </script>
+    
+
+       <script>
+        function sortTable() {
+            const table = document.getElementById("unitTable");
+            const rows = Array.from(table.tBodies[0].rows);
+            const sortButton = document.getElementById("sortButton");
+            const sortDirection = sortButton.getAttribute("data-sort");
+    
+            // Determine sort direction (asc or desc)
+            const isAscending = sortDirection === "asc";
+    
+            // Sort rows by the "Unit Type" column (first column)
+            rows.sort((a, b) => {
+                const unitTypeA = a.cells[0].innerText.toLowerCase();
+                const unitTypeB = b.cells[0].innerText.toLowerCase();
+    
+                if (unitTypeA < unitTypeB) return isAscending ? -1 : 1;
+                if (unitTypeA > unitTypeB) return isAscending ? 1 : -1;
+                return 0;
+            });
+    
+            // Update table rows with sorted rows
+            const tbody = table.tBodies[0];
+            tbody.innerHTML = ""; // Clear existing rows
+            rows.forEach(row => tbody.appendChild(row));
+    
+            // Toggle sort direction
+            sortButton.setAttribute("data-sort", isAscending ? "desc" : "asc");
+            sortButton.innerHTML = isAscending
+                ? '<i id="sortIcon" class="bi bi-caret-up-fill"></i>'
+                : '<i id="sortIcon" class="bi bi-caret-down-fill"></i>';
+        }
+    </script>
+
+    <!-- Modal Opening and Closing -->
+    <script>
+        // Open the Add Unit Type modal
+        function openAddModal() {
+            document.getElementById("myModal").style.display = "block";
+        }
+
+        // Close the Add Unit Type modal
+        function closeAddModal() {
+            const modal = document.getElementById("myModal"); // Correctly reference the modal
+            modal.style.display = "none";
+
+            // Reset the form inside the modal
+            const chargeType = document.querySelector("#chargeTypeAdd");
+            const errorMessage = document.querySelector("#error-messageAdd");
+            const form = document.getElementById("formAdd");
+            if (form) {
+                form.reset();
+            }
+            if (errorMessage) {
+                errorMessage.innerText = ""; // Clear the error message text
+                errorMessage.style.display="none";
+                chargeType.classList.remove("is-invalid");
+                
+            }
+        }
+    
+        // Open the Edit Unit Type modal (based on unique ID)
+        function openEditModal(id) {
+            const modal = document.getElementById("editModal" + id);
+            modal.style.display = "block";
+        }
+    
+        // Close the Edit Unit Type modal (based on unique ID)
+        function closeEditModal(id) {
+            // Get the modal by ID
+            const modal = document.getElementById("editModal" + id);
+            modal.style.display = "none";
+
+            // Get the form, chargeType input, and error message elements by ID
+            const editForm = document.getElementById("editForm" + id);
+            const chargeTypeInput = document.querySelector(`#chargeTypeEdit${id}`);
+            const errorMessage = document.querySelector(`#error-messageEdit${id}`);
+
+            // Reset the form and hide the error message if the form exists
+            if (editForm) {
+                editForm.reset();  // Reset the form
+                chargeTypeInput.classList.remove("is-invalid");  // Remove invalid class
+                errorMessage.style.display = "none";  // Hide error message
+            }
+        }
+            
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = "none";
+                }
+            });
+        };
+    </script>
+
+
+      
+        {% endblock %}
+            
+               

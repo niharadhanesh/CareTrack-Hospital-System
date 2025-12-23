@@ -1,0 +1,943 @@
+{% extends base_template %}
+{% load static %}
+{% block content %}
+
+<style>
+.main-card {
+    padding: 14px;
+    height: auto;
+    width: 96%;
+    margin: 20px auto ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+    color: black;
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+.card-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.add-btn{    
+    align-items: center;
+    padding: 10px 15px;
+    font-size: 15px;
+    color: white;
+    background-color: #007bff; /* Blue color */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.add-btn:hover {
+background-color: #0056b3; /* Darker blue on hover */
+}
+
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+
+.icon-large {
+    font-size: 24px;
+    color: #3e3e3e;
+    margin-left: 5px; /* Adjust size as needed */
+}
+.modal-header{
+    background-color: #208cff;
+}
+
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+.btn-edit:hover{
+    cursor: pointer;
+}
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #f8f9fa;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+    background-color: #f8f9fa;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+}
+
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+
+.page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+}
+.close-button {
+    background: none;
+    border: none;
+    font-size: 17px; /* Adjust size */
+    color: white; /* Make it white */
+    cursor: pointer;
+}
+
+.close-button:hover {
+    color: #ccc; /* Light gray on hover */
+}
+
+</style>
+
+    <div class="main-container">
+
+        <div class="main-card">
+
+
+
+            <div class="card-head">
+
+                <h5>Item List</h5>
+
+                <div>
+                    <button type="button" class="add-btn" data-bs-toggle="modal" data-bs-target="#exampleModal"><i
+                            class="fas fa-plus"></i> Add Item</button>
+                
+                    <!-- Modal -->
+                    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header text-white">
+                                    <h2 class="modal-title fs-5" id="exampleModalLabel">Add Item</h2>
+                                    <button type="button" class="close-button" data-bs-dismiss="modal">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                </div>
+                                <form action="{% url 'items' %}" method="post" id="formAdd">
+                                    {% csrf_token %}
+                                    <div class="modal-body p-4">
+                                        <label for="itemAdd"><strong>Item </strong><b class="text-danger">*</b></label>
+                                        <input type="text" name="item" id="itemAdd" class="form-control mt-1" required>
+                                        <p id="error-messageAdd" class="text-danger mt-1" style="display: none;"></p>
+                    
+                                        <label for="itemCategory" class="mt-4"><strong>Item Category </strong><b class="text-danger">*</b></label>
+                                        <select name="itemCategory" id="itemCategoryAdd" class="form-select mt-1" required>
+                                            <option value="" selected disabled>Select Item Category</option>
+                                            {% for i in item_category %}
+                                            <option value="{{ i.id }}">{{ i.item_category }}</option>
+                                            {% endfor %}
+                                        </select>
+                    
+                                        <label for="unit" class="mt-4"><strong>Unit </strong><b class="text-danger">*</b></label>
+                                        <input type="text" name="unit" id="unitAdd" class="form-control mt-1" required>
+                    
+                                        <label for="desc" class="mt-4"><strong>Description </strong></label>
+                                        <textarea name="desc" id="desc" class="form-control"></textarea>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="add-btn"><i class="bi bi-check-circle-fill"></i> Save</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                
+
+            </div>
+
+
+            <div class="card-mid">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search Item Stock" onkeyup="filterTable()">
+                <div>
+                    <a href="#" onclick="exportToPDF('unitTable', 'ItemList')" style="margin-right:12px;">
+                        <i class="fas fa-file-pdf icon-large"></i>
+                    </a>
+
+                    <a href="#" onclick="exportToExcel('unitTable', 'ItemList')" style="margin-right:12px; margin-top: 4px; margin-bottom: 4px;">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+                    
+                    
+                    <a href="#" onclick="printTable('unitTable')" style="margin-right:12px;">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>                    
+                    
+                </div>
+            </div>
+            
+            
+            <div class="table-responsive">
+                <table class="table" id="unitTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Item Name
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>Item Category
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>Unit
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>Available Quantity
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>Description
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in item %}
+                        <tr id="row-{{ i.id }}">
+                            <td>{{ i.item }}</td>
+                            <td>{{ i.item_category }}</td>
+                            <td>{{ i.unit }}</td>
+                            <td>{{ i.available_quantity }}</td>
+                            <td>{{ i.description }}</td>
+                            <td>
+                                <div class="text-end">
+                                    <a data-bs-toggle="modal" data-bs-target="#editModal{{ i.id }}" class="btn-edit me-2" onclick="validateEditUnitType({{ i.id }});"><i class="fa fa-edit"></i></a>
+                                    <a href="#" class="btn-delete delete-item" data-id="{{ i.id }}">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </a>                                    
+
+                                </div>
+                                <div class="modal fade" id="editModal{{ i.id }}" tabindex="-1" aria-labelledby="editModalLabel{{ i.id }}" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header text-white">
+                                                <h2 class="modal-title fs-5" id="exampleModalLabel">Edit Item</h2>
+                                                <button type="button" class="close-button" data-bs-dismiss="modal">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                            <form action="{% url 'edit_item' i.id %}" method="post" id="formEdit{{ i.id }}">
+                                                {% csrf_token %}
+                                                <div class="modal-body p-4">
+                                                    <label for="item"><strong>Item </strong><b class="text-danger">*</b></label>
+                                                    <input type="text" name="item" id="itemAdd{{ i.id }}" class="form-control mt-1" value="{{ i.item }}" required>
+                                                    <p id="error-messageEdit{{ i.id }}" class="text-danger mt-1" style="display: none;"></p>
+                            
+                                                    <label for="itemCategory" class="mt-4"><strong>Item Category </strong><b class="text-danger">*</b></label>
+                                                    <select name="itemCategory" id="itemCategory{{ i.id }}" class="form-select mt-1" required>
+                                                        <option value="" selected disabled>Select Item Category</option>
+                                                        {% for it in item_category %}
+                                                            <option value="{{ it.id }}" {% if it.item_category == i.item_category %}selected{% endif %}>
+                                                                {{ it.item_category }}
+                                                            </option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    
+                                                    <label for="unit" class="mt-4"><strong>Unit </strong><b class="text-danger">*</b></label>
+                                                    <input type="text" name="unit" id="unit{{ i.id }}" class="form-control mt-1" value="{{ i.unit }}" required>
+                                                    
+                            
+                                                    <label for="desc" class="mt-4"><strong>Description </strong></label>
+                                                    <textarea name="desc" id="" class="form-control">{{ i.description }}</textarea>
+                            
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="add-btn"><i class="bi bi-check-circle-fill"></i> Save Changes</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No more data available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <nav aria-label="Page navigation">
+                <div class="pagination1">
+                    {% if item.has_previous %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ item.previous_page_number }}">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="page-number">
+                        <span style="margin: 0px 10px;">{{ item.number }}</span>
+                    </div>
+                    
+                    {% if item.has_next %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ item.next_page_number }}">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                    </div>
+                    {% endif %}
+                </div>
+            </nav>
+
+        </div>        
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- add item reload -->
+<script>
+$(document).ready(function () {
+    $("#formAdd").submit(function (e) {
+        e.preventDefault();
+
+        $.ajax({
+            type: "POST",
+            url: "{% url 'items' %}",
+            data: $(this).serialize(),
+            dataType: "json",
+            success: function (response) {
+                $("#exampleModal").modal("hide");
+                $("#formAdd")[0].reset();
+
+                let newRow = `
+                <tr id="row-${response.id}">
+                    <td>${response.item}</td>
+                    <td>${response.item_category}</td>
+                    <td>${response.unit}</td>
+                    <td>${response.available_quantity}</td>
+                    <td>${response.description}</td>
+                    <td>
+                        <div class="text-end">
+                            <a href="javascript:void(0);" class="btn-edit me-2 edit-item" data-id="${response.id}" data-bs-toggle="modal" data-bs-target="#editModal${response.id}">
+                                <i class="fa fa-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" class="btn-delete delete-item" data-id="${response.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>`;
+
+                // Generate category dropdown dynamically
+                let categoryOptions = `<option value="" disabled>Select Item Category</option>`;
+                {% for it in item_category %}
+                categoryOptions += `<option value="{{ it.id }}">{{ it.item_category }}</option>`;
+                {% endfor %}
+
+                let editModal = `
+                <div class="modal fade" id="editModal${response.id}" tabindex="-1" aria-labelledby="editModalLabel${response.id}" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header text-white">
+                                <h2 class="modal-title fs-5">Edit Item</h2>
+                                <button type="button" class="close-button" data-bs-dismiss="modal">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                            <form action="{% url 'edit_item' 0 %}".replace("0", response.id)" method="post" id="formEdit${response.id}">
+                                {% csrf_token %}
+                                <div class="modal-body p-4">
+                                    <label><strong>Item </strong><b class="text-danger">*</b></label>
+                                    <input type="text" name="item" class="form-control mt-1" value="${response.item}" required>
+                                    
+                                    <label class="mt-4"><strong>Item Category </strong><b class="text-danger">*</b></label>
+                                    <select name="itemCategory" class="form-select mt-1" id="categoryDropdown${response.id}" required>
+                                        ${categoryOptions}
+                                    </select>
+                                    
+                                    <label class="mt-4"><strong>Unit </strong><b class="text-danger">*</b></label>
+                                    <input type="text" name="unit" class="form-control mt-1" value="${response.unit}" required>
+                                    
+                                    <label class="mt-4"><strong>Description </strong></label>
+                                    <textarea name="desc" class="form-control">${response.description}</textarea>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="submit" class="add-btn"><i class="bi bi-check-circle-fill"></i> Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>`;
+
+                $("tbody").prepend(newRow);
+                $("body").append(editModal);
+
+                // ✅ Set the correct category AFTER ensuring options are loaded
+                setTimeout(function () {
+                    $(`#categoryDropdown${response.id}`).val(response.item_category_id);
+                }, 100); // Small delay ensures the DOM is ready
+            },
+            error: function (error) {
+                alert("Error adding item!");
+            },
+        });
+    });
+});
+
+</script>
+
+    <!-- edit item reload -->
+    <script>
+        $(document).on("submit", "form[id^='formEdit']", function (e) {
+            e.preventDefault();
+            let formId = $(this).attr("id");
+            let itemId = formId.replace("formEdit", "");
+            let formData = $(this).serialize();
+
+            $.ajax({
+                type: "POST",
+                url: "{% url 'edit_item' 0 %}".replace("0", itemId),
+                data: formData,
+                dataType: "json",
+                success: function (response) {
+                    if (response.status === "success") {
+                        $("#editModal" + itemId).modal("hide"); // Hide modal
+
+                        // Update table cells instead of replacing the row
+                        $("#row-" + itemId + " td:nth-child(1)").text(response.item);
+                        $("#row-" + itemId + " td:nth-child(2)").text(response.item_category);
+                        $("#row-" + itemId + " td:nth-child(3)").text(response.unit);
+                        $("#row-" + itemId + " td:nth-child(4)").text(response.available_quantity);
+                        $("#row-" + itemId + " td:nth-child(5)").text(response.description);
+
+                    } else {
+                        alert("Something went wrong: " + response.message);
+                    }
+                },
+                error: function (xhr) {
+                    alert("Error updating item. Response: " + xhr.responseText);
+                },
+            });
+        });
+    </script>
+    <script>
+        function getCSRFToken() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/.test(settings.type) && !this.crossDomain) {
+                    xhr.setRequestHeader("X-CSRFToken", getCSRFToken());
+                }
+            }
+        });
+    </script>
+    
+
+    <!-- delete item reload -->
+    <script>
+        $(document).on("click", ".delete-item", function (event) {
+            event.preventDefault(); // Prevent the link from navigating
+    
+            let itemId = $(this).data("id");
+    
+            if (confirm("Are you sure you want to delete this item?")) {
+                $.ajax({
+                    type: "GET",
+                    url: "{% url 'delete_item' 0 %}".replace("0", itemId),
+                    success: function () {
+                        $("#row-" + itemId).fadeOut("slow", function () {
+                            $(this).remove();
+                        }); // Remove row smoothly
+                    },
+                    error: function () {
+                        alert("Error deleting item.");
+                    },
+                });
+            }
+        });
+    </script>
+    
+
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            let modal = document.getElementById("exampleModal");
+            let form = document.getElementById("formAdd");
+
+            modal.addEventListener("hidden.bs.modal", function () {
+                form.reset();
+                unitType.classList.remove("is-invalid");
+                unitType.setAttribute("aria-invalid", "false");
+                errorMessage.style.display = 'none';
+                unitType.removeAttribute("aria-describedby");
+            });
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".modal").forEach((modal) => {
+                modal.addEventListener("hidden.bs.modal", function () {
+                    const form = this.querySelector("form");
+                    if (form) {
+                        form.reset(); // Reset form fields
+                    }
+
+                    // Remove validation error classes and messages
+                    this.querySelectorAll(".is-invalid").forEach((input) => {
+                        input.classList.remove("is-invalid");
+                    });
+
+                    this.querySelectorAll(".text-danger").forEach((error) => {
+                        error.style.display = "none";
+                    });
+                });
+            });
+        });
+
+    </script>
+
+<!-- Live validation -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const itemInput = document.getElementById("itemAdd");
+    const categoryInput = document.getElementById("itemCategoryAdd");
+    const unitInput = document.getElementById("unitAdd");
+    const errorMessage = document.getElementById("error-messageAdd");
+    const form = document.getElementById("formAdd");
+
+    function checkItemExists() {
+        const itemName = itemInput.value.trim();
+        const itemCategory = categoryInput.value;
+        const itemUnit = unitInput.value.trim();
+
+        console.log("Working"); // Removed 'working' reference
+
+        if (!itemName || !itemCategory || !itemUnit) {
+            errorMessage.style.display = "none";
+            console.log("Not Iterate"); // Removed 'working' reference
+            return;
+        }
+
+        fetch(`/check_item/?name=${encodeURIComponent(itemName)}&category=${encodeURIComponent(itemCategory)}&unit=${encodeURIComponent(itemUnit)}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.log("Error detected:", data.error); // Debugging
+                    errorMessage.textContent = data.error;
+                    errorMessage.style.display = "block";  
+                } else {
+                    console.log("No error, hiding message.");
+                    errorMessage.style.display = "none";
+                }
+
+            })
+            .catch(error => console.error("Fetch Error:", error)); // Fixed error logging
+    }
+
+    // Check when user types or selects category
+    itemInput.addEventListener("input", checkItemExists);
+    categoryInput.addEventListener("change", checkItemExists);
+    unitInput.addEventListener("input", checkItemExists);
+
+    // Prevent form submission if error exists
+    form.addEventListener("submit", function (event) {
+        if (errorMessage.style.display === "block") {
+            event.preventDefault();
+        }
+    });
+
+    // Reset modal when closed
+    let modal = document.getElementById("exampleModal");
+    modal.addEventListener("hidden.bs.modal", function () {
+        form.reset();
+        errorMessage.style.display = 'none';
+    });
+});
+
+</script>
+     
+    
+
+
+<!-- edit form validate -->
+<script>
+function validateEditUnitType(itemId) {
+    const itemInput = document.querySelector(`#itemAdd${itemId}`);
+    const itemCategoryInput = document.querySelector(`#itemCategory${itemId}`);
+    const unitInput = document.querySelector(`#unit${itemId}`);
+    const errorMessage = document.querySelector(`#error-messageEdit${itemId}`);
+    const editForm = document.querySelector(`#formEdit${itemId}`);
+
+    function checkItemValidity() {
+        const itemVal = itemInput.value.trim();
+        const itemCategoryVal = itemCategoryInput.value.trim();
+        const unitVal = unitInput.value.trim();
+
+        // Check if the input is empty
+        if (!itemVal || !itemCategoryVal || !unitVal) {
+            itemInput.classList.add("is-invalid");
+            errorMessage.style.display = "block";
+            errorMessage.textContent = "All fields are required.";
+            return;
+        }
+
+        // Remove any previous error state
+        itemInput.classList.remove("is-invalid");
+        errorMessage.style.display = "none";
+
+        // Make AJAX request to check if the item with the same name, category, and unit exists
+        fetch(`/validate_item?item=${encodeURIComponent(itemVal)}&itemCategory=${encodeURIComponent(itemCategoryVal)}&unit=${encodeURIComponent(unitVal)}&exclude_id=${itemId}`)
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.error) {
+                    itemInput.classList.add("is-invalid");
+                    errorMessage.style.display = "block";
+                    errorMessage.textContent = data.error;
+                } else {
+                    itemInput.classList.remove("is-invalid");
+                    errorMessage.style.display = "none";
+                }
+            })
+            .catch((error) => {
+                console.error("Error during fetch:", error);
+            });
+    }
+
+    // Validate on input change
+    itemInput.addEventListener("keyup", checkItemValidity);
+    itemCategoryInput.addEventListener("change", checkItemValidity);
+    unitInput.addEventListener("keyup", checkItemValidity);
+
+    // Prevent form submission if validation fails
+    editForm.addEventListener("submit", (event) => {
+        if (errorMessage.style.display === "block" || itemInput.classList.contains("is-invalid")) {
+            event.preventDefault();
+        }
+    });
+}
+
+
+</script>
+
+<!-- Delete Conformation -->
+    <script>
+        function confirmDelete(event) {
+            // Prevent the default behavior of the link
+            event.preventDefault();
+
+            // Show a confirmation dialog
+            const userConfirmed = confirm("Are you sure you want to delete this item?");
+            
+            // If the user clicked "OK", navigate to the href
+            if (userConfirmed) {
+                window.location.href = event.target.closest('a').href;
+            }
+            
+            // If "Cancel", do nothing
+            return false;
+        }
+    </script>
+
+<!-- Sort table -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("unitTable");
+    const buttons = table.querySelectorAll("th button");
+
+    buttons.forEach((button, index) => {
+        button.addEventListener("click", function () {
+            const sortOrder = button.getAttribute("data-sort") === "asc" ? "desc" : "asc";
+            button.setAttribute("data-sort", sortOrder);
+            
+            const rows = Array.from(table.querySelector("tbody").rows);
+            
+            rows.sort((a, b) => {
+                let cellA = a.cells[index].textContent.trim();
+                let cellB = b.cells[index].textContent.trim();
+
+                // Check if the value is a number
+                if (!isNaN(cellA) && !isNaN(cellB)) {
+                    return sortOrder === "asc" ? cellA - cellB : cellB - cellA;
+                }
+
+                // Check if the value is a valid date
+                let dateA = Date.parse(cellA);
+                let dateB = Date.parse(cellB);
+                if (!isNaN(dateA) && !isNaN(dateB)) {
+                    return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+                }
+
+                // Default: Sort as text
+                cellA = cellA.toLowerCase();
+                cellB = cellB.toLowerCase();
+                return sortOrder === "asc" ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+            });
+
+            const tbody = table.querySelector("tbody");
+            rows.forEach(row => tbody.appendChild(row));
+
+            // Update the sort icon
+            updateSortIcon(button, sortOrder);
+        });
+    });
+
+    function updateSortIcon(button, sortOrder) {
+        const icon = button.querySelector("i");
+        if (sortOrder === "asc") {
+            icon.classList.remove("bi-caret-down-fill");
+            icon.classList.add("bi-caret-up-fill");
+        } else {
+            icon.classList.remove("bi-caret-up-fill");
+            icon.classList.add("bi-caret-down-fill");
+        }
+    }
+});
+</script>
+
+    <!-- Search -->
+    <script>
+        // Function to filter the table based on the search input
+        function filterTable() {
+            const input = document.getElementById("searchInput");
+            const filter = input.value.toLowerCase(); // Get the search term and convert it to lowercase
+            const table = document.getElementById("unitTable");
+            const rows = table.tBodies[0].rows; // Get all rows in the table body
+    
+            // Loop through each row and hide/show based on the search term
+            for (let i = 0; i < rows.length; i++) {
+                const unitTypeCell = rows[i].cells[0]; // Get the "Unit Type" cell
+                const unitTypeText = unitTypeCell.textContent || unitTypeCell.innerText;
+    
+                // Check if the search term is found in the "Unit Type" text
+                if (unitTypeText.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = ""; // Show the row
+                } else {
+                    rows[i].style.display = "none"; // Hide the row
+                }
+            }
+        }
+    </script>
+
+<!-- Export excel -->
+<script>
+    function exportToExcel(tableID, filename = '') {
+        // Get the table element
+        let table = document.getElementById(tableID);
+    
+        // Create a new table element without the "Action" column
+        let clonedTable = table.cloneNode(true);
+        let rows = clonedTable.rows;
+    
+        for (let i = 0; i < rows.length; i++) {
+            // Remove the last cell (Action column) from each row
+            rows[i].deleteCell(-1);
+        }
+    
+        // Convert the filtered table to a worksheet
+        let worksheet = XLSX.utils.table_to_sheet(clonedTable);
+    
+        // Create a new workbook and append the worksheet
+        let workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+    
+        // Generate Excel file and trigger a download
+        let excelFile = filename ? `${filename}.xlsx` : 'export.xlsx';
+        XLSX.writeFile(workbook, excelFile);
+    }
+</script>
+
+<!-- Export PDF -->
+<script>
+    async function exportToPDF(tableID, filename = '') {
+        const { jsPDF } = window.jspdf; // Use jsPDF from the library
+        let pdf = new jsPDF(); // Create a new PDF instance
+
+        // Add a title to the PDF
+        const title = "Item List"; // Change this to your desired heading
+        pdf.setFontSize(16);
+        pdf.text(title, 105, 10, { align: "center" }); // Center the title on the page
+
+        // Get the table element
+        let table = document.getElementById(tableID);
+
+        // Extract table rows and exclude the "Action" column
+        let headers = [];
+        let data = [];
+        let rows = table.rows;
+
+        // Get the headers (excluding the last "Action" column)
+        for (let cell of rows[0].cells) {
+            if (cell.cellIndex < rows[0].cells.length - 1) {
+                headers.push(cell.innerText.trim());
+            }
+        }
+
+        // Get the rows (excluding the last "Action" column)
+        for (let i = 1; i < rows.length; i++) {
+            let rowData = [];
+            for (let j = 0; j < rows[i].cells.length - 1; j++) {
+                rowData.push(rows[i].cells[j].innerText.trim());
+            }
+            data.push(rowData);
+        }
+
+        // Use autoTable to add the table to the PDF
+        pdf.autoTable({
+            head: [headers],
+            body: data,
+            startY: 20, // Adjust starting Y position (below the title)
+        });
+
+        // Save the PDF
+        let pdfFileName = filename ? `${filename}.pdf` : 'export.pdf';
+        pdf.save(pdfFileName);
+    }
+</script>
+
+<!-- Print -->
+<script>
+    function printTable(tableId) {
+    const table = document.getElementById(tableId).cloneNode(true);
+
+    // Remove action column and sort icons
+    const actionCells = table.querySelectorAll("thead th:last-child, tbody td:last-child");
+    const sortIcons = table.querySelectorAll(".bi-caret-down-fill");
+    actionCells.forEach(cell => cell.remove());
+    sortIcons.forEach(icon => icon.remove());
+
+    // Create an iframe for printing
+    let iframe = document.createElement("iframe");
+    iframe.style.position = "absolute";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "none";
+    document.body.appendChild(iframe);
+
+    let doc = iframe.contentDocument || iframe.contentWindow.document;
+
+    // Create printable content
+    let content = `
+        <html>
+        <head>
+            <title>Item List</title>
+            <style>
+                @media print {
+                    body, html { width: 100%; height: 100%; margin: 0; padding: 0; }
+                    #printTitle { text-align: center; font-size: 18px; margin-bottom: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; }
+                }
+                body { font-family: Arial, sans-serif; text-align: center; }
+            </style>
+        </head>
+        <body>
+            <h1 id="printTitle">Item List</h1>
+            ${table.outerHTML}
+            <script>
+                window.onload = function() {
+                    setTimeout(() => {
+                        window.print();
+                        window.onafterprint = function() { parent.document.body.removeChild(parent.document.querySelector('iframe')); };
+                    }, 500);
+                };
+            <\/script>
+        </body>
+        </html>
+    `;
+
+    // Write content to the iframe
+    doc.open();
+    doc.write(content);
+    doc.close();
+}
+
+</script>
+
+{% endblock %}

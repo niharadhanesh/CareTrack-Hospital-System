@@ -1,0 +1,2901 @@
+
+
+{% extends base_template %}
+
+{% block content %}
+{% load static %}
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+
+<style>
+
+
+.modal .modal-header {
+    display: flex;
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 10px 20px;
+    width: 100%; 
+    box-sizing: border-box; 
+    flex-wrap: nowrap; 
+}
+
+
+.modal .modal-header h3, .modal .modal-header button {
+    flex-shrink: 0;
+}
+  
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .modal {
+        width: 95%;
+    }
+
+    .modal-table th,
+    .modal-table td {
+        font-size: 14px;
+    }
+
+    .modal-table input {
+        font-size: 14px;
+        padding: 4px;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal {
+        width: 100%;
+    }
+
+    .modal-table th,
+    .modal-table td {
+        font-size: 12px;
+    }
+
+    .modal-table input {
+        font-size: 12px;
+        padding: 3px;
+    }
+}
+
+.notification-btn,
+.user-btn {
+    padding: 0;
+    margin: 0 !important;
+    
+    
+}
+
+   .container1 {
+    display: flex;
+    margin-top: 20px;
+    margin-left: 20px;
+    padding-right: 20px;
+    gap: 30px;
+    
+}
+.small-box {
+    width: 250px; /* Fixed width */
+    background-color: #fff;
+    border: 1px solid #ddd; /* Neutral border for the small box */
+    border-radius: 5px;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    height: 137.5px;
+}
+
+.small-box h3 {
+    font-size: 16px;
+    padding: 12px 15px; /* Padding for alignment */
+    margin: 0;
+    text-align: left;
+    color: #000; /* Default text color */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    border: 1px solid transparent; /* Default transparent border */
+    border-radius: 5px;
+}
+
+
+.small-box h3.active-heading {
+    color: #007bff; /* Blue text for the active heading */
+    /* border: 1px solid #78797a;  */
+    background-color: white; /* Light blue background for the active heading */
+}
+
+hr {
+    margin: 0;
+    border: none;
+    border-top: 1px solid #aaa9a9;
+}
+
+
+
+
+.big-box {
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    width: 72%;
+    overflow: hidden;
+    height: auto;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.header h3 {
+    font-size: 1.5em;
+    color: #333;
+    text-align: left;
+    
+}
+
+.header button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    text-align: right;
+}
+
+.header button:hover {
+    background-color: #007bff;
+}
+
+/* Modal Styles */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 999;
+}
+
+.modal-overlay.open {
+    display: block;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #fff;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    width: 90%; /* Default to 90% width */
+    max-width: 650px; /* Limit the maximum width */
+    box-sizing: border-box;
+    overflow: auto; /* Allow scrolling if content overflows */
+    max-height: 44vh; /* Limit modal height to viewport height */
+}
+
+.modal.open {
+    display: block;
+}
+
+
+
+.modal .header button {
+    font-size: 1.5em;
+    background: transparent;
+    border: none;
+    color: #999;
+    cursor: pointer;
+}
+
+
+
+.modal-body {
+    margin-top: 15px;
+    overflow-x: auto; /* Allow horizontal scrolling for the table */
+    overflow-y: auto; /* Allow vertical scrolling for the table */
+    max-height: 60vh; /* Limit the height of the body content */
+}
+
+.modal-table {
+    width: 100%;
+    min-width: 600px; /* Minimum width for tables on larger devices */
+    border-collapse: collapse;
+    table-layout: auto; /* Allow columns to adjust based on content */
+    margin-top: 10px;
+}
+
+.modal-table th,
+.modal-table td {
+    border: none !important;
+    padding: 10px;
+    text-align: left;
+    word-wrap: break-word; /* Ensure text wraps within cells */
+    
+}
+
+.modal-table th {
+    font-weight: bold;
+    background-color: white;
+
+}
+
+.modal-table td input {
+    width: 100%;
+    padding: 8px;
+    border-radius: 9px;
+    border: 1px solid #ccc;
+    box-sizing: border-box;
+}
+.modal-table td input:focus {
+    border: 4px solid #b2c6f9d7; /* Makes the border blue when focused */
+    outline: none; /* Removes the default outline for cleaner look */
+}
+
+.modal-table thead {
+    border-bottom: none !important; /* Removes bottom border from the header */
+}
+
+button {
+    padding: 10px 20px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .modal {
+        width: 95%;
+        max-height: 38vh; 
+    }
+
+
+    .modal-body {
+        max-height: 50vh; /* Reduce height for smaller screens */
+    }
+
+    .modal-table {
+        min-width: 400px; /* Adjust minimum width for smaller devices */
+    }
+
+    .modal-table th,
+    .modal-table td {
+        font-size: 0.9em; /* Reduce text size for smaller screens */
+        padding: 8px;
+    }
+
+    button {
+        padding: 8px 16px;
+        font-size: 0.9em;
+    }
+    .notification-btn,
+    .user-btn {
+        padding: 0; /* Remove padding for smaller devices */
+    }
+}
+
+@media (max-width: 480px) {
+    .modal {
+        padding: 15px; /* Reduce padding for very small devices */
+    }
+  
+    .modal-body {
+        max-height: 45vh; /* Further reduce height for very small screens */
+    }
+
+    .modal-table {
+        min-width: 300px; /* Further reduce minimum width */
+    }
+
+    .modal-table th,
+    .modal-table td {
+        font-size: 0.8em; /* Further reduce text size */
+        padding: 6px;
+    }
+
+    button {
+        padding: 6px 12px;
+        font-size: 0.8em;
+    }
+    
+    
+}
+
+button:hover {
+    background-color: #007bff;
+}
+
+.modal .footer {
+    text-align: right;
+}
+
+.modal .footer button {
+    background-color: #007bff;
+    color: white;
+    width: 90px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    text-align: center;
+}
+
+.modal .footer button:hover {
+    background-color: #007bff;
+}
+
+
+/* Table Styles */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    box-sizing: border-box; 
+}
+
+table th, table td {
+    padding: 9px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+    
+}
+
+table th {
+    background-color: #f4f4f4;
+    color: #333;
+    font-weight: bold;
+}
+
+table td {
+    color: #555;
+}
+
+table button {
+
+    color: #007bff;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+table button:hover {
+    background-color:white;
+    
+}
+
+table button:first-child {
+    background-color: white;
+    
+}
+
+table button:first-child:hover {
+    background-color: white;
+    color: #1a191f;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  
+
+    table th, table td {
+        font-size: 0.9em;
+        padding: 8px;
+    }
+    .container1 {
+    display: flex;
+    align-items: center;
+    
+}
+
+}
+
+@media (max-width: 480px) {
+    .big-box {
+        padding: 10px;
+    }
+
+    table th, table td {
+        font-size: 0.8em;
+        padding: 6px;
+    }
+
+    .header button {
+        padding: 8px 12px;
+        font-size: 0.9em;
+    }
+    
+    
+}
+
+
+
+.search-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+
+/* Style the search input fields */
+.search-row input[type="text"] {
+    width: 70%;
+    padding: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    margin-right: 10px;
+}
+.search-row input[type="text"]:focus {
+    border: 5px solid #b2c6f9d7; /* Blue border on focus */
+    outline: none; /* Removes default outline */
+}
+
+/* Style the search buttons (PDF, Word, Excel) */
+.search-row .file-icons {
+    display: flex;
+    justify-content: flex-end;
+    
+}
+.download-icons i {
+    color: #000;
+    font-size: 25px; 
+    width: 40px;     
+    height: 40px;  
+    display: inline-block;
+    text-align: center;    
+    line-height: 50px;     
+}
+
+.search-row .file-icons i {
+    font-size: 20px;
+    margin-left: 15px;
+    cursor: pointer;
+    color: #555;
+}
+
+/* Add hover effect for the file icons */
+.search-row .file-icons i:hover {
+    color: #b4b9bd;
+}
+
+/* Optional: Add some spacing and padding around the search row */
+.search-row {
+    margin-top: 20px;
+    padding: 10px;
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+}
+.active-heading {
+    color: #007bff;
+    font-weight: bold; /* Optional: Make the active heading bold */
+}
+.no-records {
+    display: table-row;
+    text-align: center;
+}
+/* General table styles */
+.custom-source-table,
+.custom-complaint_type-table,
+.custom-purpose-table {
+    width: 100%;
+    min-width: 300px !important;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+.custom-source-table th,
+.custom-source-table td,
+.custom-complaint_type-table th,
+.custom-complaint_type-table td,
+.custom-purpose-table th, 
+.custom-purpose-table td {
+    text-align: left;
+    word-wrap: break-word; /* Wrap long words */
+    overflow-wrap: break-word; /* Alternative for modern browsers */
+    white-space: normal;
+    
+}
+
+    
+.custom-source-table,
+.custom-complaint_type-table,
+.custom-purpose-table {
+    width: 100%;
+    min-width: 600px !important;
+    border-collapse: collapse;
+    table-layout: fixed;
+    overflow-x: auto; /* Enable horizontal scrolling */
+    -webkit-overflow-scrolling: touch
+}
+
+
+.footer {
+    padding-bottom: 10px;
+    padding-right: 10px;
+    height: 55px;
+    text-align: right;
+}
+
+
+
+.small-box .box-item {
+    cursor: pointer;
+    text-align: left;
+   
+}
+
+.big-box {
+    gap: 20px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Responsive styles for smaller screens (Mobile and tablet) */
+@media (max-width: 768px) {
+    .container1 {
+        flex-direction: column;
+    }
+
+    .header h3, .box-item {
+        font-size: 1.3rem;
+    }
+
+    
+
+    .download-icons img {
+        width: 20px;
+        height: 25px;
+    }
+
+  
+
+    .footer {
+        padding: 10px;
+    }
+
+    /* For small screens: stack items vertically */
+    .small-box {
+        width: 300px;
+        text-align: center;
+        height: 137.5px;
+        
+    }
+
+    .big-box {
+        padding: 15px;
+    }
+
+    .big-box .header {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .big-box .search-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .big-box .download-icons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .modal-table input {
+        width: 100%;
+    }
+    .purpose-pagination{
+        padding-bottom: 10px;
+    }
+    .notification-btn,
+.user-btn {
+    padding: 0;
+    
+}
+.custom-source-table,
+.custom-complaint_type-table,
+.custom-purpose-table {
+    border-collapse: collapse;
+    table-layout: auto;
+    overflow-x: auto; /* Enable horizontal scrolling */
+    -webkit-overflow-scrolling: touch
+}
+.custom-source-table td,
+.custom-complaint_type-table td,
+.custom-purpose-table td {
+    text-align: left;
+    word-wrap: break-word; /* Wrap long words */
+    overflow-wrap: break-word; /* Alternative for modern browsers */
+    white-space: normal;
+    
+}
+
+
+}
+
+/* Further adjustments for very small screens (max-width: 480px) */
+@media (max-width: 480px) {
+    .box-item {
+        font-size: 14px;
+    }
+    .container1{
+        padding-right: 20px;
+    }
+
+    .header h3 {
+        font-size: 2rem;
+    }
+
+    .search-row input {
+        font-size: 12px;
+    }
+  
+
+    .footer button {
+        width: 20px ;
+    }
+
+    .download-icons {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    .footer {
+        font-size: 0.9rem;
+        padding-top: none;
+        height: 70px;
+    }
+
+
+
+   
+
+
+
+}
+
+/* Ensure tables are scrollable horizontally on smaller screens */
+@media (max-width: 768px) {
+    
+
+    /* Ensure the big-box adapts */
+    .big-box {
+        width: 100%;
+    }
+
+
+}
+
+/* Ensure the footer buttons are responsive */
+.footer button {
+    font-size: 14px;
+    
+}
+
+
+   
+    @media (max-width: 768px) {
+        #source-pagination button,
+        #complaint_type-pagination button,
+        #purpose-pagination button {
+
+            width: 40px; 
+        }
+    }
+
+    
+    @media (max-width: 576px) {
+        #source-pagination button,
+        #complaint_type-pagination button,
+        #purpose-pagination button {
+            width: 40px; 
+        }
+    }
+    .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling for touch devices */
+}
+
+.custom-source-table,
+.custom-complaint_type-table,
+.custom-purpose-table {
+    width: 100%; /* Full width of the container */
+    max-width: 100%; /* Prevent the table from growing beyond the container */
+    table-layout: fixed; /* Fixed layout to ensure columns have fixed widths */
+    border-collapse: collapse; /* Ensure neat borders */
+    overflow-x: auto; /* Enable horizontal scrolling if needed */
+}
+
+.custom-source-table th,
+.custom-complaint_type-table th,
+.custom-purpose-table th,
+.custom-source-table td,
+.custom-complaint_type-table td,
+.custom-purpose-table td {
+    text-align: left; /* Align text to the left */
+    word-wrap: break-word; /* Wrap long text */
+    overflow-wrap: break-word; /* For modern browsers */
+    white-space: normal; /* Allow text to wrap */
+    padding: 8px; /* Add spacing for readability */
+    
+}
+
+/* Define fixed column widths */
+.custom-source-table th:nth-child(1),
+.custom-complaint_type-table th:nth-child(1),
+.custom-purpose-table th:nth-child(1),
+.custom-source-table td:nth-child(1),
+.custom-complaint_type-table td:nth-child(1),
+.custom-purpose-table td:nth-child(1) {
+    width: 25%; /* First column width */
+}
+
+.custom-source-table th:nth-child(2),
+.custom-complaint_type-table th:nth-child(2),
+.custom-purpose-table th:nth-child(2),
+.custom-source-table td:nth-child(2),
+.custom-complaint_type-table td:nth-child(2),
+.custom-purpose-table td:nth-child(2) {
+    width: 50%; /* Second column width */
+}
+
+.custom-source-table th:nth-child(3),
+.custom-complaint_type-table th:nth-child(3),
+.custom-purpose-table th:nth-child(3),
+.custom-source-table td:nth-child(3),
+.custom-complaint_type-table td:nth-child(3),
+.custom-purpose-table td:nth-child(3) {
+    width: 25%; /* Third column width */
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .custom-source-table,
+    .custom-complaint_type-table,
+    .custom-purpose-table {
+        font-size: 0.9em; /* Reduce font size for smaller devices */
+    }
+    
+    .custom-source-table th,
+    .custom-source-table td,
+    .custom-complaint_type-table th,
+    .custom-complaint_type-table td,
+    .custom-purpose-table th,
+    .custom-purpose-table td {
+        padding: 6px; /* Adjust padding for smaller screens */
+    }
+}
+
+@media (max-width: 480px) {
+    .custom-source-table,
+    .custom-complaint_type-table,
+    .custom-purpose-table {
+        font-size: 0.8em; /* Further reduce font size */
+    }
+    
+    .custom-source-table th,
+    .custom-source-table td,
+    .custom-complaint_type-table th,
+    .custom-complaint_type-table td,
+    .custom-purpose-table th,
+    .custom-purpose-table td {
+        padding: 4px; /* Further adjust padding */
+    }
+}
+.btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px; /* Space between icon and text */
+    font-weight: bold;
+}
+
+.btn i {
+    font-size: 1em; /* Adjust icon size */
+}
+
+
+.page-number{
+      padding-left: 10px;
+       padding-right: 10px;
+        background-color: #848484;
+        color: white;
+        padding-top: 8px;
+        padding-bottom: 7px;
+        border-radius: 3px;
+    }
+    .page-item1{
+    padding: 8px 8px;
+    color:#848484;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+#source-table-body .icon-button,
+#complaint_type-table-body .icon-button,
+#Purpose-table-body .icon-button {
+    background-color: transparent !important;
+    color: inherit;
+    transition: none !important;
+}
+
+.icon-button:hover,
+.icon-button:active,
+.icon-button:focus {
+    background-color: transparent !important;
+    color: inherit !important;
+}
+/* Fix for the Save changes button to keep text on a single line */
+.edit-section-btn, 
+.edit-section,
+#edit-purpose-modal .footer button {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 10px 15px;
+    line-height: 1;
+    height: auto;
+    min-width: 150px; /* Ensure there's enough width for the text */
+    text-align: center;
+}
+
+/* Make sure the icon and text stay together */
+#edit-purpose-modal .footer button i {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 5px;
+}
+/* Fix for action buttons - remove spacing between icons */
+.icon-button {
+    background-color: transparent !important;
+    color: inherit;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    min-width: auto !important;
+    border: none;
+    display: inline-block;
+}
+
+/* Make the icons sit directly next to each other */
+#Purpose-table-body td:last-child,
+#complaint_type-table-body td:last-child,
+#source-table-body td:last-child {
+    white-space: nowrap;
+    text-align: center;
+    padding: 8px 4px;
+}
+
+/* Remove any margin/padding from the icons themselves */
+.icon-button i {
+    margin: 0 3px;
+    padding: 0;
+}
+
+/* Ensure the action column doesn't wrap */
+.custom-purpose-table th:nth-child(3),
+.custom-complaint_type-table th:nth-child(3),
+.custom-source-table th:nth-child(3),
+.custom-purpose-table td:nth-child(3),
+.custom-complaint_type-table td:nth-child(3),
+.custom-source-table td:nth-child(3) {
+    width: 17%;
+    white-space: nowrap;
+}
+.custom-close {
+    color: #ffffff; /* Ensure text is white */
+    float: inline-end;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    align-items: center;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.custom-close:hover,
+.custom-close:focus {
+    color: rgb(195, 195, 195); /* Light gray on hover/focus */
+    text-decoration: none;
+}
+</style>
+
+
+
+    <div class="container1">
+        <div class="small-box">
+            <h3 class="box-item active-heading" onclick="showBox('purpose-box')">Purpose</h3>
+            <hr>
+            <h3 class="box-item" onclick="showBox('complaint-type-box')">Complaint Type</h3>
+            <hr>
+            <h3 class="box-item" onclick="showBox('source-box')">Source</h3>
+        </div>
+        
+        
+        
+        <!-- Purpose Box -->
+        <div class="big-box" id="purpose-box">
+            <div class="header">
+                <h3>Purpose List</h3>
+                <button onclick="openModal('add-purpose-modal')" class="btn btn-primary btn-sm btn-bl
+                ock btn-responsive"><i class="fas fa-plus"></i> Add Purpose</button>
+            </div>
+            <div class="search-row">
+                <input type="text" id="purpose-search" placeholder="Search Purpose" onkeyup="filterPurpose()">
+                
+                
+                <div class="download-icons">
+                    <a href="#" onclick="downloadPurposeTableAsPDF()">
+                        <i class="fa fa-file-pdf icon-large" ></i>
+                    </a>
+                    <a href="#" onclick="downloadPurposeData('excel')">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+                    <a href="#"  onclick="printPurposeTable()">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>
+                </div>
+            </div>
+            <div id="modal-overlay" class="modal-overlay" onclick="closeModal('add-purpose-modal')"></div>
+            <div id="add-purpose-modal" class="modal" style="padding: 0; padding-bottom: 10px;">
+                <div class="modal-header" style="height: 60px; background-color: #007bff;">
+                    <h3 style="text-align: left; color: white; font-size: 22px; padding-top: 10px;"><strong>Add Purpose</strong></h3>
+                    <button class="custom-close"  onclick="closeModal('add-purpose-modal')">&times;</button>
+                </div>
+                <div class="body" style="padding-right: 5px; padding-left: 5px;">
+                    <div class="table-wrapper">
+                        <table class="modal-table">
+                            <thead>
+                                <tr style="background-color:  white;">
+                                    <th>Purpose <span style="color: red;">*</span></th>
+                                    <th>Description</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbodyid1">
+                                <tr class="purpose-row">
+                                    <td><input style="width: 160px;" type="text" class="purpose-name" required></td>
+                                    <td><input style="width: 400px;" type="text" class="purpose-description"></td>
+                                    <td style="text-align: left; padding: 0;">
+                                        <button style="color: rgb(226, 8, 8); font-size: 25px; padding: 0;" class="remove-row" onclick="removeRow(this)">&times;</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button style="padding: 10px; padding-top: 5px; padding-bottom: 5px;" type="button" class="add-row-button" data-tbody-id="tbodyid1"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+                <div class="footer" style="padding-bottom: 20px;">
+                    <button style="padding-left: 4px; padding-right: 4px;" class="" onclick="savePurpose()"><i class="fas fa-check" style="color: #2980b9; background-color:white; border-radius: 10px; padding: 2px;"></i> Save</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto; width: 100%;">
+                <table class="purpose-table custom-purpose-table" style="border-collapse: collapse; width: 100%;">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%; text-align: left;">Purpose 
+                                <i id="sort-icon-triangle" class="fa fa-caret-down" style="color: #999;" onclick="sortTableByPurpose()"></i>
+                            </th>
+                            <th style="width: 58%; text-align: left;">Description</th>
+                            <th style="width: 17%; text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="Purpose-table-body">
+                        {% if purposes %}
+                            {% for purpose in purposes %}
+                            <tr id="purpose-row-{{ purpose.id }}">
+                                <td>{{ purpose.name }}</td>
+                                <td>{{ purpose.description }}</td>
+                                <td style="text-align: center;">
+                                    <!-- Edit Icon -->
+                                    <button onclick="editPurpose('{{ purpose.id }}')" class="icon-button" style="width: 10px; color: #007bff;">
+                                        <i class="fa fa-edit text-primary"></i>
+                                    </button>
+                                    <!-- Delete Icon -->
+                                    <button onclick="deletePurpose('{{ purpose.id }}')" class="icon-button" style="color: rgb(180, 82, 82); background-color: white; width: 10px;">
+                                        <i class="fa-solid fa-trash-can text-danger"></i>                                     </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                    No records available
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="modal-overlay" class="modal-overlay" onclick="closeModal('edit-purpose-modal')"></div>
+<div id="edit-purpose-modal" class="modal" style="padding: 0; height: 300px; padding-bottom: 10px;">
+    <div class="modal-header" style="height: 60px; background-color: #007bff;">
+        <h3 style="color: white; font-size: 22px;"><strong>Edit Purpose</strong></h3>
+        <button class="custom-close" onclick="closeModal('edit-purpose-modal')">&times;</button>
+    </div>
+    <div class="body" style="padding: 10px;">
+            <div class="table-wrapper">
+                <table class="modal-table">
+                    <thead >
+                        <tr>
+                            <th>Purpose <span style="color: red;">*</span></th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyid01">
+                        <tr class="purpose-row">
+                            <td><input style="width: 150px; " type="text" class="purpose-name" placeholder="Enter Purpose Name" required></td>
+                            <td><input style="width: 440px;" type="text" class="purpose-description" ></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+    </div>
+    <div class="footer">
+        <button class=" edit-section btn1 " onclick="savechangePurpose()"><i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;"></i> Save changes</button>
+    </div>
+</div>
+            
+            <div class="footer" style="background-color: white; text-align: right; padding-top: 0 !important;">
+                <div id="purpose-pagination">
+                    <button class="page-item1" style="background-color: white; color: rgb(107, 105, 105); padding: 10px; font-size: 18px;" id="purpose-prev-btn" onclick="changePurposePage(-1)"><i class="bi bi-caret-left-fill"></i></button>
+                    <span id="purpose-page-number" class="page-number"></span>
+                    <button class="page-item1" style="background-color:white; color: rgb(107, 105, 105);  padding: 10px; font-size: 18px;" id="purpose-next-btn" onclick="changePurposePage(1)"><i class="bi bi-caret-right-fill"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Complaint Type Box -->
+        <div class="big-box" id="complaint-type-box" style="display: none;">
+            <div class="header">
+                <h3>Complaint Type List</h3>
+                <button onclick="openModal('add-complaint-type-modal')" ><i class="fas fa-plus"></i> Add Complaint Type</button>
+            </div>
+            <div class="search-row">
+                <input type="text" id="complaint-search" placeholder="Search Complaint Type" onkeyup="filterComplaint()">
+                
+                <div class="download-icons">
+                    <a href="#" onclick="downloadComplaintTableAsPDF()">
+                        <i class="fa fa-file-pdf icon-large" ></i>
+                    </a>
+                    <a href="#" onclick="downloadComplaintData('excel')">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+                    <a href="#"  onclick="printComplaintTable()">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>
+                </div>
+            </div>
+            <div id="modal2-overlay" class="modal-overlay" onclick="closeModal('add-complaint-type-modal')"></div>
+            <div id="add-complaint-type-modal" class="modal" style="padding: 0; padding-bottom: 10px;">
+                <div class="modal-header" style="height: 63px; background-color: #007bff;">
+                    <h3 style="color: white; font-size: 22px;"><strong>Add Complaint Type</strong></h3>
+                    <button  class="custom-close" onclick="closeModal('add-complaint-type-modal')">&times;</button>
+                </div>
+                <div class="body" style="padding-right: 5px; padding-left: 5px;">
+                    <div class="table-wrapper">
+                        <table class="modal-table">
+                        <thead >
+                            <tr>
+                                <th>Complaint Type <span style="color: red;">*</span></th>
+                                <th>Description</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyid2">
+                            <tr class="complaint-row">
+                                <td><input style="width: 160px;" type="text" class="complaint-name" required></td>
+                                <td><input style="width: 400px;" type="text" class="complaint-description" ></td>
+                                <td style="text-align: left; padding: 0;">
+                                    <button style="color: rgb(226, 8, 8); font-size: 25px; padding: 0;" class="remove-row" onclick="removeRow(this)">&times;</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button style="padding: 10px; padding-top: 5px; padding-bottom: 5px;" type="button" class="add-row-button" data-tbody-id="tbodyid2"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    
+                </div>
+                <div class="footer">
+                    <button style="padding-left: 4px; padding-right: 4px;" onclick="saveComplaintType()"><i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;"></i> Save</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto; width: 100%;">
+                <table class="complaint-table custom-complaint_type-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 25%; text-align: left;">Complaint 
+                                <i id="complaint-sort-icon-triangle" class="fa fa-caret-down" style="color: #999;" onclick="sortTableByComplaint()"></i>
+                            </th>
+                            <th style="width: 57%; text-align: left;">Description</th>
+                            <th style="width: 17%; text-align: center;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaint-type-table-body">
+                        {% if complaint_types %}
+                            {% for complaint_type in complaint_types %}
+                            <tr id="complaint_type-row-{{ complaint_type.id }}">
+                                <td>{{ complaint_type.name }}</td>
+                                <td>{{ complaint_type.description }}</td>
+                                <td style="text-align: center;">
+                                    <!-- Edit Icon -->
+                                    <button onclick="editComplaint('{{ complaint_type.id }}')" class="icon-button" style="width: 10px; color: #007bff;" >
+                                        <i class="fa fa-edit text-primary"></i>
+                                    </button>
+                                    <!-- Delete Icon -->
+                                    <button onclick="deleteComplaint('{{ complaint_type.id }}')" class="icon-button" style="color: rgb(180, 82, 82); background-color: white; width: 10px;">
+                                        <i class="fa-solid fa-trash-can text-danger"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr style="text-align: center; padding: 10px; height: 30px;">
+                                <td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                    No records available
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+                <div id="modal2-overlay" class="modal-overlay" onclick="closeModal('edit-complaint-type-modal')"></div>
+                <div id="edit-complaint-type-modal" class="modal" style="padding: 0; height: 300px; padding-bottom: 10px;">
+                    <div class="modal-header" style="height: 60px; background-color: #007bff;">
+                        <h3 style="color: white; font-size: 22px;"><strong>Edit Complaint Type</strong></h3>
+                        <button class="custom-close" onclick="closeModal('edit-complaint-type-modal')">&times;</button>
+                    </div>
+                    <div class="body" style="padding: 10px;">
+                        <div class="table-wrapper">
+                            <table class="modal-table">
+                                <thead>
+                                    <tr>
+                                        <th>Complaint Type <span style="color: red;">*</span></th>
+                                        <th>Description</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="edit-complaint-type-body">
+                                    <tr>
+                                        <td><input style="width: 140px;" type="text" id="edit-complaint-name" class="complaint-name" required></td>
+                                        <td><input style="width: 440px;" type="text" id="edit-complaint-description" class="complaint-description"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="footer">
+                        <button class="edit-section" onclick="saveComplaintChanges()"><i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;"></i> Save changes</button>
+                    </div>
+                </div>
+                <div class="footer" style="background-color: white; text-align: right; padding-top: 0 !important;">
+                    <div id="complaint_type-pagination">
+                        <button class="page-item1" style="background-color: white; color: rgb(107, 105, 105); padding: 10px; font-size: 18px;" id="purpose-prev-btn" onclick="changeComplaintTypePage(-1)"><i class="bi bi-caret-left-fill"></i></button>
+                    <span id="complaint_type-page-number" class="page-number"> style="background-color: #d2cccc; padding-left: 10px; padding-right: 10px; padding-top: 6px; padding-bottom: 6px;"></span>
+                    <button style="background-color:white; color: rgb(107, 105, 105); padding: 10px; font-size: 18px;" id="purpose-next-btn" onclick="changeComplaintTypePage(1)"><i class="bi bi-caret-right-fill"></i></button>
+                    </div>
+                </div>
+            
+        </div>
+
+
+
+
+
+
+        <!-- Source Box -->
+        <div class="big-box" id="source-box" style="display: none;">
+            <div class="header">
+                <h3>Source List</h3>
+                <button onclick="openModal('add-source-modal')"><i class="fas fa-plus"></i> Add Source</button>
+            </div>
+            <div class="search-row">
+                <input type="text" id="source-search" placeholder="Search Source" onkeyup="filterSource()">
+                
+                <div class="download-icons">
+                    <a href="#" onclick="downloadSourceTableAsPDF()">
+                        <i class="fa fa-file-pdf icon-large" ></i>
+                    </a>
+                    <a href="#" onclick="downloadSourceData('excel')">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+                    <a href="#"  onclick="printSourceTable()">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>
+                </div>
+            </div>
+            <div id="modal3-overlay" class="modal-overlay" onclick="closeModal('add-source-modal')"></div>
+            <div id="add-source-modal" class="modal" style="padding: 0; padding-bottom: 10px;">
+                <div class="modal-header" style="height: 60px; background-color: #007bff;" >
+                    <h3 style="color: white; font-size: 22px;"><strong>Add Source</strong></h3>
+                    <button class="custom-close" onclick="closeModal('add-source-modal')">&times;</button>
+                </div>
+                <div class="body" style="padding-left: 5px; padding-right: 5px;">
+                    <div class="table-wrapper">
+                        <table class="modal-table" >
+                        <thead >
+                            <tr>
+                                <th>Source <span style="color: red;">*</span></th>
+                                <th>Description</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyid3">
+                            <tr class="source-row">
+                                <td><input style="width: 160px;" type="text" class="source-name" required></td>
+                                <td><input style="width: 400px;" type="text" class="source-description" ></td>
+                                <td style="text-align: left; padding: 0;">
+                                    <button style="color: rgb(226, 8, 8); font-size: 25px; padding: 0;" class="remove-row" onclick="removeRow(this)">&times;</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <button style="padding: 10px; padding-top: 5px; padding-bottom: 5px;"  type="button" class="add-row-button" data-tbody-id="tbodyid3"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                    
+                </div>
+                <div class="footer">
+                    <button style="padding-left: 4px; padding-right: 4px;" onclick="saveSource()"><i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;"></i> Save</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto; width: 100%;">
+            <table class="source-table custom-source-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%; text-align: left;">Source <i id="source-sort-icon-triangle" class="fa fa-caret-down" style="color: #999;" onclick="sortTableBySource()"></i>
+                        </th>
+                        <th style="width: 60%; text-align: left;">Description</th>
+                        <th style="width: 15%; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="source-table-body">
+                    {% if sources and sources|length > 0 %}
+                        {% for source in sources %}
+                        <tr id="source-row-{{ source.id }}">
+                            <td>{{ source.name }}</td>
+                            <td>{{ source.description }}</td>
+                            <td style="text-align: center;">
+                                <!-- Edit Icon -->
+                                <button onclick="editSource('{{ source.id }}')" class="icon-button" style="width: 10px;">
+                                    <i class="fa fa-edit text-primary"></i>
+                                </button>
+                                <!-- Delete Icon -->
+                                <button onclick="deleteSource('{{ source.id }}')" class="icon-button" style="color: rgb(180, 82, 82); background-color: white; width: 10px;">
+                                    <i class="fa-solid fa-trash-can text-danger"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr class="no-records">
+                            <td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                No records available
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+            <div id="modal3-overlay" class="modal-overlay" onclick="closeModal('edit-source-modal')"></div> 
+<div id="edit-source-modal" class="modal" style="padding: 0; height: 300px; padding-bottom: 10px;"> 
+    <div class="modal-header" style="height: 60px; background-color: #007bff;">
+        <h3 style="color: white; font-size: 22px;"><strong>Edit Source</strong></h3> 
+        <button class="custom-close" onclick="closeModal('edit-source-modal')">&times;</button> 
+    </div>
+
+    <div class="body" style="padding: 10px;">
+        <div class="table-wrapper">
+            <table class="modal-table">
+                <thead>
+                    <tr>
+                        <th>Source <span style="color: red;">*</span></th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="source-row">
+                        <td><input id="edit-source-name" type="text" class="source-name" style="width: 140px;" required></td>
+                        <td><input id="edit-source-description" type="text" class="source-description" style="width: 440px;" /></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footer">
+        <button class="edit-section " onclick="saveSourceChanges()"><i class="fas fa-check" style="color: #007bff; background-color:white; border-radius: 10px; padding: 2px;"></i> Save changes</button>
+    </div>
+</div>
+            <div class="footer" style="background-color:white; text-align: right; padding-top: 0 !important;">
+                <div id="source-pagination">
+                    <button style="background-color: white; color: rgb(107, 105, 105);padding: 10px; font-size: 18px;" id="purpose-prev-btn" onclick="changeSourcePage(-1)"><i class="bi bi-caret-left-fill"></i></button>
+                    <span id="source-page-number" class="page-number"></span>
+                    <button style="background-color:white; color: rgb(107, 105, 105);  padding: 10px; font-size: 18px;" id="purpose-next-btn" onclick="changeSourcePage(1)"><i class="bi bi-caret-right-fill"></i></button>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div> 
+</div>
+
+<script>
+    
+
+    window.onload = function () {
+    const savedBoxId = localStorage.getItem('selectedBox') || 'purpose-box';
+    showBox(savedBoxId);
+};
+
+function showBox(boxId) {
+    // Hide all big boxes
+    const boxes = document.querySelectorAll('.big-box');
+    boxes.forEach(box => {
+        box.style.display = 'none';
+    });
+
+    // Show the selected big box
+    const activeBox = document.getElementById(boxId);
+    if (activeBox) {
+        activeBox.style.display = 'block';
+    }
+
+    // Update the heading styles to highlight the active one
+    updateHeadingColor(boxId);
+
+    // Save the current box to localStorage
+    localStorage.setItem('selectedBox', boxId);
+}
+
+function updateHeadingColor(activeBoxId) {
+    // Reset all heading styles to default
+    const headings = document.querySelectorAll('.box-item');
+    headings.forEach(heading => heading.classList.remove('active-heading'));
+
+    // Add the active class to the heading corresponding to the active box
+    const activeHeading = document.querySelector(`.box-item[onclick="showBox('${activeBoxId}')"]`);
+    if (activeHeading) {
+        activeHeading.classList.add('active-heading');
+    }
+}
+
+
+        function filterPurpose() {
+    var input = document.getElementById('purpose-search').value.toUpperCase();
+    var table = document.getElementById('Purpose-table-body');
+    var rows = table.querySelectorAll('tr'); // Get all rows
+    var noRecordsMessage = table.querySelector('.no-records'); // Find the "No records" message
+    var found = false; // Flag to track if any row is found
+
+    // If the input is empty, reload the page
+    if (input === '') {
+        window.location.reload();
+        return;
+    }
+
+    // Loop through all rows and filter by the search term
+    for (var i = 0; i < rows.length; i++) {
+        var purposeName = rows[i].getElementsByTagName("td")[0]; // Get the first column (Purpose Name)
+        if (purposeName) {
+            var textValue = purposeName.textContent || purposeName.innerText;
+            if (textValue.toUpperCase().indexOf(input) > -1) {
+                rows[i].style.display = ""; // Show matching row
+                found = true;
+            } else {
+                rows[i].style.display = "none"; // Hide non-matching row
+            }
+        }
+    }
+
+    // Handle "No records available" row
+    if (!found) {
+        if (!noRecordsMessage) {
+            // Add "No records available" row if it doesn't exist
+            var noRecordsRow = document.createElement('tr');
+            noRecordsRow.className = 'no-records';
+            noRecordsRow.innerHTML = '<td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">No records available</td>';
+            table.appendChild(noRecordsRow);
+        } else {
+            // Ensure the existing "No records" message is visible
+            noRecordsMessage.style.display = "";
+        }
+    } else if (noRecordsMessage) {
+        // Hide "No records available" row if there are matching rows
+        noRecordsMessage.style.display = "none";
+    }
+}
+
+
+function filterComplaint() {
+    var input = document.getElementById('complaint-search').value.toUpperCase();
+
+    // Check if the search input is empty
+    if (input === "") {
+        window.location.reload(); // Reload the page if the search bar is empty
+        return; // Exit the function
+    }
+
+    var table = document.getElementById('complaint-type-table-body');
+    var rows = table.getElementsByTagName('tr');
+    var noRecordsMessage = table.querySelector('.no-records');
+    var found = false;
+
+    // Loop through all rows and filter by the search term
+    for (var i = 0; i < rows.length; i++) {
+        var complaintName = rows[i].getElementsByTagName("td")[0]; // First column (Complaint Name)
+        if (complaintName) {
+            var textValue = complaintName.textContent || complaintName.innerText;
+            if (textValue.toUpperCase().indexOf(input) > -1) {
+                rows[i].style.display = ""; // Show matching row
+                found = true;
+            } else {
+                rows[i].style.display = "none"; // Hide non-matching row
+            }
+        }
+    }
+
+    // Handle "No records available" row
+    if (!found) {
+        if (!noRecordsMessage) {
+            // Add "No records available" row if it doesn't exist
+            var noRecordsRow = document.createElement('tr');
+            noRecordsRow.className = 'no-records';
+            noRecordsRow.innerHTML = '<td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">No records available</td>';
+            table.appendChild(noRecordsRow);
+        } else {
+            noRecordsMessage.style.display = ""; // Ensure the row is visible
+        }
+    } else if (noRecordsMessage) {
+        // Hide "No records available" row if there are matching rows
+        noRecordsMessage.style.display = "none";
+    }
+}
+
+
+// Function to filter source data based on input and show "No records" message
+function filterSource() {
+    var input = document.getElementById('source-search').value.toUpperCase();
+
+    // Check if the search input is empty
+    if (input === "") {
+        window.location.reload(); // Reload the page if the search bar is empty
+        return; // Exit the function
+    }
+
+    var table = document.getElementById('source-table-body');
+    var rows = table.getElementsByTagName('tr');
+    var noRecordsMessage = table.querySelector('.no-records');
+    var found = false;
+
+    // Loop through all rows and filter by the search term
+    for (var i = 0; i < rows.length; i++) {
+        var sourceName = rows[i].getElementsByTagName("td")[0]; // First column (Source Name)
+        if (sourceName) {
+            var textValue = sourceName.textContent || sourceName.innerText;
+            if (textValue.toUpperCase().indexOf(input) > -1) {
+                rows[i].style.display = ""; // Show matching row
+                found = true;
+            } else {
+                rows[i].style.display = "none"; // Hide non-matching row
+            }
+        }
+    }
+
+    // Handle "No records available" row
+    if (!found) {
+        if (!noRecordsMessage) {
+            // Add "No records available" row if it doesn't exist
+            var noRecordsRow = document.createElement('tr');
+            noRecordsRow.className = 'no-records';
+            noRecordsRow.innerHTML = '<td colspan="3" style="text-align: center; padding: 10px 0; font-size: 16px; color: #555; background-color: #f9f9f9;">No records available</td>';
+            table.appendChild(noRecordsRow);
+        } else {
+            noRecordsMessage.style.display = ""; // Ensure the row is visible
+        }
+    } else if (noRecordsMessage) {
+        // Hide "No records available" row if there are matching rows
+        noRecordsMessage.style.display = "none";
+    }
+}
+
+function deletePurpose(id) {
+    if (confirm('Are you sure you want to delete this purpose?')) {
+        const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+        fetch(`/delete-purpose/${id}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove row from table
+                const row = document.getElementById(`purpose-row-${id}`);
+                row.remove();
+                window.location.reload();
+            } else {
+                alert("Error deleting purpose");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("An error occurred while deleting the purpose.");
+        });
+    }
+}
+
+// Function to delete Complaint
+function deleteComplaint(id) {
+    if (confirm('Are you sure you want to delete this complaint?')) {
+        const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+        fetch(`/delete-complaint_type/${id}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove row from table
+                const row = document.getElementById(`complaint_type-row-${id}`);
+                row.remove();
+                window.location.reload();
+            } else {
+                alert("Error deleting complaint");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("An error occurred while deleting the complaint.");
+        });
+    }
+}
+
+// Function to delete Source
+function deleteSource(id) {
+    if (confirm('Are you sure you want to delete this source?')) {
+        const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+        fetch(`/delete-source/${id}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Remove row from table
+                const row = document.getElementById(`source-row-${id}`);
+                row.remove();
+                window.location.reload();
+            } else {
+                alert("Error deleting source");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("An error occurred while deleting the source.");
+        });
+    }
+}
+    
+        
+
+let rowCount1 = 1;  // Start with the first dynamic row index for Purpose
+let rowCount2 = 1;  // Start with the first dynamic row index for Complaint Type
+let rowCount3 = 1;  // Start with the first dynamic row index for Source
+
+// Function to add a new row for Purpose
+function addRowPurpose(tbodyId) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) {
+        console.error("Tbody with ID " + tbodyId + " not found.");
+        return;
+    }
+    
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td><input style="width: 160px;" type="text" name="purposes[${rowCount1}][name]" class="purpose-name" ></td>
+        <td><input style="width: 400px;" type="text" name="purposes[${rowCount1}][description]" class="purpose-description"></td>
+        <td style="text-align: left; padding: 0;">
+            <button style="color: rgb(226, 8, 8);  font-size: 25px; padding: 0;" type="button" class="remove-row" onclick="removeRow(this)">×</button>
+        </td>
+    `;
+    tbody.appendChild(newRow);
+    console.log("New row added for Purpose.");
+    rowCount1++;
+}
+
+// Function to add a new row for Complaint Type
+function addRowComplaintType(tbodyId) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) {
+        console.error("Tbody with ID " + tbodyId + " not found.");
+        return;
+    }
+
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td><input style="width: 160px;" type="text" name="complaint_types[${rowCount2}][name]" class="complaint-name" ></td>
+        <td><input style="width: 400px;" type="text" name="complaint_types[${rowCount2}][description]" class="complaint-description" ></td>
+        <td style="text-align: left; padding:0;">
+            <button style="color: rgb(226, 8, 8); font-size: 25px; padding:0;" type="button" class="remove-row" onclick="removeRow(this)">×</button>
+        </td>
+    `;
+    tbody.appendChild(newRow);
+    console.log("New row added for Complaint Type.");
+    rowCount2++;
+}
+
+// Function to add a new row for Source
+function addRowSource(tbodyId) {
+    const tbody = document.getElementById(tbodyId);
+    if (!tbody) {
+        console.error("Tbody with ID " + tbodyId + " not found.");
+        return;
+    }
+
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td><input style="width: 160px;" type="text" name="sources[${rowCount3}][name]" class="source-name" ></td>
+        <td><input style="width: 400px;" type="text" name="sources[${rowCount3}][description]" class="source-description" ></td>
+        <td style="text-align: left; padding:0;">
+            <button style="color: rgb(226, 8, 8); font-size: 25px; padding:0;" type="button" class="remove-row" onclick="removeRow(this)">×</button>
+        </td>
+    `;
+    tbody.appendChild(newRow);
+    console.log("New row added for Source.");
+    rowCount3++;
+}
+
+// Function to remove a row
+function removeRow(button) {
+    const row = button.closest('tr');
+    row.remove();
+    console.log("Row removed.");
+}
+
+// To test if addRow functions are triggered
+document.querySelectorAll('.add-row-button').forEach(button => {
+    button.addEventListener('click', (event) => {
+        const tbodyId = event.target.dataset.tbodyId;
+        if (tbodyId === 'tbodyid1') {
+            addRowPurpose(tbodyId);
+        } else if (tbodyId === 'tbodyid2') {
+            addRowComplaintType(tbodyId);
+        } else if (tbodyId === 'tbodyid3') {
+            addRowSource(tbodyId);
+        }
+    });
+});
+
+function savePurpose() {
+    const purposeRows = document.querySelectorAll('#tbodyid1 tr');
+    const purposes = [];
+    
+    purposeRows.forEach((row) => {
+        const name = row.querySelector('.purpose-name').value.trim();
+        const description = row.querySelector('.purpose-description').value.trim();
+        
+        // Only check if name is provided (description is optional)
+        if (name) {
+            purposes.push({
+                "name": name,
+                "description": description || "" // Ensure description is never null
+            });
+        }
+    });
+    
+    if (purposes.length < 1) {
+        console.log("No valid purposes to save");
+        return; // No purposes to add, exit
+    }
+    
+    console.log("Saving purposes:", JSON.stringify(purposes)); // Debug log
+
+    const csrfToken = document.querySelector('[name="csrf-token"]').content;
+    
+    fetch('/add-purpose/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ "purposes": purposes })
+    })
+    .then(response => {
+        if (!response.ok) {
+            // Add better error handling
+            return response.text().then(text => {
+                throw new Error('Server responded with an error: ' + response.status + ' ' + text);
+            });
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.message) {
+            // Success handling remains the same
+            const tableBody = document.getElementById('Purpose-table-body');
+            purposes.reverse().forEach((purpose) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${purpose.name}</td>
+                    <td>${purpose.description}</td>
+                    <td style="text-align: center;">
+                        <button onclick="editPurpose()" class="icon-button" style="padding: 0; margin: 0; width: auto;">
+                            <i class="fa fa-edit text-primary"></i>
+                        </button>
+                        <button onclick="deletePurpose()" class="icon-button" style="padding: 0; margin: 0; width: auto;">
+                            <i class="fa-solid fa-trash-can text-danger"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.prepend(row);
+            });
+            
+            closeModal('add-purpose-modal');
+            localStorage.setItem('currentBox', 'purpose-box');
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error("Error saving purposes: " + error.message);
+        alert("Failed to save purposes: " + error.message); // Add user-visible error
+    });
+}
+function saveComplaintType() {
+    const complaintRows = document.querySelectorAll('#tbodyid2 tr');
+    const complaintTypes = [];
+
+    complaintRows.forEach((row) => {
+        const name = row.querySelector('.complaint-name').value.trim();
+        const description = row.querySelector('.complaint-description').value.trim();
+
+        if (name) {
+            complaintTypes.push({
+                "name": name,
+                "description": description
+            });
+        }
+    });
+
+    if (complaintTypes.length < 1) {
+        return;
+    }
+
+    const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+    fetch('/add-complaint-type/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ "complaint_types": complaintTypes })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Server responded with an error: ' + response.statusText);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.message) {
+            // Save the target box in localStorage for use after reload
+            localStorage.setItem('currentBox', 'complaint-type-box');
+
+            // Reload the page
+            window.location.reload();
+        }
+    })
+    .catch(error => {
+        console.error("Error saving complaint types: " + error.message);
+    });
+}
+function saveSource() {
+    const sourceRows = document.querySelectorAll('#tbodyid3 tr');
+    const sources = [];
+
+    sourceRows.forEach((row) => {
+        const name = row.querySelector('.source-name').value.trim();
+        const description = row.querySelector('.source-description').value.trim();
+
+        if (name) {
+            sources.push({
+                "name": name,
+                "description": description
+            });
+        }
+    });
+
+    if (sources.length < 1) {
+        return;
+    }
+
+    const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+    fetch('/add-source/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ "sources": sources })
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Server responded with an error: ' + response.statusText);
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.message) {
+            const tableBody = document.getElementById('source-table-body');
+            sources.reverse().forEach((source) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${source.name}</td>
+                    <td>${source.description}</td>
+                    <td style="text-align: center;">
+                        <button onclick="editSource()" class="icon-button">
+                            <i class="fa fa-edit text-primary"></i>
+                        </button>
+                        <button onclick="deleteSource()" class="icon-button">
+<i class="fa-solid fa-trash-can  text-danger"></i>                                  
+                        </button>
+                    </td>
+                `;
+                tableBody.prepend(row);
+            });
+
+            closeModal('add-source-modal');
+            localStorage.setItem('currentBox', 'source-box'); // Save the current box in localStorage
+            window.location.reload(); // Reload the page to reflect changes
+        }
+    })
+    .catch(error => {
+        console.error("Error saving sources: " + error.message);
+    });
+}
+
+function clearModalInputs(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        const inputs = modal.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.value = ''; // Clear the input value
+        });
+        console.log(`Inputs cleared for modal: ${modalId}`); // Debugging
+    } else {
+        console.error(`Modal with ID ${modalId} not found.`); // Debugging
+    }
+}
+
+
+
+
+// CSRF Token Helper Function
+function getCsrfToken() {
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+    return csrfToken;
+}
+
+function clearModalInputs(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        const inputs = modal.querySelectorAll('input');
+        inputs.forEach(input => {
+            input.value = ''; // Clear the input value
+        });
+    }
+}
+
+
+
+function openModal(modalId) {
+document.getElementById(modalId).classList.add('open');
+document.getElementById('modal-overlay').classList.add('open');
+document.getElementById('modal2-overlay').classList.add('open');
+document.getElementById('modal3-overlay').classList.add('open');
+}
+
+
+function downloadComplaintData(type) {
+    const table = document.querySelector("#complaint-type-table-body");
+    const rows = table.querySelectorAll("tr");
+
+    const data = Array.from(rows).map(row => {
+        const cells = row.querySelectorAll("td");
+        return Array.from(cells).map(cell => cell.innerText.trim());
+    });
+
+    switch (type) {
+        case 'pdf':
+            downloadAsPDF(data, 'Complaint Type List', ['Complaint Type', 'Description']);
+            break;
+        case 'excel':
+            downloadAsExcel(data, 'Complaint_Type_List');
+            break;
+        default:
+            alert("Unknown file type");
+    }
+}
+
+function downloadSourceData(type) {
+    const table = document.querySelector("#source-table-body");
+    const rows = table.querySelectorAll("tr");
+
+    const data = Array.from(rows).map(row => {
+        const cells = row.querySelectorAll("td");
+        return Array.from(cells).map(cell => cell.innerText.trim());
+    });
+
+    switch (type) {
+        case 'pdf':
+            downloadAsPDF(data, 'Source List', ['Source', 'Description']);
+            break;
+        case 'excel':
+            downloadAsExcel(data, 'Source_List');
+            break;
+        default:
+            alert("Unknown file type");
+    }
+}
+
+function downloadPurposeData(type) {
+    const table = document.querySelector("#Purpose-table-body");
+    const rows = table.querySelectorAll("tr");
+
+    const data = Array.from(rows).map(row => {
+        const cells = row.querySelectorAll("td");
+        return Array.from(cells).map(cell => cell.innerText.trim());
+    });
+
+    switch (type) {
+        case 'pdf':
+            downloadAsPDF(data, 'Purpose List', ['Purpose', 'Description']);
+            break;
+        case 'excel':
+            downloadAsExcel(data, 'Purpose_List');
+            break;
+        default:
+            alert("Unknown file type");
+    }
+}
+
+function downloadAsPDF(data, title, headers) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const margins = { top: 20, left: 10, right: 10, bottom: 10 };
+    let y = margins.top;
+    const pageHeight = doc.internal.pageSize.height;
+
+    // Title
+    doc.setFontSize(16);
+    doc.text(title, margins.left, y);
+    y += 10;
+
+    // Column headers
+    doc.setFontSize(12);
+    const colWidths = [60, 120]; // Adjusted column widths for "Purpose" and "Description"
+    headers.forEach((header, index) => {
+        const x = margins.left + colWidths.slice(0, index).reduce((a, b) => a + b, 0);
+        doc.text(header, x, y);
+    });
+    y += 10;
+
+    // Row height
+    const rowHeight = 10;
+
+    // Drawing table rows
+    data.forEach(row => {
+        if (y + rowHeight * 2 > pageHeight - margins.bottom) {
+            doc.addPage();
+            y = margins.top;
+
+            // Re-add title on a new page
+            doc.setFontSize(16);
+            doc.text(title, margins.left, y);
+            y += 10;
+
+            // Re-add headers
+            doc.setFontSize(12);
+            headers.forEach((header, index) => {
+                const x = margins.left + colWidths.slice(0, index).reduce((a, b) => a + b, 0);
+                doc.text(header, x, y);
+            });
+            y += 10;
+        }
+
+        row.forEach((cell, index) => {
+            const x = margins.left + colWidths.slice(0, index).reduce((a, b) => a + b, 0);
+            const cellText = doc.splitTextToSize(cell, colWidths[index]); // Wrap text within the column width
+            cellText.forEach((line, lineIndex) => {
+                doc.text(line, x, y + lineIndex * 5); // Adjust line spacing
+            });
+        });
+        y += rowHeight * 2; // Adjust row height
+    });
+
+    doc.save(`${title.replace(/\s+/g, '_')}.pdf`);
+}
+
+
+
+function downloadAsExcel(data, filename) {
+    const wb = XLSX.utils.book_new();
+    const headers = ['Complaint Type', 'Description']; // Update headers if needed
+    const wsData = [headers, ...data];
+
+    // Create the worksheet
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+    // Adjust column widths based on the longest string in each column
+    const colWidths = headers.map((_, colIndex) => {
+        const maxLength = Math.max(
+            ...wsData.map(row => (row[colIndex] ? row[colIndex].length : 0))
+        );
+        return { wpx: maxLength * 5 }; // Adjust multiplier to increase width
+    });
+    ws['!cols'] = colWidths;
+
+    // Append the worksheet to the workbook
+    XLSX.utils.book_append_sheet(wb, ws, filename);
+    XLSX.writeFile(wb, `${filename}.xlsx`);
+}
+
+
+function printComplaintTable() {
+    const originalTable = document.querySelector(".complaint-table");
+
+    // Create a clone of the table without the Action column
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse"; // Ensure borders are collapsed for better appearance
+    printTable.style.width = "100%"; // Ensure the table takes up full width
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="width: 25%; text-align: left; padding: 8px;">Complaint Type</th>
+                <th style="width: 75%; text-align: left; padding: 8px;">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[0].innerText.trim()}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[1].innerText.trim()}</td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="2" style="text-align: center; padding: 10px; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+
+    // Open a new print window and insert the cloned table
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Complaint Type List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 8px; word-wrap: break-word; word-break: break-word; }
+                    th { background-color: #f2f2f2; text-align: left; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1 style="text-align: center;">Complaint Type List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+function printSourceTable() {
+    const originalTable = document.querySelector(".source-table");
+
+    // Create a clone of the table without the Action column
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse"; // Ensure borders are collapsed for better appearance
+    printTable.style.width = "100%"; // Ensure the table takes up full width
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="width: 25%; text-align: left; padding: 8px;">Source</th>
+                <th style="width: 75%; text-align: left; padding: 8px;">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[0].innerText.trim()}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[1].innerText.trim()}</td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="2" style="text-align: center; padding: 10px; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+
+    // Open a new print window and insert the cloned table
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Source List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 8px; word-wrap: break-word; word-break: break-word; }
+                    th { background-color: #f2f2f2; text-align: left; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1 style="text-align: center;">Source List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+function printPurposeTable() {
+    const originalTable = document.querySelector(".purpose-table");
+
+    // Create a clone of the table without the Action column
+    const printTable = document.createElement("table");
+    printTable.style.borderCollapse = "collapse"; // Ensure borders are collapsed for better appearance
+    printTable.style.width = "100%"; // Ensure the table takes up full width
+    printTable.innerHTML = `
+        <thead>
+            <tr style="background-color: #f2f2f2; border: 1px solid #ddd;">
+                <th style="width: 25%; text-align: left; padding: 8px;">Purpose</th>
+                <th style="width: 75%; text-align: left; padding: 8px;">Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            ${Array.from(originalTable.querySelectorAll("tbody tr"))
+                .map(row => {
+                    const cells = row.querySelectorAll("td");
+                    if (cells.length > 1) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[0].innerText.trim()}</td>
+                            <td style="padding: 8px; border: 1px solid #ddd; word-wrap: break-word; word-break: break-word;">${cells[1].innerText.trim()}</td>
+                        </tr>`;
+                    } else if (row.classList.contains("no-records")) {
+                        return `<tr style="border: 1px solid #ddd;">
+                            <td colspan="2" style="text-align: center; padding: 10px; font-size: 16px; color: #555; background-color: #f9f9f9;">
+                                ${cells[0].innerText.trim()}
+                            </td>
+                        </tr>`;
+                    }
+                    return '';
+                })
+                .join("")}
+        </tbody>
+    `;
+
+    // Open a new print window and insert the cloned table
+    const printWindow = window.open('', '', 'height=600,width=900');
+    printWindow.document.write(`
+        <html>
+            <head>
+                <title>Purpose List</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 8px; word-wrap: break-word; word-break: break-word; }
+                    th { background-color: #f2f2f2; text-align: left; }
+                    tr:nth-child(even) { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1 style="text-align: center;">Purpose List</h1>
+                ${printTable.outerHTML}
+            </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+
+// Set rows per page to 5 for all tables
+var maxRowsPerPage = 5; // Limit rows displayed per page
+var currentPurposePage = 1;
+var purposeRows = [];
+
+// Function to initialize pagination for Purpose
+function initializePurposePagination() {
+    purposeRows = Array.from(document.querySelectorAll("#Purpose-table-body tr"));
+    showPurposePage(currentPurposePage);
+}
+
+// Function to show a specific page of Purpose rows
+function showPurposePage(page) {
+    var startIndex = (page - 1) * maxRowsPerPage;
+    var endIndex = startIndex + maxRowsPerPage;
+
+    // Hide all rows initially
+    purposeRows.forEach(row => row.style.display = "none");
+
+    // Show only one detail per page
+    for (var i = startIndex; i < endIndex && i < purposeRows.length; i++) {
+        purposeRows[i].style.display = "";
+    }
+
+    // Update pagination buttons and page number
+    document.getElementById("purpose-page-number").textContent = ` ${page}`;
+    document.getElementById("purpose-prev-btn").disabled = page === 1;
+    document.getElementById("purpose-next-btn").disabled = endIndex >= purposeRows.length;
+}
+
+// Function to change page when clicking arrow buttons for Purpose
+function changePurposePage(direction) {
+    var totalPages = Math.ceil(purposeRows.length / maxRowsPerPage);
+    currentPurposePage += direction;
+
+    if (currentPurposePage < 1) currentPurposePage = 1;
+    if (currentPurposePage > totalPages) currentPurposePage = totalPages;
+
+    showPurposePage(currentPurposePage);
+}
+
+// Initialize pagination for Purpose when the page loads
+initializePurposePagination();
+
+// Pagination for Complaint Type
+var complaintTypeMaxRowsPerPage = 5;
+var currentComplaintTypePage = 1;
+var complaintTypeRows = [];
+
+function initializeComplaintTypePagination() {
+    complaintTypeRows = Array.from(document.querySelectorAll("#complaint-type-table-body tr"));
+    showComplaintTypePage(currentComplaintTypePage);
+}
+
+function showComplaintTypePage(page) {
+    var startIndex = (page - 1) * complaintTypeMaxRowsPerPage;
+    var endIndex = startIndex + complaintTypeMaxRowsPerPage;
+
+    complaintTypeRows.forEach(row => row.style.display = "none");
+
+    for (var i = startIndex; i < endIndex && i < complaintTypeRows.length; i++) {
+        complaintTypeRows[i].style.display = "";
+    }
+
+    document.getElementById("complaint_type-page-number").textContent = `${page}`;
+    document.getElementById("complaint_type-prev-btn").disabled = page === 1;
+    document.getElementById("complaint_type-next-btn").disabled = endIndex >= complaintTypeRows.length;
+}
+
+function changeComplaintTypePage(direction) {
+    var totalPages = Math.ceil(complaintTypeRows.length / complaintTypeMaxRowsPerPage);
+    currentComplaintTypePage += direction;
+
+    if (currentComplaintTypePage < 1) currentComplaintTypePage = 1;
+    if (currentComplaintTypePage > totalPages) currentComplaintTypePage = totalPages;
+
+    showComplaintTypePage(currentComplaintTypePage);
+}
+
+// Initialize pagination for Complaint Type
+document.addEventListener("DOMContentLoaded", function () {
+    initializeComplaintTypePagination();
+});
+
+// Pagination for Source
+var sourceMaxRowsPerPage = 5;
+var currentSourcePage = 1;
+var sourceRows = [];
+
+function initializeSourcePagination() {
+    sourceRows = Array.from(document.querySelectorAll("#source-table-body tr"));
+    showSourcePage(currentSourcePage);
+}
+
+function showSourcePage(page) {
+    var startIndex = (page - 1) * sourceMaxRowsPerPage;
+    var endIndex = startIndex + sourceMaxRowsPerPage;
+
+    sourceRows.forEach(row => row.style.display = "none");
+
+    for (var i = startIndex; i < endIndex && i < sourceRows.length; i++) {
+        sourceRows[i].style.display = "";
+    }
+
+    document.getElementById("source-page-number").textContent = `${page}`;
+    document.getElementById("source-prev-btn").disabled = page === 1;
+    document.getElementById("source-next-btn").disabled = endIndex >= sourceRows.length;
+}
+
+function changeSourcePage(direction) {
+    var totalPages = Math.ceil(sourceRows.length / sourceMaxRowsPerPage);
+    currentSourcePage += direction;
+
+    if (currentSourcePage < 1) currentSourcePage = 1;
+    if (currentSourcePage > totalPages) currentSourcePage = totalPages;
+
+    showSourcePage(currentSourcePage);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    initializeSourcePagination();
+});
+
+
+
+
+let editingRowId = null;
+
+// Function to open the Edit Purpose modal and populate it with selected row data
+function editPurpose(rowId) {
+    // Store the ID of the row being edited
+    editingRowId = rowId;
+
+    // Find the corresponding table row
+    const row = document.getElementById(`purpose-row-${rowId}`);
+    const purposeName = row.children[0].innerText; // Get the Purpose name
+    const purposeDescription = row.children[1].innerText; // Get the Description
+
+    // Populate the modal inputs with the row data
+    document.querySelector("#edit-purpose-modal .purpose-name").value = purposeName;
+    document.querySelector("#edit-purpose-modal .purpose-description").value = purposeDescription;
+
+    // Open the modal
+    openModal('edit-purpose-modal');
+}
+
+
+function savechangePurpose() {
+    if (editingRowId === null) return;
+
+    // Get the updated values from the modal inputs
+    const updatedPurposeName = document.querySelector("#edit-purpose-modal .purpose-name").value;
+    const updatedPurposeDescription = document.querySelector("#edit-purpose-modal .purpose-description").value;
+
+    // Update the corresponding row in the table
+    const row = document.getElementById(`purpose-row-${editingRowId}`);
+    row.children[0].innerText = updatedPurposeName; // Update Purpose name
+    row.children[1].innerText = updatedPurposeDescription; // Update Description
+
+    // Send updated data to the server using fetch
+    savePurposeToServer(editingRowId, updatedPurposeName, updatedPurposeDescription);
+
+    // Reset the editing row ID
+    editingRowId = null;
+
+    // Close the modal
+    closeModal('edit-purpose-modal');
+    
+}
+
+function savePurposeToServer(id, name, description) {
+    fetch('/update-purpose/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            id: id,
+            name: name,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            console.log('Purpose updated successfully');
+        } else {
+            console.error('Error updating purpose:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating purpose:', error);
+    });
+}
+// Generic function to open a modal
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = "block";
+    document.getElementById("modal-overlay").style.display = "block";
+    document.getElementById("modal2-overlay").style.display = "block";
+    document.getElementById("modal3-overlay").style.display = "block";
+}
+
+// Combined closeModal function
+function closeModal(modalId) {
+    // Hide the modal and overlay using display: none
+    document.getElementById(modalId).style.display = "none";
+    document.getElementById("modal-overlay").style.display = "none";
+    document.getElementById("modal2-overlay").style.display = "none";
+    document.getElementById("modal3-overlay").style.display = "none";
+
+    // Clear the inputs in the modal
+    clearModalInputs(modalId);
+
+    // Debugging
+    console.log(`Modal ${modalId} closed and inputs cleared.`);
+}
+let selectedComplaintId = null;  // Store the selected complaint type's ID
+
+// Function to open the modal and fill it with the selected row's data
+function editComplaint(complaintId) {
+    // Find the selected complaint by its ID
+    const row = document.getElementById(`complaint_type-row-${complaintId}`);
+    const complaintName = row.cells[0].innerText;
+    const complaintDescription = row.cells[1].innerText;
+    
+    // Populate the modal with the selected values
+    document.getElementById("edit-complaint-name").value = complaintName;
+    document.getElementById("edit-complaint-description").value = complaintDescription;
+    
+    // Store the selected complaint ID
+    selectedComplaintId = complaintId;
+    
+    // Show the modal
+    openModal('edit-complaint-type-modal');
+}
+
+
+
+// Function to save the changes made in the modal
+function saveComplaintChanges() {
+    const complaintName = document.getElementById("edit-complaint-name").value;
+    const complaintDescription = document.getElementById("edit-complaint-description").value;
+    
+    if (complaintName && complaintDescription) {
+        // Find the row to update
+        const row = document.getElementById(`complaint_type-row-${selectedComplaintId}`);
+        row.cells[0].innerText = complaintName;
+        row.cells[1].innerText = complaintDescription;
+        
+        // Close the modal
+        closeModal('edit-complaint-type-modal');
+        
+        // Send updated data to the server using fetch
+        saveComplaintTypeToServer(selectedComplaintId, complaintName, complaintDescription);
+    } else {
+        alert("Please fill in both fields.");
+    }
+}
+
+function saveComplaintTypeToServer(id, name, description) {
+    fetch('/update-complaint-type/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            id: id,
+            name: name,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            console.log('Complaint Type updated successfully');
+        } else {
+            console.error('Error updating complaint type:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating complaint type:', error);
+    });
+}
+
+
+let selectedSourceId = null;  // Store the selected source's ID
+
+// Function to open the modal and fill it with the selected row's data
+function editSource(sourceId) {
+    // Find the selected source by its ID
+    const row = document.getElementById(`source-row-${sourceId}`);
+    const sourceName = row.cells[0].innerText;
+    const sourceDescription = row.cells[1].innerText;
+    
+    // Populate the modal with the selected values
+    document.getElementById("edit-source-name").value = sourceName;
+    document.getElementById("edit-source-description").value = sourceDescription;
+    
+    // Store the selected source ID
+    selectedSourceId = sourceId;
+    
+    // Show the modal
+    openModal('edit-source-modal');
+}
+
+// Function to save the changes made in the modal
+function saveSourceChanges() {
+    const sourceName = document.getElementById("edit-source-name").value;
+    const sourceDescription = document.getElementById("edit-source-description").value;
+    
+    if (sourceName && sourceDescription) {
+        // Find the row to update
+        const row = document.getElementById(`source-row-${selectedSourceId}`);
+        row.cells[0].innerText = sourceName;
+        row.cells[1].innerText = sourceDescription;
+        
+        // Close the modal
+        closeModal('edit-source-modal');
+        
+        // Send updated data to the server using fetch
+        saveSourceToServer(selectedSourceId, sourceName, sourceDescription);
+    } else {
+        alert("Please fill in both fields.");
+    }
+}
+
+function saveSourceToServer(id, name, description) {
+    fetch('/update-source/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            id: id,
+            name: name,
+            description: description
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            console.log('Source updated successfully');
+        } else {
+            console.error('Error updating source:', data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error updating source:', error);
+    });
+}
+
+
+let sortOrder = "asc"; // Default sort order
+
+function sortTableByPurpose() {
+    const tableBody = document.getElementById("Purpose-table-body");
+    const rows = Array.from(tableBody.querySelectorAll("tr"));
+
+    // Sort rows based on the Purpose column (first column)
+    rows.sort((a, b) => {
+        const purposeA = a.querySelector("td:nth-child(1)").innerText.toLowerCase();
+        const purposeB = b.querySelector("td:nth-child(1)").innerText.toLowerCase();
+
+        if (sortOrder === "asc") {
+            return purposeA.localeCompare(purposeB);
+        } else {
+            return purposeB.localeCompare(purposeA);
+        }
+    });
+
+    // Toggle sort order
+    sortOrder = sortOrder === "asc" ? "desc" : "asc";
+
+    // Update the icon
+    const icon = document.getElementById("sort-icon-triangle");
+    if (sortOrder === "asc") {
+        icon.className = "fa fa-caret-up";
+    } else {
+        icon.className = "fa fa-caret-down";
+    }
+
+    // Append sorted rows back to the table body
+    rows.forEach(row => tableBody.appendChild(row));
+}
+
+let complaintSortOrder = "asc"; // Default sort order
+
+function sortTableByComplaint() {
+    const tableBody = document.getElementById("complaint-type-table-body");
+    const rows = Array.from(tableBody.querySelectorAll("tr"));
+
+    // Sort rows based on the Complaint column (first column)
+    rows.sort((a, b) => {
+        const complaintA = a.querySelector("td:nth-child(1)").innerText.toLowerCase();
+        const complaintB = b.querySelector("td:nth-child(1)").innerText.toLowerCase();
+
+        if (complaintSortOrder === "asc") {
+            return complaintA.localeCompare(complaintB);
+        } else {
+            return complaintB.localeCompare(complaintA);
+        }
+    });
+
+    // Toggle sort order
+    complaintSortOrder = complaintSortOrder === "asc" ? "desc" : "asc";
+
+    // Update the icon
+    const icon = document.getElementById("complaint-sort-icon-triangle");
+    if (complaintSortOrder === "asc") {
+        icon.className = "fa fa-caret-up";
+    } else {
+        icon.className = "fa fa-caret-down";
+    }
+
+    // Append sorted rows back to the table body
+    rows.forEach(row => tableBody.appendChild(row));
+}
+
+let sourceSortOrder = "asc"; // Default sort order
+
+function sortTableBySource() {
+    const tableBody = document.getElementById("source-table-body");
+    const rows = Array.from(tableBody.querySelectorAll("tr"));
+
+    // Sort rows based on the Source column (first column)
+    rows.sort((a, b) => {
+        const sourceA = a.querySelector("td:nth-child(1)").innerText.toLowerCase();
+        const sourceB = b.querySelector("td:nth-child(1)").innerText.toLowerCase();
+
+        if (sourceSortOrder === "asc") {
+            return sourceA.localeCompare(sourceB);
+        } else {
+            return sourceB.localeCompare(sourceA);
+        }
+    });
+
+    // Toggle sort order
+    sourceSortOrder = sourceSortOrder === "asc" ? "desc" : "asc";
+
+    // Update the icon
+    const icon = document.getElementById("source-sort-icon-triangle");
+    if (sourceSortOrder === "asc") {
+        icon.className = "fa fa-caret-up";
+    } else {
+        icon.className = "fa fa-caret-down";
+    }
+
+    // Append sorted rows back to the table body
+    rows.forEach(row => tableBody.appendChild(row));
+}
+
+function downloadPurposeTableAsPDF() {
+    // Import jsPDF and autoTable
+    const { jsPDF } = window.jspdf;
+
+    // Create a new jsPDF instance
+    const pdf = new jsPDF();
+
+    // Get the table element
+    const table = document.querySelector(".purpose-table");
+
+    // Clone the table and remove the "Action" column (index 2)
+    const tableClone = table.cloneNode(true);
+    const actionColumnIndex = 2;
+
+    // Remove the "Action" column header
+    tableClone.querySelectorAll("thead tr th")[actionColumnIndex]?.remove();
+
+    // Remove the "Action" column from the rows
+    tableClone.querySelectorAll("tbody tr").forEach(row => {
+        row.children[actionColumnIndex]?.remove();
+    });
+
+    // Add a title to the PDF
+    pdf.setFontSize(14);
+    pdf.text("Purpose List", 90, 10);
+
+    // Use autoTable to add the table to the PDF
+    pdf.autoTable({
+        html: tableClone, // Use the cloned table
+        startY: 20, // Start position below the title
+        styles: {
+            fontSize: 10,
+            cellPadding: 3,
+            overflow: "linebreak",
+            valign: "middle",
+            lineWidth: 0.1, // Border thickness
+            lineColor: [0, 0, 0], // Black border color
+        },
+        headStyles: {
+            fillColor: [240, 240, 240], // Light gray background for the header
+            textColor: 0,
+            halign: "left",
+        },
+        bodyStyles: {
+            lineWidth: 0.1, // Border thickness for body cells
+            lineColor: [0, 0, 0], // Black border color for body cells
+        },
+        tableLineColor: [0, 0, 0], // Table border color
+        tableLineWidth: 0.1, // Table border thickness
+    });
+
+    // Save the generated PDF
+    pdf.save("Purpose_List.pdf");
+}
+
+function downloadComplaintTableAsPDF() {
+    // Import jsPDF and autoTable
+    const { jsPDF } = window.jspdf;
+
+    // Create a new jsPDF instance
+    const pdf = new jsPDF();
+
+    // Get the table element
+    const table = document.querySelector(".complaint-table");
+
+    // Clone the table and remove the "Action" column (index 2)
+    const tableClone = table.cloneNode(true);
+    const actionColumnIndex = 2;
+
+    // Remove the "Action" column header
+    tableClone.querySelectorAll("thead tr th")[actionColumnIndex]?.remove();
+
+    // Remove the "Action" column from the rows
+    tableClone.querySelectorAll("tbody tr").forEach(row => {
+        row.children[actionColumnIndex]?.remove();
+    });
+
+    // Add a title to the PDF
+    pdf.setFontSize(14);
+    pdf.text("Complaint Type list", 80, 10);
+
+    // Use autoTable to add the table to the PDF
+    pdf.autoTable({
+        html: tableClone, // Use the cloned table
+        startY: 20, // Start position below the title
+        styles: {
+            fontSize: 10,
+            cellPadding: 3,
+            overflow: "linebreak",
+            valign: "middle",
+            lineWidth: 0.1, // Border thickness
+            lineColor: [0, 0, 0], // Black border color
+        },
+        headStyles: {
+            fillColor: [240, 240, 240], // Light gray background for the header
+            textColor: 0,
+            halign: "left",
+        },
+        bodyStyles: {
+            lineWidth: 0.1, // Border thickness for body cells
+            lineColor: [0, 0, 0], // Black border color for body cells
+        },
+        tableLineColor: [0, 0, 0], // Table border color
+        tableLineWidth: 0.1, // Table border thickness
+    });
+
+    // Save the generated PDF
+    pdf.save("Complaint_List.pdf");
+}
+
+function downloadSourceTableAsPDF() {
+    // Import jsPDF and autoTable
+    const { jsPDF } = window.jspdf;
+
+    // Create a new jsPDF instance
+    const pdf = new jsPDF();
+
+    // Get the table element
+    const table = document.querySelector(".source-table");
+
+    // Clone the table and remove the "Action" column (index 2)
+    const tableClone = table.cloneNode(true);
+    const actionColumnIndex = 2;
+
+    // Remove the "Action" column header
+    tableClone.querySelectorAll("thead tr th")[actionColumnIndex]?.remove();
+
+    // Remove the "Action" column from the rows
+    tableClone.querySelectorAll("tbody tr").forEach(row => {
+        row.children[actionColumnIndex]?.remove();
+    });
+
+    // Add a title to the PDF
+    pdf.setFontSize(14);
+    pdf.text("Source List", 90, 10);
+
+    // Use autoTable to add the table to the PDF
+    pdf.autoTable({
+        html: tableClone, // Use the cloned table
+        startY: 20, // Start position below the title
+        styles: {
+            fontSize: 10,
+            cellPadding: 3,
+            overflow: "linebreak",
+            valign: "middle",
+            lineWidth: 0.1, // Border thickness
+            lineColor: [0, 0, 0], // Black border color
+        },
+        headStyles: {
+            fillColor: [240, 240, 240], // Light gray background for the header
+            textColor: 0,
+            halign: "left",
+        },
+        bodyStyles: {
+            lineWidth: 0.1, // Border thickness for body cells
+            lineColor: [0, 0, 0], // Black border color for body cells
+        },
+        tableLineColor: [0, 0, 0], // Table border color
+        tableLineWidth: 0.1, // Table border thickness
+    });
+
+    // Save the generated PDF
+    pdf.save("Source_list.pdf");
+}
+
+
+
+
+</script>
+
+{% endblock %}

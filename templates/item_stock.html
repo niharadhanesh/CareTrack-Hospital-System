@@ -1,0 +1,1137 @@
+{% extends base_template %}
+{% load static %}
+{% block content %}
+
+<style>
+.main-card {
+    padding: 14px;
+    height: auto;
+    width: 96%;
+    margin: 20px auto ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+    color: black;
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+.card-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.add-btn{    
+    align-items: center;
+    padding: 10px 15px;
+    font-size: 15px;
+    color: white;
+    background-color: #007bff; /* Blue color */
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+.add-btn:hover {
+background-color: #0056b3; /* Darker blue on hover */
+}
+
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+
+.icon-large {
+    font-size: 24px;
+    color: #3e3e3e;
+    margin-left: 5px; /* Adjust size as needed */
+}
+.modal-header{
+    background-color: #208cff;
+}
+
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+.btn-edit:hover{
+    cursor: pointer;
+}
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #f8f9fa;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+    background-color: white;
+}
+
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+
+.page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+}
+@media screen and (max-width: 768px) { 
+    .card-head {
+        flex-direction: column; /* Stack items vertically */
+        align-items: flex-start; /* Align items to the start */
+    }
+}
+.close-button {
+    background: none;
+    border: none;
+    font-size: 17px; /* Adjust size */
+    color: white; /* Make it white */
+    cursor: pointer;
+}
+
+.close-button:hover {
+    color: #ccc; /* Light gray on hover */
+}
+.drop-zone {
+        border: 2px dashed #ccc;
+        padding: 20px;
+        text-align: center;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    .drop-zone.dragover {
+        background-color: #f0f8ff;
+        border-color: #007bff;
+    }
+
+    .toggle-btn {
+        color: #1f1f1f;
+        cursor: pointer;
+        font-weight: 500;
+        margin-top: 5px;
+    }
+
+    .file-list {
+        margin-top: 5px;
+        display: flex;
+        border: #7d7d7d solid 1px;
+        align-items: center;
+        background: #f8f9fa;
+        padding: 5px 10px;
+        border-radius: 5px;
+        width: fit-content;
+    }
+
+    .remove-file {
+        color: red;
+        cursor: pointer;
+        margin-left: 10px;
+        font-size: 16px;
+    }
+
+
+
+</style>
+
+    <div class="main-container">
+
+        <div class="main-card">
+
+
+
+            <div class="card-head">
+
+                <h5>Item Stock List</h5>
+
+                <div>
+                    <button type="button" class="add-btn mb-2"  data-bs-toggle="modal" data-bs-target="#exampleModal"><i class="fas fa-plus"></i> Add Item Stock</button>
+
+                    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header text-white">
+                                    <h2 class="modal-title fs-5" id="exampleModalLabel">Add Item Stock</h2>
+                                    <button type="button" class="close-button" data-bs-dismiss="modal">
+                                        <i class="fa fa-times"></i>
+                                    </button>
+                                    
+                                </div>
+                                <form action="{% url 'item_stock' %}" method="post" id="formAdd" enctype="multipart/form-data">
+                                    {% csrf_token %}
+                                    <div class="modal-body p-4">
+                                        <div class="row">
+                                            <div class="col-6 col-md-12">
+                                                <label for="itemCategory"><strong>Item Category</strong><b class="text-danger">*</b></label>
+                                                <select name="itemCategory" id="itemCategory" class="form-select mt-1" required>
+                                                    <option value="" selected disabled>Select Item Category</option>
+                                                    {% for it in item_category %}
+                                                    <option value="{{ it.item_category }}">{{ it.item_category }}</option>  
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            
+                                            <div class="col-6 col-md-12">
+                                                <label for="item"><strong>Item</strong><b class="text-danger">*</b></label>
+                                                <select name="item" id="itemSelect" class="form-select mt-1" required>
+                                                    <option value="" selected disabled>Select an Item</option>
+                                                </select>
+                                                <p id="error-messageAdd" class="text-danger mt-1" style="display: none;"></p>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-6 col-md-12">
+                                                <label for="item"><strong>Supplier</strong><b class="text-danger">*</b></label>
+                                                <select name="Supplier" id="" class="form-select mt-1" required>
+                                                    <option value="" selected disabled>Select a Supplier</option>
+                                                    {% for it in item_supplier %}
+                                                    <option value="{{ it.name }}">{{ it.name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                            <div class="col-6 col-md-12">
+                                                <label for="itemCategory"><strong>Store</strong><b
+                                                    class="text-danger">*</b></label>
+                                                <select name="store" id="" class="form-select mt-1" required>
+                                                    <option value="" selected disabled>Select a Store</option>
+                                                    {% for it in item_store %}
+                                                    <option value="{{ it.item_store_name }}">{{ it.item_store_name }}</option>
+                                                    {% endfor %}
+                                                </select>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-6 col-md-12">
+                                                <label for="item"><strong>Quantity </strong><b class="text-danger">*</b></label>
+                                                <input type="number" name="qty" class="form-control mt-1" required>
+                                            </div>
+                                            <div class="col-6 col-md-12">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <label for="itemCategory"><strong>Price</strong><b
+                                                            class="text-danger">*</b></label>
+                                                            <input type="number" name="price" class="form-control mt-1" required>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <label for=""><strong>Date</strong></label>
+                                                        <input type="date" name="date" id="dateInput" class="form-control mt-1" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <label for="desc"><strong>Description</strong></label>
+                                        <textarea name="desc" id="" class="form-control"></textarea>
+                
+                                        <label for="unit" class="mt-4"><strong>Attach Document</strong></label>
+                                        <div id="dropZone" class="drop-zone">
+                                            <p id="dropZoneText">Drag & drop a file here or click to select</p>
+                                            <input type="file" name="document" id="fileInput" hidden>
+                                        </div>
+
+                                        <!-- File Container -->
+                                        <div id="fileContainer" class="file-container" style="display: none;">
+                                            <a id="toggleFileView" class="toggle-btn">View Current File</a>
+                                            <div id="fileList" class="file-list" style="display: none;">
+                                                <span id="selectedFileName"></span>
+                                                <span class="remove-file" id="removeFile">&times;</span>
+                                            </div>
+                                        </div>
+
+                
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="add-btn"><i class="bi bi-check-circle-fill"></i> Save</button>
+                                    </div>
+                                </form> 
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{% url 'issue_item' %}" class="add-btn mb-2"><i class="fa fa-bars" aria-hidden="true"></i> Issue Item</a>
+                    <a href="{% url 'items' %}" class="add-btn mb-2"><i class="fa fa-bars" aria-hidden="true"></i> Item</a>
+                </div>
+                
+            </div>
+
+            <div class="card-mid">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search Item Stock" onkeyup="filterTable()">
+                <div>
+                    <a href="#" onclick="exportToPDF('unitTable', 'ItemStockList')" style="margin-right:12px;">
+                        <i class="fas fa-file-pdf icon-large"></i>
+                    </a>
+
+                    <a href="#" onclick="exportToExcel('unitTable', 'ItemStockList')" style="margin-right:12px; margin-top: 4px; margin-bottom: 4px;">
+                        <i class="fa fa-file-excel icon-large"></i>
+                    </a>
+                    
+                    
+                    <a href="#" onclick="printTable('unitTable')" style="margin-right:12px;">
+                        <i class="fa fa-print icon-large"></i>
+                    </a>                    
+                    
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table" id="unitTable">
+                    <thead class="table-light">
+                        <tr>
+                            <th>
+                                Name
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Category
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Supplier
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Store
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Date
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Description
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Total Quantity
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th>
+                                Purchase Price
+                                <button onclick="sortTable()" id="sortButton" data-sort="asc"
+                                    style="background: none; border: none; cursor: pointer;">
+                                    <i id="sortIcon" class="bi bi-caret-down-fill"></i>
+                                </button>
+                            </th>
+                            <th class="text-end">
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in item_stock %}
+                        <tr>
+                            <td>{{ i.item.item }}</td>
+                            <td>{{ i.item_category }}</td>
+                            <td>{{ i.supplier }}</td>
+                            <td>{{ i.store }}</td>
+                            <td>{{ i.date | date:'d-m-Y' }}</td>
+                            <td>{{ i.description }}</td>
+                            <td>{{ i.quantity }}</td>
+                            <td>{{ i.purchase_price }}</td>
+                            <td>
+                                <div class="text-end">
+                                    <a data-bs-toggle="modal" data-bs-target="#editModal{{ i.id }}" class="btn-edit me-2" onclick="validateEditUnitType({{ i.id }});"><i class="fa fa-edit"></i></a>
+                                    <a href="{% url 'delete_item_stock' i.id %}" class="btn-delete" onclick="return confirmDelete(event)"><i class="fa-solid fa-trash-can"></i></a>
+                                </div>
+
+                                <div class="modal fade" id="editModal{{ i.id }}" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-lg">
+                                        <div class="modal-content">
+                                            <div class="modal-header text-white">
+                                                <h2 class="modal-title fs-5" id="editModalLabel">Edit Item Stock</h2>
+                                                <button type="button" class="close-button" data-bs-dismiss="modal">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </div>
+                                            <form action="{% url 'edit_item_stock' i.id %}" method="post" id="formEdit{{ i.id }}" enctype="multipart/form-data">
+                                                {% csrf_token %}
+                                                <div class="modal-body p-4">
+                                                    <div class="row">
+                                                        <div class="col-6 col-md-12">
+                                                            <label for="itemCategory"><strong>Item Category</strong><b class="text-danger">*</b></label>
+                                                            <select name="itemCategory" id="itemCategory{{ i.id }}" class="form-select mt-1" required>
+                                                                <option value="" selected disabled>Select Item Category</option>
+                                                                {% for it in item_category %}
+                                                                <option value="{{ it.item_category }}"{% if it.item_category == i.item_category %}selected{% endif %}>{{ it.item_category }}</option>  
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                        
+                                                        <div class="col-6 col-md-12">
+                                                            <label for="item"><strong>Item</strong><b class="text-danger">*</b></label>
+                                                            <select name="item" id="itemSelect{{ i.id }}" class="form-select mt-1" required data-selected="{{ i.item.id }}">
+                                                                <option value="" selected disabled>Select an Item</option>
+                                                            </select>
+                                                            <p id="error-messageEdit{{ i.id }}" class="text-danger mt-1" style="display: none;"></p>
+                                                        </div>
+                                                    </div>
+            
+                                                    <div class="row">
+                                                        <div class="col-6 col-md-12">
+                                                            <label for="item"><strong>Supplier</strong><b class="text-danger">*</b></label>
+                                                            <select name="Supplier" id="" class="form-select mt-1" required>
+                                                                <option value="" selected disabled>Select a Supplier</option>
+                                                                {% for it in item_supplier %}
+                                                                <option value="{{ it.name }}"{% if it.name == i.supplier %}selected{% endif %}>{{ it.name }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-6 col-md-12">
+                                                            <label for="itemCategory"><strong>Store</strong><b
+                                                                class="text-danger">*</b></label>
+                                                            <select name="store" id="" class="form-select mt-1" required>
+                                                                <option value="" selected disabled>Select a Store</option>
+                                                                {% for it in item_store %}
+                                                                <option value="{{ it.item_store_name }}" {% if it.item_store_name == i.store %}selected{% endif %}>{{ it.item_store_name }}</option>
+                                                                {% endfor %}
+                                                            </select>
+                                                        </div>
+                                                    </div>
+            
+                                                    <div class="row">
+                                                        <div class="col-6 col-md-12">
+                                                            <label for="item"><strong>Quantity </strong><b class="text-danger">*</b></label>
+                                                            <input type="number" value="{{ i.quantity }}" name="qty" class="form-control mt-1" required>
+                                                        </div>
+                                                        <div class="col-6 col-md-12">
+                                                            <div class="row">
+                                                                <div class="col-6">
+                                                                    <label for="itemCategory"><strong>Price</strong><b
+                                                                        class="text-danger">*</b></label>
+                                                                        <input type="number" name="price" value="{{ i.purchase_price }}" class="form-control mt-1" required>
+                                                                </div>
+                                                                <div class="col-6">
+                                                                    <label for=""><strong>Date</strong></label>
+                                                                    <input type="date" name="date" id="dateInput" value="{{ i.date|date:'Y-m-d' }}" class="form-control mt-1" required>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+            
+                                                    <label for="desc"><strong>Description</strong></label>
+                                                    <textarea name="desc" id="" class="form-control">{% if i.description %} {{ i.description }} {% endif %}</textarea>
+                            
+                                                    <label for="unit" class="mt-4"><strong>Attach Document</strong></label>
+                                                    <div id="dropZoneEdit{{ i.id }}" class="drop-zone"
+                                                        data-existing-document="{% if i.document %}{{ i.document.url }}{% endif %}"
+                                                        data-existing-filename="{% if i.document %}{{ i.document.name }}{% endif %}">
+                                                        
+                                                        <p id="dropZoneTextEdit{{ i.id }}">Drag & drop a file here or click to select</p>
+                                                        <input type="file" name="document" id="fileInputEdit{{ i.id }}" hidden>
+                                                    </div>
+
+                                                    <!-- Existing File Display -->
+                                                    <div id="fileContainerEdit{{ i.id }}" class="file-container" style="display: none;">
+                                                        <a id="toggleFileViewEdit{{ i.id }}" class="toggle-btn">View Current File</a>
+                                                        <div id="fileListEdit{{ i.id }}" class="file-list" style="display: none;">
+                                                            <span id="selectedFileNameEdit{{ i.id }}"></span>
+                                                            <span class="remove-file" id="removeFileEdit{{ i.id }}">&times;</span>
+                                                        </div>
+                                                    </div>
+                            
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="submit" class="add-btn"><i class="bi bi-check-circle-fill"></i> Save changes</button>
+                                                </div>
+                                            </form> 
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center">No more data available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+
+            <nav aria-label="Page navigation">
+                <div class="pagination1">
+                    {% if item_stock.has_previous %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ item_stock.previous_page_number }}">
+                            <i class="bi bi-caret-left-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="page-number">
+                        <span style="margin: 0px 10px;">{{ item_stock.number }}</span>
+                    </div>
+                    
+                    {% if item_stock.has_next %}
+                    <div class="page-item1">
+                        <a class="page-link" href="?page={{ item_stock.next_page_number }}">
+                            <i class="bi bi-caret-right-fill"></i>
+                        </a>
+                    </div>
+                    {% else %}
+                    <div class="page-item1 disabled">
+                        <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                    </div>
+                    {% endif %}
+                </div>
+            </nav>
+
+
+        </div>        
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Reloqad page -->
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            if (event.persisted || performance.navigation.type === 2) {
+                location.reload();
+            }
+        });
+    </script>
+
+    <!-- Drag and drop add -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dropZone = document.getElementById("dropZone");
+            const fileInput = document.getElementById("fileInput");
+            const dropZoneText = document.getElementById("dropZoneText");
+            const fileContainer = document.getElementById("fileContainer");
+            const fileList = document.getElementById("fileList");
+            const selectedFileName = document.getElementById("selectedFileName");
+            const removeFile = document.getElementById("removeFile");
+            const toggleFileView = document.getElementById("toggleFileView");
+    
+            // Click to open file input
+            dropZone.addEventListener("click", () => fileInput.click());
+    
+            // Drag and drop events
+            dropZone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropZone.classList.add("dragover");
+            });
+    
+            dropZone.addEventListener("dragleave", () => {
+                dropZone.classList.remove("dragover");
+            });
+    
+            dropZone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropZone.classList.remove("dragover");
+    
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateDropZoneText(fileInput.files[0].name);
+                }
+            });
+    
+            // Handle file selection
+            fileInput.addEventListener("change", () => {
+                if (fileInput.files.length) {
+                    updateDropZoneText(fileInput.files[0].name);
+                }
+            });
+    
+            function updateDropZoneText(fileName) {
+                dropZoneText.textContent = "File Selected";
+                selectedFileName.textContent = fileName;
+                fileContainer.style.display = "block";
+                fileList.style.display = "none";
+                toggleFileView.textContent = "View Current File";
+            }
+    
+            // Toggle view/hide file
+            toggleFileView.addEventListener("click", () => {
+                if (fileList.style.display === "none") {
+                    fileList.style.display = "flex";
+                    toggleFileView.textContent = "Hide Current File";
+                } else {
+                    fileList.style.display = "none";
+                    toggleFileView.textContent = "View Current File";
+                }
+            });
+    
+            // Confirm file removal
+            removeFile.addEventListener("click", () => {
+                if (window.confirm("Are you sure you want to remove the file?")) {
+                    fileInput.value = "";
+                    dropZoneText.textContent = "Drag & drop a file here or click to select";
+                    fileContainer.style.display = "none";
+                }
+            });
+        });
+    </script>
+
+<!-- Drag and drop edit -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll("[id^='dropZoneEdit']").forEach(dropZone => {
+            const id = dropZone.id.replace("dropZoneEdit", "");
+            const fileInput = document.getElementById(`fileInputEdit${id}`);
+            const dropZoneText = document.getElementById(`dropZoneTextEdit${id}`);
+            const fileContainer = document.getElementById(`fileContainerEdit${id}`);
+            const fileList = document.getElementById(`fileListEdit${id}`);
+            const selectedFileName = document.getElementById(`selectedFileNameEdit${id}`);
+            const removeFile = document.getElementById(`removeFileEdit${id}`);
+            const toggleFileView = document.getElementById(`toggleFileViewEdit${id}`);
+
+            // Check if an existing document is available
+            const existingDocument = dropZone.dataset.existingDocument;
+            const existingFilename = dropZone.dataset.existingFilename;
+            if (existingDocument && existingFilename) {
+                dropZoneText.innerHTML = `<a href="${existingDocument}" target="_blank">${existingFilename}</a>`;
+                selectedFileName.textContent = existingFilename;
+                fileContainer.style.display = "block";
+            }
+
+            // Click to open file input
+            dropZone.addEventListener("click", () => fileInput.click());
+
+            // Drag and drop events
+            dropZone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                dropZone.classList.add("drag-over");
+            });
+
+            dropZone.addEventListener("dragleave", () => {
+                dropZone.classList.remove("drag-over");
+            });
+
+            dropZone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                dropZone.classList.remove("drag-over");
+
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    updateDropZoneText(dropZoneText, e.dataTransfer.files[0].name);
+                }
+            });
+
+            // Handle file selection
+            fileInput.addEventListener("change", () => {
+                if (fileInput.files.length) {
+                    updateDropZoneText(dropZoneText, fileInput.files[0].name);
+                }
+            });
+
+            function updateDropZoneText(dropZoneText, fileName) {
+                dropZoneText.textContent = `Selected: ${fileName}`;
+                selectedFileName.textContent = fileName;
+                fileContainer.style.display = "block";
+                fileList.style.display = "none";
+                toggleFileView.textContent = "View Current File";
+            }
+
+            // Toggle view/hide file
+            toggleFileView.addEventListener("click", () => {
+                if (fileList.style.display === "none") {
+                    fileList.style.display = "flex";
+                    toggleFileView.textContent = "Hide Current File";
+                } else {
+                    fileList.style.display = "none";
+                    toggleFileView.textContent = "View Current File";
+                }
+            });
+
+            // Confirm file removal
+            removeFile.addEventListener("click", () => {
+                if (window.confirm("Are you sure you want to remove the file?")) {
+                    fileInput.value = "";
+                    dropZoneText.textContent = "Drag & drop a file here or click to select";
+                    fileContainer.style.display = "none";
+                }
+            });
+        });
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    let dateInput = document.getElementById("dateInput");
+    let modal = document.getElementById("exampleModal");
+
+    function setTodayDate() {
+        let today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
+        dateInput.value = today; // Set date input value
+    }
+
+    // Set the date when the modal is opened
+    modal.addEventListener("shown.bs.modal", function () {
+        setTodayDate();
+    });
+
+    // Reset form when modal is closed
+    modal.addEventListener("hidden.bs.modal", function () {
+        document.getElementById("formAdd").reset();
+        setTodayDate(); // Re-set the date after resetting the form
+    });
+
+    // Set the date initially when the page loads
+    setTodayDate();
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".modal").forEach((modal) => {
+        modal.addEventListener("hidden.bs.modal", function () {
+            const form = this.querySelector("form");
+            if (form) {
+                form.reset(); // Reset form fields
+            }
+
+            // Reset drag and drop fields
+            this.querySelectorAll(".drop-zone").forEach(dropZone => {
+                const dropZoneText = dropZone.querySelector("p");
+                const fileInput = dropZone.querySelector("input[type='file']");
+                
+                // Clear the file input
+                if (fileInput) {
+                    fileInput.value = "";
+                }
+
+                // Check if it's an edit modal with an existing document
+                const existingDocument = dropZone.dataset.existingDocument;
+                const existingFilename = dropZone.dataset.existingFilename;
+
+                if (existingDocument && existingFilename) {
+                    dropZoneText.innerHTML = `<a href="${existingDocument}" target="_blank">${existingFilename}</a>`;
+                } else {
+                    dropZoneText.textContent = "Drag & drop a file here or click to select";
+                }
+            });
+        });
+    });
+
+    // Drag & drop functionality
+    
+});
+
+function updateDropZoneText(dropZoneText, fileName) {
+    dropZoneText.textContent = `Selected: ${fileName}`;
+}
+</script>
+
+    
+
+<script>
+    $(document).ready(function () {
+        var itemDropdown = $("#itemSelect");
+        var allItems = `{% for it in items %}<option value="{{ it.id }}" data-category="{{ it.item_category }}">{{ it.item }}</option>{% endfor %}`;
+
+        $("#itemCategory").change(function () {
+            var selectedCategory = $(this).val();
+            itemDropdown.html('<option value="" selected disabled>Select an Item</option>'); // Reset dropdown
+
+            if (selectedCategory) {
+                // Append only matching items
+                {% for it in items %}
+                if ("{{ it.item_category }}" === selectedCategory) {
+                    itemDropdown.append('<option value="{{ it.id }}">{{ it.item }}</option>');
+                }
+                {% endfor %}
+            }
+        });
+    });
+</script>
+
+<script>
+
+$(document).ready(function () {
+    $("select[id^='itemCategory']").each(function () {
+        var modalId = $(this).attr('id').replace('itemCategory', '');
+        var itemDropdown = $("#itemSelect" + modalId);
+        var selectedItem = itemDropdown.attr("data-selected");  // Get pre-selected item
+        
+        function updateItemDropdown(selectedCategory) {
+            itemDropdown.html('<option value="" selected disabled>Select an Item</option>'); // Reset dropdown
+            
+            {% for it in items %}
+            if ("{{ it.item_category }}" === selectedCategory) {
+                var option = $('<option>', {
+                    value: "{{ it.id }}",
+                    text: "{{ it.item }}"
+                });
+                
+                // Check if it should be selected
+                if ("{{ it.id }}" === selectedItem) {
+                    option.attr("selected", "selected");
+                }
+                
+                itemDropdown.append(option);
+            }
+            {% endfor %}
+
+            // Explicitly set the selected value after appending options
+            itemDropdown.val(selectedItem);
+        }
+
+        $(this).change(function () {
+            var selectedCategory = $(this).val();
+            updateItemDropdown(selectedCategory);
+        });
+
+        // Initialize dropdown with pre-selected value if exists
+        if ($(this).val()) {
+            updateItemDropdown($(this).val());
+        }
+    });
+});
+
+
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    let dateInput = document.getElementById("dateInput");
+    if (dateInput) {
+        let today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
+        dateInput.value = today; // Set date input value
+    }
+});
+
+</script>    
+
+
+<!-- Delete Conformation -->
+<script>
+    function confirmDelete(event) {
+        // Prevent the default behavior of the link
+        event.preventDefault();
+
+        // Show a confirmation dialog
+        const userConfirmed = confirm("Are you sure you want to delete this item?");
+        
+        // If the user clicked "OK", navigate to the href
+        if (userConfirmed) {
+            window.location.href = event.target.closest('a').href;
+        }
+        
+        // If "Cancel", do nothing
+        return false;
+    }
+</script>
+
+<!-- Sort table -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("unitTable");
+    const buttons = table.querySelectorAll("th button");
+
+    buttons.forEach((button, index) => {
+        button.addEventListener("click", function () {
+            const sortOrder = button.getAttribute("data-sort") === "asc" ? "desc" : "asc";
+            button.setAttribute("data-sort", sortOrder);
+            
+            const rows = Array.from(table.querySelector("tbody").rows);
+            
+            rows.sort((a, b) => {
+                let cellA = a.cells[index].textContent.trim();
+                let cellB = b.cells[index].textContent.trim();
+
+                // Check if the value is a number
+                if (!isNaN(cellA) && !isNaN(cellB)) {
+                    return sortOrder === "asc" ? cellA - cellB : cellB - cellA;
+                }
+
+                // Check if the value is a valid date
+                let dateA = Date.parse(cellA);
+                let dateB = Date.parse(cellB);
+                if (!isNaN(dateA) && !isNaN(dateB)) {
+                    return sortOrder === "asc" ? dateA - dateB : dateB - dateA;
+                }
+
+                // Default: Sort as text
+                cellA = cellA.toLowerCase();
+                cellB = cellB.toLowerCase();
+                return sortOrder === "asc" ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+            });
+
+            const tbody = table.querySelector("tbody");
+            rows.forEach(row => tbody.appendChild(row));
+
+            // Update the sort icon
+            updateSortIcon(button, sortOrder);
+        });
+    });
+
+    function updateSortIcon(button, sortOrder) {
+        const icon = button.querySelector("i");
+        if (sortOrder === "asc") {
+            icon.classList.remove("bi-caret-down-fill");
+            icon.classList.add("bi-caret-up-fill");
+        } else {
+            icon.classList.remove("bi-caret-up-fill");
+            icon.classList.add("bi-caret-down-fill");
+        }
+    }
+});
+</script>
+
+<!-- Search -->
+<script>
+    // Function to filter the table based on the search input
+    function filterTable() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toLowerCase(); // Get the search term and convert it to lowercase
+        const table = document.getElementById("unitTable");
+        const rows = table.tBodies[0].rows; // Get all rows in the table body
+
+        // Loop through each row and hide/show based on the search term
+        for (let i = 0; i < rows.length; i++) {
+            const unitTypeCell = rows[i].cells[0]; // Get the "Unit Type" cell
+            const unitTypeText = unitTypeCell.textContent || unitTypeCell.innerText;
+
+            // Check if the search term is found in the "Unit Type" text
+            if (unitTypeText.toLowerCase().indexOf(filter) > -1) {
+                rows[i].style.display = ""; // Show the row
+            } else {
+                rows[i].style.display = "none"; // Hide the row
+            }
+        }
+    }
+</script>
+
+<!-- Export excel -->
+<script>
+    function exportToExcel(tableID, filename = '') {
+        // Get the table element
+        let table = document.getElementById(tableID);
+    
+        // Create a new table element without the "Action" column
+        let clonedTable = table.cloneNode(true);
+        let rows = clonedTable.rows;
+    
+        for (let i = 0; i < rows.length; i++) {
+            // Remove the last cell (Action column) from each row
+            rows[i].deleteCell(-1);
+        }
+    
+        // Convert the filtered table to a worksheet
+        let worksheet = XLSX.utils.table_to_sheet(clonedTable);
+    
+        // Create a new workbook and append the worksheet
+        let workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+    
+        // Generate Excel file and trigger a download
+        let excelFile = filename ? `${filename}.xlsx` : 'export.xlsx';
+        XLSX.writeFile(workbook, excelFile);
+    }
+</script>
+
+<!-- Export PDF -->
+<script>
+    async function exportToPDF(tableID, filename = '') {
+        const { jsPDF } = window.jspdf; // Use jsPDF from the library
+        let pdf = new jsPDF(); // Create a new PDF instance
+
+        // Add a title to the PDF
+        const title = "Item Stock List"; // Change this to your desired heading
+        pdf.setFontSize(16);
+        pdf.text(title, 105, 10, { align: "center" }); // Center the title on the page
+
+        // Get the table element
+        let table = document.getElementById(tableID);
+
+        // Extract table rows and exclude the "Action" column
+        let headers = [];
+        let data = [];
+        let rows = table.rows;
+
+        // Get the headers (excluding the last "Action" column)
+        for (let cell of rows[0].cells) {
+            if (cell.cellIndex < rows[0].cells.length - 1) {
+                headers.push(cell.innerText.trim());
+            }
+        }
+
+        // Get the rows (excluding the last "Action" column)
+        for (let i = 1; i < rows.length; i++) {
+            let rowData = [];
+            for (let j = 0; j < rows[i].cells.length - 1; j++) {
+                rowData.push(rows[i].cells[j].innerText.trim());
+            }
+            data.push(rowData);
+        }
+
+        // Use autoTable to add the table to the PDF
+        pdf.autoTable({
+            head: [headers],
+            body: data,
+            startY: 20, // Adjust starting Y position (below the title)
+        });
+
+        // Save the PDF
+        let pdfFileName = filename ? `${filename}.pdf` : 'export.pdf';
+        pdf.save(pdfFileName);
+    }
+</script>
+
+<!-- Print -->
+<script>
+function printTable() {
+    let iframe = document.createElement('iframe');
+    iframe.style.position = "absolute";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "none";
+    document.body.appendChild(iframe);
+
+    let doc = iframe.contentDocument || iframe.contentWindow.document;
+    
+    let table = document.getElementById('unitTable').cloneNode(true);
+
+    // Remove sort icons
+    let sortButtons = table.querySelectorAll('button');
+    sortButtons.forEach(button => button.remove());
+
+    // Remove action column
+    let headerRow = table.querySelector('thead tr');
+    let actionHeader = headerRow.lastElementChild;
+    if (actionHeader && actionHeader.classList.contains('text-end')) {
+        actionHeader.remove();
+    }
+
+    let tableRows = table.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        let actionCell = row.lastElementChild;
+        if (actionCell) {
+            actionCell.remove();
+        }
+    });
+
+    // Create printable content
+    let content = `
+        <html>
+        <head>
+            <title>Item Stock List</title>
+            <style>
+                @media print {
+                    body, html { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; }
+                }
+                body { font-family: Arial, sans-serif; text-align: center; }
+                h2 { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; }
+                th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                th { background-color: #f2f2f2; }
+            </style>
+        </head>
+        <body>
+            <h2>Item Stock List</h2>
+            ${table.outerHTML}
+            <script>
+                window.onload = function() {
+                    setTimeout(() => {
+                        window.print();
+                        window.onafterprint = function() { parent.document.body.removeChild(parent.document.querySelector('iframe')); };
+                    }, 500);
+                };
+            <\/script>
+        </body>
+        </html>
+    `;
+
+    doc.open();
+    doc.write(content);
+    doc.close();
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,1425 @@
+{% extends template_name %}
+
+{% block content %}
+
+<style>
+
+#deathRecordTable tbody td {
+    border: none !important;
+}
+
+#searchInput:focus, #searchInput:hover {
+    box-shadow: none !important;
+    border-color: #ced4da !important; /* Default Bootstrap border color */
+}
+
+.modal-content, .modal-header {
+    border-radius: 0 !important;
+}
+
+
+#searchInput {
+    display: block;  /* Ensures it's not inline */
+    width: 100%;     /* Takes up full width of container */
+    height: 38px;    /* Standard Bootstrap input height */
+    border: 1px solid #ced4da; /* Standard input border */
+    border-radius: 5px; /* Rounded corners */
+    padding: 6px 12px; /* Proper padding */
+}
+.page-number1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px; /* Adjust spacing between icons and page box */
+}
+
+.page-box {
+    display: inline-block;
+    background-color: #999; /* Gray background */
+    color: white; /* White text */
+    font-weight: bold;
+    font-size: 14px;
+    padding: 6px 12px;
+    border-radius: 5px; /* Rounded corners */
+    min-width: 25px;
+    text-align: center;
+}
+
+.container {
+    background: white;
+    margin-top: 2px;
+    border: 1px solid #999; 
+
+    border-radius: 8px;
+    padding: 20px;
+}
+
+
+#pagination-dropdown {
+    border: none !important; /* Removes all borders */
+    border-bottom: 1px solid #ccc !important; /* Keeps only the bottom border */
+    box-shadow: none !important; /* Removes Bootstrap’s default focus effects */
+    border-radius: 0 !important; /* Ensures no rounded edges */
+    background: transparent !important; /* Removes background styling */
+    padding: 2px 10px; /* Adjust padding for better alignment */
+    appearance: none; /* Removes default arrow in some browsers */
+}
+
+/* Optional: Aligns text properly inside the select */
+#pagination-dropdown:focus {
+    outline: none !important;
+    border-bottom: 1px solid #666 !important; /* Darker bottom border on focus */
+}
+
+/* Optional: Custom styling for dropdown arrow */
+#pagination-dropdown::-ms-expand {
+    display: none; /* Hides the dropdown arrow in IE */
+}
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f8f9fa;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    margin-top: 20px; /* Fixed top margin */
+    margin-left: auto;
+    margin-right: auto;
+    background-color: white;
+    padding: 20px 40px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    max-width: 95%;
+ 
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .container {
+        margin-top: 40px; /* Adjusted for smaller screens */
+        padding: 15px;
+        max-width: 100%;
+    }
+}
+
+   
+    .modal-header {
+    font-size: 1.2rem; /* Match header size */
+    padding: 10px 15px; /* Adjust padding for a balanced look */
+}
+
+.modal-title {
+    font-size: 1.1rem; /* Increase title size */
+    font-weight: bold; /* Make it bold */
+}
+
+.modal-header .close {
+    font-size: 1.5rem; /* Increase close button size */
+}
+/* Remove border-radius from all input fields */
+input.form-control, textarea.form-control {
+    border-radius: 0 !important;
+}
+
+/* Style for Patient Name field */
+#patient_name {
+    background-color: #f0f0f0 !important; /* Light gray background */
+    pointer-events: none; /* Prevent editing */
+}
+/* Ensure all input fields have a white background */
+input.form-control, textarea.form-control {
+    background-color: #ffffff !important; /* White background */
+    border-radius: 0 !important; /* Remove border radius */
+}
+
+/* Keep the Patient Name field light gray */
+#patient_name {
+    background-color: #f0f0f0 !important; /* Light gray background */
+    pointer-events: none; /* Prevent editing */
+}
+
+/* Remove autofill yellow background in Chrome */
+input:-webkit-autofill {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0px 1000px white inset !important;
+}
+/* Ensure all input fields and textareas have a white background with no border-radius */
+input.form-control, textarea.form-control {
+    background-color: #ffffff !important; /* White background */
+    border-radius: 0 !important; /* Remove border radius */
+}
+
+/* Keep the Patient Name field light gray */
+#patient_name {
+    background-color: #f0f0f0 !important; /* Light gray background */
+    pointer-events: none; /* Prevent editing */
+}
+
+/* Remove autofill yellow background in Chrome */
+input:-webkit-autofill {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 0px 1000px white inset !important;
+}
+
+/* Remove border radius from the attachment upload box */
+.upload-box {
+    border-radius: 0 !important; /* Remove rounded corners */
+}
+
+.modal-content {
+    border-radius: 0 !important; /* Removes border-radius */
+    box-shadow: none !important; /* Removes shadow if needed */
+    border: none !important; /* Removes any borders */
+    border: 2px solid white !important;
+}
+
+
+.custom-bg {
+    background-color: lightslategray !important;
+}
+.form-label {
+        color: black !important;
+        font-weight: 700; /* Optional: makes it slightly bold for better visibility */
+    }
+    
+    .form-control {
+  
+    border: 1px solid #bfbfbf !important; /* Optional: Border color */
+}
+
+.form-control::placeholder {
+    color: #bfbfbf !important; /* Optional: Light gray placeholder text */
+}
+/* Style for the file upload container */
+.upload-box {
+    border: 2px dashed #ddd;
+    background-color: #f8f9fa;
+    height: 38px; /* Same height as other input boxes */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default; /* Remove pointer cursor */
+}
+
+/* Style for the file input label */
+.upload-box label {
+    color: #888;
+    font-size: 0.875rem;
+    line-height: 1;
+    cursor: default; /* Prevent pointer hover effect */
+}
+
+/* Remove default input styles */
+.upload-box input[type="file"] {
+    display: none; /* Hide default file input */
+}
+/* Remove hover effect */
+input:hover {
+    border-color: #ced4da !important; /* Default Bootstrap border color */
+    box-shadow: none !important;
+}
+
+/* Remove focus effect (blue outline) */
+input:focus {
+    border-color: #ced4da !important; 
+    box-shadow: none !important;
+    outline: none !important;
+}
+input:hover, textarea:hover {
+    background-color: white !important; /* Ensures background stays white */
+    border-color: #ced4da !important; /* Default Bootstrap border color */
+    box-shadow: none !important; /* Removes any hover shadow effect */
+}
+textarea:hover, textarea:focus {
+    background-color: white !important; /* Keeps background white */
+    border-color: #ced4da !important; /* Keeps default border color */
+    box-shadow: none !important; /* Removes blue outline */
+    outline: none !important; /* Ensures no outer glow */
+}
+textarea {
+    resize: none !important; /* Disables resizing */
+    overflow: hidden !important; /* Hides extra lines and scrollbars */
+}
+input[name="patient_name"] {
+      background-color: #f5f5f5 !important;
+      color: black !important;
+      border: 1px solid #ccc !important;
+    }
+    
+
+.modal-backdrop {
+    background-color: transparent !important;
+}
+/* Responsive Modal Styles */
+@media (max-width: 576px) {
+    .modal-dialog {
+        max-width: 95%; /* Reduce width for better fit */
+        margin: 10px auto; /* Center the modal */
+    }
+
+    .modal-content {
+        border-radius: 5px; /* Softer corners for small screens */
+    }
+
+    .modal-header {
+        padding: 8px; /* Reduce padding */
+        font-size: 14px; /* Reduce font size */
+    }
+
+    .modal-title {
+        font-size: 14px; /* Adjust title size */
+    }
+
+    .modal-body {
+        padding: 8px; /* Reduce body padding */
+    }
+
+    .row.g-2 {
+        row-gap: 5px; /* Reduce gap between form fields */
+    }
+
+    .col-md-3,
+    .col-md-6 {
+        width: 100%; /* Make all fields full-width */
+    }
+
+    .form-label {
+        font-size: 12px; /* Reduce label size */
+    }
+
+    .form-control {
+        font-size: 12px; /* Reduce input text size */
+        padding: 5px; /* Reduce padding */
+    }
+
+    .upload-box {
+        height: auto; /* Adjust height dynamically */
+        padding: 10px; /* Add more space */
+        font-size: 12px;
+    }
+
+    .modal-footer {
+        padding: 8px; /* Reduce footer padding */
+        flex-direction: column; /* Stack buttons */
+        align-items: center;
+    }
+
+    .btn-sm {
+        width: 100%; /* Make button full-width */
+        font-size: 14px; /* Adjust button text size */
+    }
+}
+.custom-toast {
+    background: #ff4d4d; /* Light red background */
+    color: white;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.custom-toast .btn-close {
+    filter: invert(1); /* Makes the close button white */
+}
+
+.custom-toast i {
+    font-size: 18px;
+}
+.modal-content {
+    border-radius: 0 !important;
+}
+/* Default Dropdown Styling */
+#pagination-dropdown {
+    border: 1px solid black !important; /* Black border */
+    border-radius: 4px; /* Slightly rounded corners */
+    background-color: white;
+    transition: none; /* Disable hover transitions */
+}
+
+/* Remove Hover Effect */
+#pagination-dropdown:hover {
+    border-color: black !important; /* Keep border black */
+    box-shadow: none !important; /* Remove hover glow */
+}
+
+/* Remove Focus Effect */
+#pagination-dropdown:focus {
+    border-color: black !important; /* Keep border black on focus */
+    box-shadow: none !important; /* No focus shadow */
+    outline: none !important;
+}
+.table thead th {
+    background-color:#f4f4f4; /* Light gray */
+    color: black; /* Text color */
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    
+    border-bottom: 2px solid #ddd; /* Adjust thickness if needed */
+}
+.table {
+    border-collapse: collapse; /* Ensures borders merge correctly */
+}
+
+.table thead th {
+    border-bottom: 1px solid #d3d3d3 !important;/* Makes the bottom border visible */
+    padding: 10px; 
+    font-size: 15px; /* Ensures spacing does not hide the border */
+}.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5) !important; /* Darken the background */
+}
+.modal-header {
+    border-bottom: none !important;
+}
+.modal-content {
+    border: none !important;  /* Removes border */
+   
+    background-clip: padding-box; /* Prevents any unwanted border effects */
+}
+
+.file-drop-area {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            background: #f8f9fa;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .file-drop-area:hover {
+            border-color: #007bff;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-drop-text {
+            flex-grow: 1;
+            color: #6c757d;
+        }
+
+        .file-icon {
+            color: #999898;
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .file-preview {
+            display: flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px;
+            background: #fff;
+            width: fit-content;
+            margin-top: 5px;
+        }
+
+        .remove-btn {
+            color: red;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+
+        #viewCurrentDocuments {
+            display: none;
+            margin-top: 10px;
+        }
+        .image-drop-area {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background-color: #f9f9f9;
+    cursor: pointer;
+}
+
+.file-icon {
+    font-size: 14px; /* Reduced icon size */
+    color: gray;
+    margin-right: 6px;
+}
+
+.file-name-input {
+    flex-grow: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-size: 8px; /* Reduced text size */
+    color: gray;
+}
+
+    
+</style>
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    {% for message in messages %}
+    <div id="toast{{ forloop.counter }}" class="toast align-items-center 
+        {% if message.tags == 'success' %} text-bg-success 
+        {% elif message.tags == 'error' %} text-bg-danger 
+        {% elif message.tags == 'info' %} text-bg-primary 
+        {% else %} text-bg-warning {% endif %}"
+        role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                {% if message.tags == 'success' %}
+                <i class="bi bi-check-circle-fill me-2"></i> Success!
+                {% elif message.tags == 'error' %}
+                <i class="bi bi-x-circle-fill me-2"></i> Error!
+                {% elif message.tags == 'info' %}
+                <i class="bi bi-info-circle-fill me-2"></i> Info!
+                {% else %}
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> Warning!
+                {% endif %}
+                <strong>{{ message }}</strong>
+            </div>
+            <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    var toasts = document.querySelectorAll(".toast");
+    toasts.forEach(function(toastElement) {
+        var toast = new bootstrap.Toast(toastElement, { delay: 3000 }); // Auto-hide after 3 seconds
+        toast.show();
+    });
+});
+</script>
+
+<div class="container-fluid py-4" style="background-color: #f8f9fa; min-height: 100vh;">
+    <div class="container mt-4 p-4 shadow rounded" style="background: white;">
+     
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 class="m-0" style="font-size: 1.5rem; line-height: 1.2; color: #000;">Death Record</h2>
+            <button class="btn btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#addRecordModal"
+                    style="background-color: #0b5ed7; color: white; width: 150px; font-size: 14px; padding: 8px 16px;">
+                + Add Death Record
+            </button>
+        </div>
+
+       
+        <div class="border-top" style="border-top: 3px solid #d2b48c; margin-top: 10px;"></div>
+   
+<div class="d-flex justify-content-between align-items-center mb-3 mt-3"> 
+    <input type="text" id="searchInput" onkeyup="filterTable()" 
+    class="form-control"
+    style="width: 70%; height: 40px; border-radius: 8px !important; border: 1px solid #ccc;"
+    placeholder="Search...">
+
+    
+
+        
+
+        
+
+            <div class="icon-group d-flex gap-3 border-radius: 8px !important;">
+               
+                <select id="pagination-dropdown" class="form-select w-auto " onchange="changeRecordsPerPage()">
+                   <option value="all" {% if records_per_page == "all" %}selected{% endif %}>All</option>
+                    <option value="50" {% if records_per_page == 50 %}selected{% endif %}>50</option>
+                    <option value="100" {% if records_per_page == 100 %}selected{% endif %}>100</option>
+                    
+                </select>
+                
+                <!-- Export and Print Buttons -->
+        <button class="btn btn-sm border-0" id="exportExcel" onclick="exportToExcel()">
+            <i class="fa fa-file-excel fa-lg" style="color: #000;"></i>
+        </button>
+        <button class="btn btn-sm border-0" id="exportPdf" onclick="exportToPDF()">
+            <i class="fa fa-file-pdf fa-lg" style="color: #000;"></i>
+        </button>
+        <button class="btn btn-sm border-0" id="printTable" onclick="printTable()">
+            <i class="fa fa-print fa-lg" style="color: #000;"></i>
+        </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive m-3">
+            <table id="deathRecordTable" class="table responsive-table data-table">
+                <thead class="border-bottom border-gray">
+                    <tr class="p-2">
+                        <th class="small text-nowrap" onclick="sortTable(0, this)">Reference No <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(1, this)">Case ID <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(2, this)">Patient Name <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(3, this)">Guardian Name <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(4, this)">Gender <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(5, this)">Death Date <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap" onclick="sortTable(6, this)">Report <i class="sort-icon bi bi-caret-down-fill" style="color: #B0B0B0;"></i></th>
+                        <th class="small text-nowrap">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        <td style="background-color: white; color: black; font-size: 14px;">{{ record.id }}</td>
+                        <td style="font-size: 14px;">{{ record.case_id }}</td>
+                        <td style="font-size: 14px;">{{ record.patient.name }}</td> <!-- Ensure patient is a valid relation -->
+                        <td style="font-size: 14px;">{{ record.patient.guardian_name }}</td> <!-- Corrected guardian_name reference -->
+                        <td style="font-size: 14px;">{{ record.patient.gender }}</td> <!-- Ensure gender is in PatientDetails -->
+                        <td class="text-nowrap" style="font-size: 14px;">{{ record.death_date|date:"d/m/Y H:i A" }}</td>
+
+ <!-- Ensure this field exists in DeathRecord -->
+                        <td style="font-size: 14px;">{{ record.report }}</td>
+                       <!-- Ensure this field exists -->
+                   
+                   
+              
+                
+
+
+                        <td>
+                            <div class="d-flex align-items-center gap-1">
+                                <!-- View Icon -->
+                                <a href="#" title="View" data-bs-toggle="modal" data-bs-target="#deathRecordModal{{ record.id }}">
+                                    <i class="fas fa-bars text-dark fa-xs me-2"></i> 
+                                </a>
+                                <!-- Edit Icon -->
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#editRecordModal{{ record.id }}">
+                                    <i class="fa-solid fa-pen-to-square me-2" style="color: #007bff;"></i>  
+                                </a>
+                                <!-- Delete Icon -->
+                                <a href="{% url 'delete_death_record' record.id %}" title="Delete" onclick="return confirm('Are you sure you want to delete this record?');">
+                                    <i class="fa-solid fa-trash-can me-2" style="color: #dc3545;"></i>
+                                </a>
+                                
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <div class="page-number">
+                    Page {{ page_object.number }} of {{ page_object.paginator.num_pages }}
+                </div>
+            
+                <div class="pagination-controls">
+                    <nav aria-label="Page navigation">
+                        <div class="pagination1 d-flex align-items-center">
+                            {% if page_object.has_previous %}
+                                <div class="page-item1">
+                                    <a class="page-link" href="?page={{ page_object.previous_page_number }}&records_per_page={{ records_per_page }}" aria-label="Previous">
+                                        <i class="bi bi-caret-left-fill"></i>
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="page-item1 disabled">
+                                    <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+                                </div>
+                            {% endif %}
+            
+                            <div class="page-number1">
+                                <span class="page-box">{{ page_object.number }}</span>
+                            </div>
+            
+                            {% if page_object.has_next %}
+                                <div class="page-item1">
+                                    <a class="page-link" href="?page={{ page_object.next_page_number }}&records_per_page={{ records_per_page }}" aria-label="Next">
+                                        <i class="bi bi-caret-right-fill"></i>
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="page-item1 disabled">
+                                    <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </nav>        
+                </div>
+            </div>
+            
+
+
+
+
+
+<div class="modal fade" id="addRecordModal" tabindex="-1" aria-labelledby="addRecordModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content rounded-0">
+
+            <!-- Modal Header -->
+            <div class="modal-header bg-primary text-white p-2">
+                <h6 class="modal-title" id="addRecordModalLabel">Add Death Record</h6>
+                <button class="close text-light border-0 bg-transparent p-0" data-bs-dismiss="modal" aria-label="Close" style="font-size: 1.2rem;">
+                    &times;
+                </button>
+                
+                
+            </div>
+
+            <!-- Modal Body with Reduced Spacing -->
+            <div class="modal-body p-2">
+                <form id="deathRecordForm" method="POST" action="{% url 'add_death_record' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- First Row: Case ID, Patient Name, Death Date, Guardian Name -->
+                    <div class="row g-2">
+                        <div class="col-md-3">
+                            <label for="case_id" class="form-label mb-1">Case ID <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="case_id" name="case_id" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="patient_name" class="form-label mb-1">Patient Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="patient_name" name="patient_name" readonly>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="death_date" class="form-label mb-1">Death Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control form-control-sm" id="death_date" name="death_date" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="guardian_name" class="form-label mb-1">Guardian Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" id="guardian_name" name="guardian_name" readonly>
+                        </div>
+                    </div>
+
+                    <!-- Second Row: Attachment & Report -->
+                    <div class="row g-2 mt-2">
+                        <div class="col-md-6">
+    <label for="attachment" class="form-label mb-1">Attachment</label>
+    <div id="fileDropArea" class="upload-box border rounded p-2 text-center" 
+         style="border: 2px dashed #ddd; background-color: #f8f9fa; height: 38px; 
+                display: flex; align-items: center; justify-content: center; cursor: pointer;">
+        <span id="fileDropText">Drop a file here or click to select</span>
+        <input type="file" class="form-control form-control-sm d-none" id="attachment" 
+               name="attachment" multiple>
+    </div>
+    <div id="viewCurrentDocuments" style="display: none; display: flex; align-items: center; gap: 10px;">
+        <a href="#" id="viewDocumentsLink">View current Files</a>
+        <div id="selectedFilesDiv" style="display: inline-block;"></div>
+    </div>
+    
+</div>
+
+                       
+                        
+                        <div class="col-md-6">
+                            <label for="report" class="form-label mb-1">Report</label>
+                            <textarea class="form-control form-control-sm" id="report" name="report" rows="2"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer py-2 d-flex justify-content-between align-items-center">
+                        <span></span> <!-- This can be used if needed for alignment -->
+                        <button type="submit" class="btn btn-primary btn-sm px-2 d-flex align-items-center" 
+                            style="background-color: #0b5ed7; font-size: 12px; color:white;">
+                            <i class="fas fa-check-circle me-1" style="color: white;"></i> Save
+                        </button>
+                    </div>
+                    
+                    
+
+                   <!-- Modal Footer with Less Space -->
+
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% for record in records %}
+<!-- Edit Death Record Modal -->
+<div class="modal fade" id="editRecordModal{{ record.id }}" tabindex="-1" aria-labelledby="editRecordModalLabel{{ record.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-xl"> <!-- Increased modal width -->
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white p-2">
+                <h5 class="modal-title" id="editRecordModalLabel{{ record.id }}" style="font-size: 1.1rem;">Edit Death Record</h5>
+                <button class="close text-light border-0 bg-transparent p-0" data-bs-dismiss="modal" aria-label="Close" style="font-size: 1.2rem;">
+                    &times;
+                </button>
+            </div>
+            <div class="modal-body p-2"> <!-- Reduced padding -->
+                <form id="editDeathRecordForm{{ record.id }}" method="POST" action="{% url 'edit_death_record' record.id %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    
+                    <input type="hidden" name="record_id" value="{{ record.id }}">
+
+                    <div class="row g-2"> <!-- Reduced gap -->
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">Case ID <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" name="case_id" value="{{ record.case_id }}" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1 fw-bold">Patient Name <span class="text-danger">*</span></label>
+<input type="text" class="form-control bg-light" name="patient_name" value="{{ record.patient.name }}">
+
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">Death Date <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" 
+                            name="death_date" 
+                            value="{{ record.death_date|date:'d/m/Y h:i A' }}" 
+                            required>
+                     
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label mb-1">Guardian Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control form-control-sm" name="guardian_name" value="{{ record.patient.guardian_name }}" >
+                        </div>
+                    </div>
+                    
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-6">
+                            <label for="imageInput" class="form-label mb-1">Attachment</label>
+                            <div id="imageDropArea" class="image-drop-area upload-box border rounded p-2 text-center"
+                                 style="border: 2px dashed #ddd; background-color: #f8f9fa; height: 38px; 
+                                        display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                                <span id="imageDropText">Drop a file here or click to select</span>
+                                <input type="file" class="form-control form-control-sm d-none" id="imageInput" 
+                                       name="attachment" multiple>
+                            </div>
+                            <div id="viewCurrentImages" style="display: none; display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                                <a href="#" id="viewImagesLink">View current Images</a>
+                                <div id="selectedImagesDiv" style="display: inline-block;"></div>
+                            </div>
+                        </div>
+                    
+
+                        <div class="col-md-6">
+                            <label class="form-label mb-1">Report</label>
+                            <textarea class="form-control form-control-sm" name="report" rows="2">{{ record.report }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer py-2 d-flex justify-content-between align-items-center">
+                        <span></span> <!-- This can be used if needed for alignment -->
+                        <button type="submit" class="btn btn-primary btn-sm px-2 d-flex align-items-center" 
+                            style="background-color: #0b5ed7; font-size: 12px; color:white;">
+                            <i class="fas fa-check-circle me-1" style="color: white;"></i> Save
+                        </button>
+                    </div>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% for record in records %}
+<!-- Death Record Details Modal -->
+<div class="modal fade" id="deathRecordModal{{ record.id }}" tabindex="-1" aria-labelledby="deathRecordLabel{{ record.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-xl"> <!-- Increased modal width -->
+        <div class="modal-content rounded-2" style="max-height: 80vh; overflow-y: auto;">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="deathRecordLabel{{ record.id }}">Death Record Details</h5>
+                <button class="close text-light border-0 bg-transparent p-0" data-bs-dismiss="modal" aria-label="Close" style="font-size: 1.2rem;">
+                    &times;
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <td class="col-3  fw-semibold small">Reference No</td>
+                            <td class="col-3">{{ record.id }}</td>
+                            <td class="col-3  fw-semibold small">Patient Name</td>
+                            <td class="col-3">{{ record.patient.name }} </td>
+                            
+                        </tr>
+                        <tr>
+                            <td class="col-3  fw-semibold small">Case ID</td>
+                            <td class="col-3">{{ record.case_id }}</td>
+                            <td class="col-3  fw-semibold small">Death Date</td>
+                            <td class="col-3">{{ record.death_date|date:"d/m/Y h:i A" }}</td>
+                        </tr>
+                        <tr>
+                            <td class="col-3  fw-semibold small">Gender</td>
+                            <td class="col-3">{{ record.patient.gender }}</td>
+                            <td class="col-3  fw-semibold small">Death Report</td>
+                            <td>
+                                {% if record.attachment %}
+                                    <a href="{{ record.attachment.url }}" target="_blank">
+                                        <img src="{{ record.attachment.url }}" class="rounded" alt="Report" width="40" height="40">
+                                    </a>
+                                {% else %}
+                                    <p class="text-muted">No Report Available</p>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="col-3 fw-semibold small">Address</td>
+                            <td class="col-3">{{ record.patient.address }}</td>
+                            
+                        </tr>
+                        <tr>
+                            
+                            <td class="col-3  fw-semibold small">Guardian Name</td>
+                            <td class="col-3">{{ record.patient.guardian_name }}</td>
+                            
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    <div id="caseIdToast" class="toast align-items-center text-bg-danger border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fa fa-exclamation-circle me-2"></i>
+
+                Patient not found!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const imageDropArea = document.getElementById('imageDropArea');
+        const imageInput = document.getElementById('imageInput');
+        const imageDropText = document.getElementById('imageDropText');
+        const selectedImagesDiv = document.getElementById('selectedImagesDiv');
+        const viewImagesLink = document.getElementById('viewImagesLink');
+        let selectedFiles = new DataTransfer();
+        let isViewingImages = false;
+
+        // Click event to open file input
+        imageDropArea.addEventListener('click', () => imageInput.click());
+
+        // Drag & Drop functionality
+        imageDropArea.addEventListener('dragover', event => {
+            event.preventDefault();
+            imageDropArea.style.border = '2px dashed #007bff';
+        });
+
+        imageDropArea.addEventListener('dragleave', () => imageDropArea.style.border = '');
+
+        imageDropArea.addEventListener('drop', event => {
+            event.preventDefault();
+            Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+            imageInput.files = selectedFiles.files;
+            updateImageDisplay();
+        });
+
+        // File selection
+        imageInput.addEventListener('change', () => {
+            Array.from(imageInput.files).forEach(file => selectedFiles.items.add(file));
+            imageInput.files = selectedFiles.files;
+            updateImageDisplay();
+        });
+
+        function updateImageDisplay() {
+            if (selectedFiles.files.length > 0) {
+                imageDropText.textContent = `${selectedFiles.files.length} image(s) selected`;
+                viewImagesLink.style.display = 'block';
+            } else {
+                imageDropText.textContent = 'Drop an image here or click to select';
+                viewImagesLink.style.display = 'none';
+            }
+
+            if (isViewingImages) {
+                displaySelectedImages();
+            }
+        }
+
+        function displaySelectedImages() {
+            selectedImagesDiv.innerHTML = '';
+            Array.from(selectedFiles.files).forEach((file, index) => {
+                const imageWrapper = document.createElement('div');
+                imageWrapper.classList.add('image-preview');
+                imageWrapper.style.position = "relative";
+
+                // Input Box (Displays File Name)
+                const fileNameInput = document.createElement('input');
+                fileNameInput.type = 'text';
+                fileNameInput.value = file.name;
+                fileNameInput.disabled = true;
+                fileNameInput.style.border = "1px solid #ddd";
+                fileNameInput.style.borderRadius = "5px";
+                fileNameInput.style.padding = "5px";
+                fileNameInput.style.marginRight = "10px";
+                fileNameInput.style.width = "80%";
+
+                // Hidden Anchor Link to Open Image
+                const fileLink = document.createElement('a');
+                fileLink.href = URL.createObjectURL(file);
+                fileLink.target = "_blank";
+                fileLink.style.position = "absolute";
+                fileLink.style.top = "0";
+                fileLink.style.left = "0";
+                fileLink.style.width = "80%";
+                fileLink.style.height = "100%";
+                fileLink.style.zIndex = "1";
+                fileLink.style.color = "transparent";
+
+                // Remove Button
+                const removeBtn = document.createElement('span');
+                removeBtn.textContent = '×';
+                removeBtn.classList.add('remove-btn');
+                removeBtn.style.cursor = "pointer";
+                removeBtn.style.color = "red";
+                removeBtn.style.marginLeft = "5px";
+                removeBtn.addEventListener('click', () => removeImage(index));
+
+                imageWrapper.appendChild(fileNameInput);
+                imageWrapper.appendChild(fileLink);
+                imageWrapper.appendChild(removeBtn);
+                selectedImagesDiv.appendChild(imageWrapper);
+            });
+        }
+
+        viewImagesLink.addEventListener('click', event => {
+            event.preventDefault();
+            isViewingImages = !isViewingImages;
+            if (isViewingImages) {
+                displaySelectedImages();
+                viewImagesLink.textContent = 'Hide current Images';
+            } else {
+                selectedImagesDiv.innerHTML = '';
+                viewImagesLink.textContent = 'View current Images';
+            }
+        });
+
+        function removeImage(index) {
+            if (confirm("Are you sure you want to remove this image?")) {
+                selectedFiles.items.remove(index);
+                imageInput.files = selectedFiles.files;
+                updateImageDisplay();
+            }
+        }
+
+        updateImageDisplay();
+    });
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let caseIdInput = document.getElementById("case_id");
+        let toastElement = document.getElementById("caseIdToast");
+        let toastInstance = new bootstrap.Toast(toastElement, { autohide: false });
+    
+        // Ensure toast is hidden when the page loads
+        toastElement.classList.remove("show");
+    
+        caseIdInput.addEventListener("input", function () {
+            let caseId = this.value.trim();
+            
+            if (caseId.length > 2) { // Start fetching after 3 characters
+                fetch(`/get_patient_details/?case_id=${caseId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Hide the toast if it was previously shown
+                            toastInstance.hide();
+    
+                            // Fill patient details
+                            document.getElementById("patient_name").value = data.patient_name;
+                            document.getElementById("guardian_name").value = data.guardian_name;
+                        } else {
+                            // Show the toast message if patient is not found
+                            toastInstance.show();
+    
+                            // Clear input fields
+                            document.getElementById("patient_name").value = "";
+                            document.getElementById("guardian_name").value = "";
+                        }
+                    })
+                    .catch(error => console.error("Error fetching data:", error));
+            } else {
+                // Clear inputs and hide the toast when the input is cleared or too short
+                document.getElementById("patient_name").value = "";
+                document.getElementById("guardian_name").value = "";
+                toastInstance.hide();
+            }
+        });
+    });
+    </script>
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                <script>
+                    function changeRecordsPerPage() {
+                        let selectedValue = document.getElementById("pagination-dropdown").value;
+                        window.location.href = "?page=1&records_per_page=" + selectedValue;
+                    }
+                </script>
+                
+                <script>
+                    function refreshPagination() {
+                    $.ajax({
+                        url: window.location.href, // Reload the current URL
+                        type: 'GET',
+                        success: function(response) {
+                            $('#pagination-container').html($(response).find('#pagination-container').html());
+                        }
+                    });
+                }
+                
+                </script>
+                
+                <script>
+                    function changeRecordsPerPage() {
+                        let selectedValue = document.getElementById("pagination-dropdown").value;
+                        if (selectedValue === "all") {
+                            window.location.href = "?records_per_page=all";  // Remove pagination
+                        } else {
+                            window.location.href = "?page=1&records_per_page=" + selectedValue;
+                        }
+                    }
+                </script>
+                
+<script>
+    // Print Table Function
+function printTable() {
+    const table = document.getElementById('deathRecordTable');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const clonedTable = table.cloneNode(true);
+
+    // Remove the Action column (last column)
+    const headers = clonedTable.querySelectorAll("th");
+    headers.forEach((th, index) => {
+        if (th.innerText.toLowerCase().includes("action")) {
+            clonedTable.querySelectorAll("tr").forEach(row => {
+                if (row.cells.length > index) {
+                    row.deleteCell(index);
+                }
+            });
+        }
+    });
+
+    const newWindow = window.open('', '_blank');
+    newWindow.document.write(`
+        <html>
+        <head>
+            <title>Death Records</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; text-align: center; }
+                h2 { margin-bottom: 20px; }
+                table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                th, td { border: 1px solid black; padding: 8px; text-align: left; }
+                th { background-color: white; font-weight: bold; }
+                @media print {
+                    body { margin: 0; padding: 0; }
+                    table { width: 100%; }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>Death Records</h2>
+            ${clonedTable.outerHTML}
+            <script>
+                window.onload = function() {
+                    window.print();
+                    window.onafterprint = function() { window.close(); }
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+    newWindow.document.close();
+}
+function exportToExcel() {
+    const table = document.getElementById('deathRecordTable');
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const workbook = XLSX.utils.book_new();
+    
+    // Extract table data (excluding the last column)
+    const data = [...table.rows].map(row => 
+        [...row.cells].slice(0, -1).map(cell => cell.innerText.trim())
+    );
+
+    if (data.length === 0) {
+        alert("Table is empty!");
+        return;
+    }
+
+    // Create worksheet
+    const worksheet = XLSX.utils.aoa_to_sheet(data);
+
+    // Auto adjust column widths
+    const colWidths = data[0].map((_, i) =>
+        Math.max(...data.map(row => row[i]?.toString().length || 0)) + 2
+    );
+    worksheet["!cols"] = colWidths.map(width => ({ wch: width }));
+
+    // Add sheet to workbook
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Death Records");
+
+    // Download the file
+    XLSX.writeFile(workbook, "death_records.xlsx"); 
+}
+
+
+// Export Table to PDF
+function exportToPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    // Title Styling
+    const title = "Death Records";
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(16);
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const textWidth = doc.getTextWidth(title);
+    const xPosition = (pageWidth - textWidth) / 2;
+
+    doc.text(title, xPosition, 15);
+
+    // Get Table Data
+    const table = document.getElementById("deathRecordTable");
+    if (!table) {
+        alert("Table not found!");
+        return;
+    }
+
+    const rows = Array.from(table.rows);
+    const headers = [];
+    const data = [];
+    const columnCount = rows[0].cells.length - 1; // Exclude last column (Action)
+
+    // Get Headers
+    rows[0].querySelectorAll("th").forEach((th, index) => {
+        if (index < columnCount) headers.push(th.innerText.trim());
+    });
+
+    // Get Data
+    rows.slice(1).forEach(row => {
+        const rowData = [];
+        row.querySelectorAll("td").forEach((td, index) => {
+            if (index < columnCount) rowData.push(td.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Apply Styling to the Table
+    doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 25, // Adjusted start position
+        margin: { left: 10, right: 10 },
+        styles: {
+            fontSize: 11, // Increased font size
+            cellPadding: 4, // Added spacing
+            halign: 'center',
+            valign: 'middle',
+            lineWidth: 0.2,
+            lineColor: [0, 0, 0]
+        },
+        headStyles: {
+            fillColor: [52, 152, 219], // Modern Blue Header
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center'
+        },
+        alternateRowStyles: {
+            fillColor: [240, 240, 240] // Light gray alternating row color
+        },
+        theme: 'grid'
+    });
+
+    // Save the PDF
+    doc.save("death_records.pdf");
+}
+
+function filterTable() {
+    let input = document.getElementById("searchInput").value.toLowerCase().trim();
+    let table = document.getElementById("deathRecordTable");
+    let tbody = table.getElementsByTagName("tbody")[0]; 
+    let rows = tbody.getElementsByTagName("tr"); 
+
+    for (let i = 0; i < rows.length; i++) {
+        let cells = rows[i].getElementsByTagName("td");
+        let match = false;
+
+        for (let j = 0; j < cells.length; j++) {
+            let text = cells[j].textContent || cells[j].innerText; // Use both for compatibility
+            if (text.toLowerCase().includes(input)) {
+                match = true;
+                break;
+            }
+        }
+        rows[i].style.display = match ? "" : "none";
+    }
+}
+
+
+// Sort Table Function
+function sortTable(columnIndex, element) {
+    let table = document.getElementById("deathRecordTable");
+    let tbody = table.querySelector("tbody");
+    let rows = Array.from(tbody.querySelectorAll("tr"));
+
+    let ascending = !element.classList.contains("asc");
+    element.classList.toggle("asc", ascending);
+    element.classList.toggle("desc", !ascending);
+
+    rows.sort((rowA, rowB) => {
+        let cellA = rowA.cells[columnIndex].innerText.trim();
+        let cellB = rowB.cells[columnIndex].innerText.trim();
+
+        if (!isNaN(cellA) && !isNaN(cellB)) {
+            return ascending ? cellA - cellB : cellB - cellA;
+        }
+        return ascending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+    });
+
+    tbody.innerHTML = "";
+    rows.forEach(row => tbody.appendChild(row));
+}
+
+// Update Pagination
+function changeRecordsPerPage() {
+    let dropdown = document.getElementById("pagination-dropdown");
+    let value = dropdown.value;
+    let table = document.getElementById("deathRecordTable");
+    let tbody = table.querySelector("tbody");
+    let rows = Array.from(tbody.querySelectorAll("tr"));
+
+    rows.forEach((row, index) => {
+        if (value === "all" || index < value) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    const fileInput = document.getElementById('attachment');
+    const fileDropArea = document.getElementById('fileDropArea');
+    const fileDropText = document.getElementById('fileDropText');
+    const viewCurrentDocuments = document.getElementById('viewCurrentDocuments');
+    const selectedFilesDiv = document.getElementById('selectedFilesDiv');
+    const viewDocumentsLink = document.getElementById('viewDocumentsLink');
+
+    let selectedFiles = new DataTransfer();
+    let isViewingDocuments = false;
+
+    // Click to select files
+    fileDropArea.addEventListener('click', () => fileInput.click());
+
+    // Drag and Drop Feature
+    fileDropArea.addEventListener('dragover', event => {
+        event.preventDefault();
+        fileDropArea.style.border = '2px dashed #007bff';
+    });
+
+    fileDropArea.addEventListener('dragleave', () => fileDropArea.style.border = '2px dashed #ddd');
+
+    fileDropArea.addEventListener('drop', event => {
+        event.preventDefault();
+        fileDropArea.style.border = '2px dashed #ddd';
+
+        Array.from(event.dataTransfer.files).forEach(file => selectedFiles.items.add(file));
+        fileInput.files = selectedFiles.files;
+        updateFileDisplay();
+    });
+
+    // File selection from input
+    fileInput.addEventListener('change', () => {
+        Array.from(fileInput.files).forEach(file => selectedFiles.items.add(file));
+        fileInput.files = selectedFiles.files;
+        updateFileDisplay();
+    });
+
+    function updateFileDisplay() {
+        if (selectedFiles.files.length > 0) {
+            fileDropText.textContent = `${selectedFiles.files.length} file(s) selected`;
+            viewCurrentDocuments.style.display = 'block';
+        } else {
+            fileDropText.textContent = 'Drop a file here or click to select';
+            viewCurrentDocuments.style.display = 'none';
+        }
+
+        if (isViewingDocuments) {
+            displayFiles();
+        }
+    }
+
+    function displayFiles() {
+        selectedFilesDiv.innerHTML = '';
+        Array.from(selectedFiles.files).forEach((file, index) => {
+            const fileDiv = document.createElement('div');
+            fileDiv.classList.add('file-preview');
+
+            // Create a link to view the file
+            const fileLink = document.createElement('a');
+            fileLink.href = URL.createObjectURL(file);
+            fileLink.textContent = file.name;
+            fileLink.target = "_blank"; // Opens in a new tab
+            fileLink.style.marginRight = "10px";
+            fileLink.style.color = "gray"; 
+            
+            // Remove button
+            const removeBtn = document.createElement('span');
+            removeBtn.textContent = ' ×';
+            removeBtn.classList.add('remove-btn');
+            removeBtn.style.color = "red";
+            removeBtn.style.cursor = "pointer";
+            removeBtn.addEventListener('click', () => removeFile(index));
+
+            fileDiv.appendChild(fileLink);
+            fileDiv.appendChild(removeBtn);
+            selectedFilesDiv.appendChild(fileDiv);
+        });
+    }
+
+    viewDocumentsLink.addEventListener('click', event => {
+        event.preventDefault();
+        isViewingDocuments = !isViewingDocuments;
+        if (isViewingDocuments) {
+            displayFiles();
+            viewDocumentsLink.textContent = 'Hide current Files';
+        } else {
+            selectedFilesDiv.innerHTML = '';
+            viewDocumentsLink.textContent = 'View current Files';
+        }
+    });
+
+    function removeFile(index) {
+        if (confirm("Are you sure you want to remove this file?")) {
+            selectedFiles.items.remove(index);
+            fileInput.files = selectedFiles.files;
+            updateFileDisplay();
+        }
+    }
+
+    updateFileDisplay();
+});
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<!-- jsPDF Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<!-- jsPDF AutoTable Plugin -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+
+{% endblock %}

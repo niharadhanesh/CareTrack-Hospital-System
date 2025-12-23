@@ -1,0 +1,53 @@
+
+
+@csrf_exempt
+def add_visitor(request):
+    if request.method == 'POST':
+        try:
+            purpose_name = request.POST.get('purpose')
+            purpose = Purpose.objects.filter(name=purpose_name).first()
+            if not purpose:
+                return JsonResponse({'success': False, 'error': 'Invalid purpose'})
+
+            name = request.POST.get('name')
+            phone = request.POST.get('phone')
+            id_card = request.POST.get('id_card')
+            visit_to = request.POST.get('visit_to')
+            staff = request.POST.get('staff')
+            related_to = request.POST.get('related_to')
+            number_of_people = request.POST.get('number_of_people')
+            date = request.POST.get('date')
+            in_time = request.POST.get('in_time')
+            out_time = request.POST.get('out_time')
+            note = request.POST.get('note', '')
+
+            # Validate phone number
+            if not phone or len(phone) != 10 or not phone.isdigit():
+                return JsonResponse({'success': False, 'error': 'Invalid phone number'})
+
+            # Save the visitor record
+            visitor = Visitors.objects.create(
+                purpose=purpose.name,
+                name=name,
+                phone=phone,
+                id_card=id_card,
+                visit_to=visit_to,
+                staff=staff,
+                related_to=related_to,
+                number_of_people=int(number_of_people),
+                date=date,
+                in_time=in_time,
+                out_time=out_time,
+                note=note,
+            )
+
+            # Save documents separately in the `VisitorDocument` model
+            for file in request.FILES.getlist('documents'):
+                VisitorDocument.objects.create(visitor=visitor, document=file)
+
+            return JsonResponse({'success': True})
+
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
+
+    return JsonResponse({'success': False, 'error': 'Invalid request method'})

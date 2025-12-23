@@ -1,0 +1,655 @@
+{% extends base_template %}
+{% load static %}
+{% block content %}
+
+
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+        <style>
+    .main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;    
+    overflow-x: hidden;
+    }
+
+    .charges {
+        width: 200px;
+        height: 100%;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        margin:20px 10px 20px 15px;
+        flex-shrink: 0;
+        background-color: white;
+        border-radius: 8px;
+        
+    }
+
+    .charges ul {
+        list-style: none; 
+        padding: 0;
+        margin: 0;
+        
+    }
+
+    .charges li {
+        border-bottom: 1px solid #ddd; 
+        text-align: left; 
+        
+    }
+
+    .charges li:last-child {
+        border-bottom: none; 
+    }
+
+    .charges li a {
+        display: block;
+        padding: 12px 15px;
+        text-decoration: none; 
+        color: #333; 
+        font-size: 15px;
+    }
+
+    .charges li.selected a {
+        color: #007bff;
+        font-weight: bold; 
+    }
+
+    .main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1;    
+    overflow-x: hidden;
+    
+    }
+
+    .card-head{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .row{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+   
+        @media (max-width: 768px) { 
+            .main-container {
+                flex-direction: column; 
+            }
+            .main-card {
+                width: 100%; 
+                margin: 0; 
+            }
+        }
+        
+        @media (max-width: 568px) {
+            .charges {
+                width: 90%;
+                max-width: none; 
+            }
+        }
+
+      
+            .modal-content {
+                background-color: white;
+                padding: 20px;
+                width: 600px;
+                height: 180px;
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            }
+        
+            .modal-header {
+                background-color: #007bff;
+                color: white;
+                padding: 5px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                width: calc(100% + 40px);
+                margin-left: -20px;
+                margin-top: -20px;
+            }
+
+         /* Responsive Design */
+    @media (max-width: 650px) {
+        .modal-content {
+            width: 90%;
+            max-width: 400px;
+            padding: 15px;
+        }
+
+        .modal-header {
+            width: calc(100% + 30px);
+            margin-left: -15px;
+            margin-top: -15px;
+        }
+    }
+
+    @media (max-width: 400px) {
+        .modal-content {
+            width: 95%;
+            padding: 10px;
+        }
+
+        .modal-header {
+            width: calc(100% + 20px);
+            margin-left: -10px;
+            margin-top: -10px;
+        }
+    }
+
+    .text-editor {
+        margin-top: 10px;
+        border: 1px solid #d8d8d8; 
+        padding: 10px;
+        min-height: 250px;
+        width: 100%;
+        color: rgb(107, 107, 107);
+        outline: none; 
+    }
+      
+        </style>
+
+<div class="main-container">
+
+    <div class="charges">
+        <ul>
+            <li>
+                <a href="{% url 'print_appoinment' %}">Appoinment</a>
+            </li>
+            <li class="selected">
+                <a href="{% url 'print_OPDprescription' %}">OPD Prescription</a>
+            </li>
+            <li >
+                <a href="{% url 'print_OPDbill' %}">OPD Bill</a>
+            </li>
+            <li>
+                <a href="{% url 'print_IPDprescription' %}">IPD Prescription</a>
+            </li>
+            <li>
+                <a href="{% url 'print_IPDbill' %}">IPD Bill</a>
+            </li>
+            <li >
+                <a href="{% url 'print_billsummary' %}">Bill Summary</a>
+            </li>
+            <li>
+                <a href="{% url 'print_pharmacybill' %}">Pharmacy Bill</a>
+            </li>
+            <li>
+                <a href="{% url 'print_payslip' %}">Payslip</a>
+            </li>
+            <li>
+                <a href="{% url 'print_paymentreciept' %}">Payment Reciept</a>
+            </li>
+            <li>
+                <a href="{% url 'print_birthrecord' %}">Birth Record</a>
+            </li>
+        </ul>
+    </div>
+
+
+    <div class="main-card">
+        <div class="card-head">
+          <div>
+            <h5><b style="font-size: large;color: black;">OPD Prescription Header Footer</b></h5>
+          </div>
+        </div>
+        <hr style="border: 1px solid #bbbbbb; width: 100%; margin: 0px;">
+        <p style="margin-top:5px;"><strong style="font-size:small;color: black;">Header Image(2230px X 300px)</strong></p>
+        <form action="{% url 'print_OPDprescription' %}" id="OPDP-form" method="POST" enctype="multipart/form-data" onsubmit="saveEditorContent()">
+            {% csrf_token %}
+            <div class="row" style="margin-top: -15px;">
+                <div id="image-container" class="s" style="border: 1px solid #d8d8d8; width: 97%; height: 150px; margin: auto; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative;">
+                    <!-- Upload Icon -->
+                    <div id="upload-icon" style="position: absolute; display: flex; justify-content: center; align-items: center; cursor: pointer;">
+                        <img src="/static/images/61059.png" alt="Upload Icon" style="width: 20px; height: 20px;"> Drop a file here or click
+                    </div>
+                    <!-- Hidden Input -->
+                    <input type="file" id="image-upload" name="image1" accept="image/*" style="display: none;">
+                    <!-- Image Preview -->
+                    <img id="image-preview" src="" alt="header" style="width: 100%; height: auto; object-fit: cover; display: none;">
+                    <div id="image-label" style="position: absolute; display: none; font-size: 16px; color: white; background-color: rgba(0, 0, 0, 0.944); padding: 5px 10px; top: 50%; left: 50%; transform: translate(-50%, -50%); margin-top: 49px; text-align: center; width: 99%;">
+                        OPD Prescription
+                    </div>
+                    <a id="remove-link" href="#" style="position: absolute; top: 1px; right: 1px; font-size: 9px; color: rgb(0, 0, 0); text-decoration: none; display: none; border-left: 2px solid black; border-bottom: 2px solid black; cursor: grab;" onclick="confirmRemove(event)">&nbsp;REMOVE&nbsp;</a>
+                </div>
+                <div id="image-path-container" style="display: none; margin-top: 10px; display: flex; align-items: center; margin-bottom: 10px;">
+                    <img id="delete-icon" src="/static/images/red.webp" alt="Delete Icon" 
+                         style="width: 15px; height: 15px; cursor: pointer; margin-right: 5px; margin-top:-18px;" 
+                         onclick="confirmDelete()">
+                    <p id="image-path-link" target="_blank" style="text-decoration: none; color: black; font-size: small;">Image</p>
+                </div>
+            </div>
+            
+            <p style="color: black;"><strong style="font-size: small;">Footer Content</strong></p>
+            <div style="margin-top:-15px;">
+                <select id="text-dropdown" style="width: 110px; font-size:13px; background-color:#e1e0e0;border:0px solid white;padding:2px;">
+                    <option value="text1">A Normal Text</option>
+                    <option value="text2">Heading 1</option>
+                    <option value="text3">Heading 2</option>
+                    <option value="text4">Heading 3</option>
+                    <option value="text5">Heading 4</option>
+                    <option value="text6">Heading 5</option>
+                    <option value="text7">Heading 6</option>
+                </select>
+                
+                <button type="button" onclick="applyStyle('bold')" title="Bold" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;"><strong>Bold</strong></button>
+<button type="button" onclick="applyStyle('italic')" title="Italic" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;">Italic</button>
+<button type="button" onclick="applyStyle('underline')" title="Underline" style="width: 70px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;"><u>Underline</u></button>
+<button type="button" onclick="applySize('small')" title="Small" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;">Small</button>
+<button type="button" onclick="indent()" title = "double quotes" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;"><i class="fas fa-quote-left"></i></button>
+<button type="button" onclick="addUnorderedList()" title="Unordered List" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;"><i class="fas fa-list-ul"></i></button>
+<button type="button" onclick="addOrderedList()" title="Ordered List" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;"><i class="fas fa-list-ol"></i></button>
+<button type="button" onclick="outdent()" title="Outdent" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;"><i class="fas fa-outdent"></i></button>
+<button type="button" onclick="indent()" title="Indent" style="width: 50px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;margin-left:-5px;"><i class="fas fa-indent"></i></button>
+<button type="button" onclick="openModal()" title="Insert Link" style="width: 40px; font-size:13px; background-color:#e1e0e0;border:0;padding:2px;">
+    <i class="fas fa-external-link-alt"></i>
+</button>
+            </div>
+            
+            <div id="text-editor" contenteditable="true" name="text1" class="text-editor form-control">
+                {% if saved_text %}{{ saved_text|safe }}{% else %}<p style="font-size: small;color:#5b5959;">This invoice is printed electronically, so no signature is required </p>{% endif %}
+            </div>
+            
+            <div style="margin-top: 10px; justify-content: right; align-items: center; display: flex;">
+                <button type="submit" onclick="saveEditorContent()" style="padding: 5px 10px; font-size: 12px;background-color:rgb(29, 112, 255);color:white;border:0;">
+                    <i class="fas fa-check-circle"></i> Save
+                </button>
+            </div>
+        </form>
+       
+        </div>
+
+        <div id="linkModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); justify-content: center; align-items: center; z-index: 1000;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 style="margin: 0; font-size: 14px;"><b>Insert Link</b></h3>
+                    <span onclick="closeModal()" style="cursor: pointer; font-size: 18px; font-weight: bold;">&times;</span>
+                </div>
+                
+                <input class="form-control" type="text" id="linkInput" style="width: 100%; padding: 3px; margin-top: 15px; margin-bottom: 10px; border: 1px solid #aeaeae;" placeholder="http://">
+            
+                <div style="margin-bottom: 15px;">
+                    <input type="checkbox" id="openInNewWindow">
+                    <label for="openInNewWindow" style="font-size: 14px;">Open link in new window</label>
+                </div>
+            
+                <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" onclick="closeModal()" style="padding: 3px 7px; border: none; background-color: #e1e0e0; cursor: pointer;font-size:small;">Cancel</button>
+                    <button type="button" onclick="insertLink()" style="padding: 3px 7px; border: none; background-color: #007bff; color: white; cursor: pointer;font-size:small;">Insert Link</button>
+                </div>
+            </div>
+        </div>
+        
+    
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>   
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+        <script src="https://unpkg.com/docx@8.0.0/build/index.js"></script>
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function(){
+              const imageContainer      = document.getElementById('image-container');
+              const uploadIcon          = document.getElementById('upload-icon');
+              const imageUpload         = document.getElementById('image-upload');
+              const imagePreview        = document.getElementById('image-preview');
+              const removeLink          = document.getElementById('remove-link');
+              const imageLabel          = document.getElementById('image-label');
+              const imagePathContainer  = document.getElementById('image-path-container');
+              const imagePathLink       = document.getElementById('image-path-link');
+              const deleteIcon          = document.getElementById('delete-icon');
+          
+              imageContainer.addEventListener('click', function() {
+                imageUpload.click();
+              });
+        
+              function previewFile(file) {
+                if (file) {
+                  const reader = new FileReader();
+                  reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    uploadIcon.style.display = 'none';
+                    removeLink.style.display = 'block';
+                    imageLabel.style.display = 'block';
+                  };
+                  reader.readAsDataURL(file);
+        
+                  const fileURL = URL.createObjectURL(file);
+                  imagePathLink.href = fileURL;
+                  imagePathLink.textContent = file.name;
+                  imagePathContainer.style.display = 'flex';
+                }
+              }
+        
+              imageUpload.addEventListener('change', function(event) {
+                const file = event.target.files[0];
+                previewFile(file);
+              });
+        
+              imageContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+              });
+        
+              imageContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const file = e.dataTransfer.files[0];
+                previewFile(file);
+              });
+        
+              function clearImage() {
+                imageUpload.value = "";
+                imagePreview.src = "";
+                imagePreview.style.display = 'none';
+                uploadIcon.style.display = 'none';
+                removeLink.style.display = 'none';
+                imageLabel.style.display = 'none';
+                imagePathContainer.style.display = 'none';
+              }
+        
+              
+        
+              
+        
+              const savedImageUrl = "{{ saved_image_url|default:'' }}".trim();
+    if (savedImageUrl) {
+        imagePreview.src = savedImageUrl;
+        imagePreview.style.display = 'block';
+        uploadIcon.style.display = 'none';
+        removeLink.style.display = 'block';
+        imageLabel.style.display = 'block';
+        imagePathLink.href = savedImageUrl;
+        imagePathLink.textContent = savedImageUrl.split('/').pop();
+        imagePathContainer.style.display = 'flex';
+    }
+});
+        </script>
+
+
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const editor = document.getElementById("text-editor");
+                const dropdown = document.getElementById("text-dropdown");
+        
+                // Load saved content from localStorage
+                const savedContent = localStorage.getItem("savedText");
+                if (savedContent) {
+                    editor.innerHTML = savedContent;
+                }
+        
+                // Handle dropdown change for text formatting
+                dropdown.addEventListener("change", function () {
+                    const selectedTag = this.value;
+                    const selectedText = getSelectedText();
+                    if (!selectedText) return;
+        
+                    const tagMap = {
+                        text1: "p",
+                        text2: "h1",
+                        text3: "h2",
+                        text4: "h3",
+                        text5: "h4",
+                        text6: "h5",
+                        text7: "h6"
+                    };
+        
+                    const tag = tagMap[selectedTag];
+                    if (tag) {
+                        document.execCommand("insertHTML", false, `<${tag}>${selectedText}</${tag}>`);
+                    }
+                });
+        
+                // Function to apply text styles (bold, italic, underline)
+                window.applyStyle = function (style) {
+                    document.execCommand(style);
+                };
+        
+                // Function to apply font size
+                window.applySize = function (size) {
+                    document.execCommand("fontSize", false, size === "small" ? "2" : "3");
+                };
+        
+                // Function to toggle double quotes around selected text
+                window.toggleDoubleQuotes = function () {
+                    const selectedText = getSelectedText();
+                    if (selectedText) {
+                        document.execCommand("insertHTML", false, `&ldquo;${selectedText}&rdquo;`);
+                    }
+                };
+        
+                // Function to align text (left, center, right, justify)
+                window.alignText = function (alignment) {
+                    const command = {
+                        left: "justifyLeft",
+                        center: "justifyCenter",
+                        right: "justifyRight",
+                        justify: "justifyFull"
+                    }[alignment];
+        
+                    if (command) {
+                        document.execCommand(command);
+                    }
+                };
+        
+                // Function to add unordered list
+                window.addUnorderedList = function () {
+                    document.execCommand("insertUnorderedList");
+                };
+        
+                // Function to add ordered list
+                window.addOrderedList = function () {
+                    document.execCommand("insertOrderedList");
+                };
+        
+                // Function to outdent text
+                window.outdent = function () {
+                    document.execCommand("outdent");
+                };
+        
+                // Function to indent text
+                window.indent = function () {
+                    document.execCommand("indent");
+                };
+        
+                // Function to save text to localStorage
+                window.saveText = function () {
+                    localStorage.setItem("savedText", editor.innerHTML);
+                    alert("Text saved successfully!");
+                };
+        
+                // Function to get the currently selected text
+                function getSelectedText() {
+                    return window.getSelection().toString();
+                }
+        
+                // Function to open the link modal
+                window.openModal = function () {
+                    document.getElementById("linkModal").style.display = "flex";
+                };
+        
+                // Function to close the link modal
+                window.closeModal = function () {
+                    document.getElementById("linkModal").style.display = "none";
+                    document.getElementById("linkInput").value = "";
+                };
+        
+                // Function to insert a link
+                window.insertLink = function () {
+                    const url = document.getElementById("linkInput").value;
+                    const editor = document.getElementById("text-editor");
+        
+                    if (url) {
+                        const target = document.getElementById("openInNewWindow").checked ? ' target="_blank"' : '';
+                        const linkHTML = `<a href="${url}"${target}>${url}</a>`;
+        
+                        document.execCommand("insertHTML", false, linkHTML);
+        
+                        closeModal();
+                    }
+                };
+            });
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const editor = document.getElementById("text-editor");
+                const dropdown = document.getElementById("text-dropdown");
+                let selectedRange = null;
+            
+                // Load saved content from localStorage
+                const savedContent = localStorage.getItem("savedText");
+                if (savedContent) {
+                    editor.innerHTML = savedContent;
+                }
+            
+                // Save selection range before opening modal
+                editor.addEventListener("mouseup", saveSelection);
+                editor.addEventListener("keyup", saveSelection);
+            
+                function saveSelection() {
+                    const selection = window.getSelection();
+                    if (selection.rangeCount > 0) {
+                        selectedRange = selection.getRangeAt(0);
+                    }
+                }
+            
+                // Function to restore selection range
+                function restoreSelection() {
+                    const selection = window.getSelection();
+                    if (selectedRange) {
+                        selection.removeAllRanges();
+                        selection.addRange(selectedRange);
+                    }
+                }
+            
+                // Function to open the link modal
+                window.openModal = function () {
+                    saveSelection();
+                    document.getElementById("linkModal").style.display = "flex";
+                };
+            
+                // Function to close the link modal
+                window.closeModal = function () {
+                    document.getElementById("linkModal").style.display = "none";
+                    document.getElementById("linkInput").value = "";
+                };
+            
+                // Function to insert a link
+                window.insertLink = function () {
+                    const url = document.getElementById("linkInput").value;
+                    if (!url) return;
+                    
+                    const target = document.getElementById("openInNewWindow").checked ? ' target="_blank"' : '';
+                    const linkHTML = `<a href="${url}"${target}>${url}</a>`;
+                    
+                    restoreSelection();
+                    document.execCommand("insertHTML", false, linkHTML);
+                    
+                    closeModal();
+                };
+            });
+            
+        </script>
+
+        <script>
+            function confirmRemove(event) {
+                event.preventDefault(); // Prevents default link behavior
+                event.stopPropagation(); // Stops the event from bubbling to parent elements
+            
+                let confirmation = confirm("Are you sure you want to remove this image?");
+                if (confirmation) {
+                    document.getElementById("image-preview").style.display = "none";
+                    document.getElementById("image-label").style.display = "none";
+                    document.getElementById("remove-link").style.display = "none";
+                    document.getElementById("upload-icon").style.display = "flex";
+                    document.getElementById("image-upload").value = ""; // Clears file input
+                    document.getElementById("image-path-container").style.display = "none";
+                }
+            }
+            
+        </script>
+        <script>
+            function confirmDelete() {
+                if (confirm("Are you sure you want to delete this image?")) {
+                    // Clear the image preview
+                    document.getElementById("image-preview").src = "";
+                    document.getElementById("image-preview").style.display = "none";
+            
+                    // Hide the image label and remove link
+                    document.getElementById("image-label").style.display = "none";
+                    document.getElementById("remove-link").style.display = "none";
+            
+                    // Show the upload icon
+                    document.getElementById("upload-icon").style.display = "flex";
+            
+                    // Hide the image path container
+                    document.getElementById("image-path-container").style.display = "none";
+            
+                    // Clear the file input
+                    document.getElementById("image-upload").value = "";
+                }
+            }
+        </script>
+
+         
+        <script>
+            function saveEditorContent() {
+                const editorContent = document.getElementById("text-editor").innerHTML;
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "text1";
+                hiddenInput.value = editorContent;
+                document.getElementById("appointment-form").appendChild(hiddenInput);
+            }
+        </script>
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const form = document.getElementById("appointment-form");
+                const imagePreview = document.getElementById("image-preview");
+                const textEditor = document.getElementById("text-editor");
+                const confirmationMessage = document.getElementById("confirmation-message");
+            
+                form.addEventListener("submit", function (e) {
+                    e.preventDefault();
+            
+                    const formData = new FormData(form);
+            
+                    fetch("{% url 'print_appoinment' %}", {
+                        method: "POST",
+                        headers: {
+                            "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+                        },
+                        body: formData
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            if (data.saved_image_url) {
+                                imagePreview.src = data.saved_image_url;
+                                imagePreview.style.display = 'block';
+                            }
+                            textEditor.value = data.saved_text;
+            
+                            confirmationMessage.style.display = 'block';
+                            setTimeout(() => confirmationMessage.style.display = 'none', 3000);
+                        }
+                    })
+                    .catch(error => console.error('Error:', error));
+                });
+            });
+            
+        </script>
+        
+
+        {% endblock %}

@@ -1,0 +1,271 @@
+{% extends 'nav3.html' %}
+{% block content %}
+{% load static %}
+
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+    <style>
+        /* General body styling */
+        body {
+            background-color: #f9f9f9;
+            font-family: 'Arial', sans-serif;
+            padding-top: 50px; 
+            display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    min-height: 100vh;/* Add padding to the top */
+        }
+
+        /* Container styling */
+        .container {
+            background-color: #fff;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+            max-width: 550px;
+            margin: 0 auto;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .container:hover {
+            transform: scale(1.03); /* Slightly scale up the container on hover */
+        }
+
+        /* Heading */
+        h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: center;
+            text-transform: uppercase; /* Capitalize headings */
+            letter-spacing: 1px;
+        }
+
+        /* Form fields */
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-control {
+            border-radius: 8px;
+            border: 1px solid #6b6a6a;
+            padding: 12px 20px;
+            font-size: 16px;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 8px rgba(0, 123, 255, 0.5);
+        }
+
+        .form-control-file {
+            border-radius: 8px;
+            padding: 12px;
+            border: 1px solid #ccc;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control-file:focus {
+            border-color: #007bff;
+        }
+
+        /* Fix for select dropdown */
+        select.form-control {
+            width: 100%;  /* Ensure select takes up the full width */
+            padding: 9px;
+            font-size: 16px;
+        }
+
+        /* Button */
+        .submit-btn {
+            background-color:  #D19C97 ;
+            color: #fff;
+            padding: 10px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            width: 50%;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background-color:  #a97f7c ;
+            transform: translateY(-3px); /* Hover effect */
+        }
+
+        /* Message styling */
+        .alert {
+            font-size: 16px;
+            font-weight: 500;
+            margin-top: 20px;
+        }
+
+        /* Input field focus */
+        .form-control:focus {
+            border-color: #5cb85c;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h2 {
+                font-size: 22px;
+            }
+
+            .form-control, .submit-btn {
+                font-size: 14px;
+            }
+        }
+
+        /* Title banner */
+        .page-title {
+            background-color: #d7d5d5; /* Lighter shade of gray */
+            color: #333;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 8px 8px 0 0;
+            font-size: 30px;
+            font-weight: 700;
+            
+        }
+
+        .page-title span {
+            font-size: 18px;
+            display: block;
+            margin-top: 8px;
+            color: #777; /* Lighter text color */
+        }
+
+        /* Hover effect on the form */
+        .container:hover {
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+        .custom-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: none;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #000; /* Default close icon color */
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+.custom-close:hover {
+    color: #000;
+    opacity: 0.75;
+}
+
+    </style>
+</head>
+
+<body>
+
+    <!-- Page Title Section -->
+    <div class="page-title">
+        Add New Product <span>Fill out the form to add a new product to the catalog</span>
+    </div>
+
+    <div class="container">
+        <h2>Add Product</h2>
+        
+        {% if messages %}
+            <div class="mt-4">
+                {% for message in messages %}
+                    <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-danger{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert" style="position: relative;">
+                        {{ message }}
+                        <span class="custom-close" data-bs-dismiss="alert" aria-label="Close">&times;</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+                
+        <div id="warning-message" class="alert alert-danger alert-dismissible fade show" role="alert" style="display: none; position: relative;">
+            Please fill out all the required fields.
+            <span class="custom-close" data-bs-dismiss="alert" aria-label="Close">&times;</span>
+        </div>
+        <form action="{% url 'add_product_db' %}" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <input type="text" class="form-control" name="name" placeholder="Product Name" >
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" name="type" placeholder="Product Type" >
+            </div>
+            <div class="form-group">
+                <input type="text" class="form-control" name="Description" placeholder="Description" >
+            </div>
+            
+            <div class="form-group">
+                <input type="number" class="form-control" name="price" placeholder="Price" >
+            </div>
+            
+            <div class="form-group">
+                <input type="file" class="form-control-file" name="image" >
+            </div>
+            
+            <div class="form-group">
+                <select class="form-control" name="sel">
+                    <option value="" disabled selected>Select a Category</option>
+                    
+                    <option value="womens_collections">Womens Collections</option>
+                    <option value="mens_collections">Men's Collection</option>
+                    <option value="kids">Kids</option>
+                    <option value="footwears">Footwears</option>
+                    <option value="electronics">Electronics</option>
+                    <option value="sportswear">Sportswear</option>
+                    <option value="jumpsuits">Jumpsuits</option>
+                    <option value="blazers">Blazers</option>
+                    <option value="jackets">Jackets</option>
+                    <option value="shoes">Shoes</option>
+                </select>
+            </div>
+            
+            
+            <div class="form-group">
+                <input type="number" class="form-control" name="stock" placeholder="Initial Stock Quantity" >
+            </div>
+            <center>
+            <button type="submit" class="submit-btn">Add Product</button></center>
+        </form>
+    </div>
+<script>
+     document.getElementById("productForm").addEventListener("submit", function(event) {
+        const inputs = document.querySelectorAll('input, select');
+        let valid = true;
+
+        inputs.forEach(function(input) {
+            if (input.value === '') {
+                valid = false;
+            }
+        });
+
+        if (!valid) {
+            event.preventDefault();
+            document.getElementById("warning-message").style.display = "block";
+        }
+    });
+</script>
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Bootstrap Bundle JS (includes Popper) -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+{% endblock %}

@@ -1,0 +1,1392 @@
+{% extends template_name %}
+{% block content %} 
+<style>
+
+body {
+  zoom: 1; /* Ensures it stays at 100% */
+}
+html {
+  font-size: 16px;
+}
+@media (max-width: 1366px) {
+    .left-panel { width: 180px; }
+    .right-panel { flex: 1 1 550px; }
+}
+
+@media (max-width: 1280px) {
+    .left-panel { width: 160px; }
+    .right-panel { flex: 1 1 500px; }
+}
+
+
+  .layout-container {
+    display: flex;
+    gap: 1px;
+    padding: 0;
+    width: 100%;
+    min-height: 600px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+
+.left-panel {
+    width: 200px;
+    max-width: 100%;
+    background: white;
+    min-width: 200px; 
+    flex-shrink: 0;
+    margin: 20px;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+}
+
+.right-panel {
+    flex: 1 1 600px;
+        min-width: 300px;
+    margin-top: 20px;
+    background: white;
+    padding: 15px;
+    overflow-x: auto;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3); /* Shadow effect */
+    border-radius: 8px; /* Rounded corners */
+    transition: box-shadow 0.3s ease;
+
+}
+
+.menu-item {
+    padding: 10px 15px;
+    cursor: pointer;
+    color: #333;
+    font-size: 16px;
+    transition: background-color 0.2s, color 0.2s; /* Smooth transition for hover */
+    border-bottom: 1px solid #ddd; /* Add a divider between items */
+
+}
+
+.menu-item.active {
+    color: #0d6efd;
+    font-weight: bold;
+}
+
+.header {
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    min-height: 40px;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.title {
+    font-size: 22px;
+    color: #333;
+    font-weight: 500;
+}
+
+.add-btn {
+    background: #0d6efd;
+    color: white;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.add-btn::before {
+    content: "+ ";
+}
+
+.controls-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+
+
+.utility-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 6px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.utility-btn i {
+    font-size: 25px;
+}
+
+.utility-btn {
+    padding: 6px 8px;
+    background: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    color: #6c757d;
+    font-size: 14px;
+}
+
+.utility-btn:hover {
+    background: #f8f9fa;
+}
+
+.cstm_table {
+    margin-top: 15px;
+    width: 100%;
+    border-collapse: collapse;
+    display: table;
+    white-space: nowrap;
+    min-width: 300px;
+
+}
+
+.cstm_table th,
+.cstm_table td {
+    text-align: left;
+    padding: 10px 8px;
+    font-size: 16px;
+}
+.cstm_table td.action-column ,
+.cstm_tabletd.action-cell {
+font-size: 14px;
+}
+.cstm_table th.action-column, td.action-cell {
+    text-align: right; /* Ensures right alignment */
+    width: 120px; /* Adjust as needed */
+    min-width: 100px; /* Prevents it from shrinking */
+    white-space: nowrap; /* Keeps icons in one row */
+}
+.cstm_table thead th {
+    text-align: left;
+    padding: 12px 10px;
+    font-size: 16px;
+    background: #f4f4f4; /* Same as search background */
+    border-bottom: 2px solid #dee2e6; /* Thicker border for consistency */
+}
+
+.cstm_table th.category-name, 
+.cstm_tabletd.category-name {
+    text-align: left;
+    padding-left: 15px; 
+    font-size: 16px;/* Ensures text is aligned */
+}
+
+.cstm_table th.action-cell {
+    font-size: 17px;
+    color: #060000;
+    text-align: center;
+    width: 150px; /* Set a consistent width */
+    white-space: nowrap;
+}
+
+.cstm_table td.action-cell {
+    text-align: center;
+    padding-right: 10px;
+}
+.cstm_table tbody tr {
+    border-bottom: 1px solid #dee2e6; /* Ensures consistency in row lines */
+}
+
+
+.action-cell {
+    text-align: center;
+    width: auto;
+    padding-right: 10px;
+}
+
+.search{
+        margin: 0 2px;
+    }
+
+
+
+.action-btn:hover {
+    opacity: 1;
+}
+
+.footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding: 0 8px;
+    font-size: 13px;
+    color: #6c757d;
+    flex-wrap: wrap;
+}
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.page-btn {
+    padding: 5px;
+    color: #6c6c6c;
+    text-decoration: none;
+    font-size: 20px; /* Adjust arrow size */
+    border: none !important; /* Force remove border */
+    outline: none !important; /* Remove focus outline */
+    background: none;
+    cursor: pointer;
+}
+
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-btn2 {
+    background: #3d3d3da1; /* Background for page number */
+    color: #f6f3f3;
+    font-size: 16px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    border: none;
+    outline: none;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 1024px) {
+    .layout-container {
+        flex-direction: column;
+    }
+
+    .left-panel {
+        width: 100%;
+        margin: 0;
+        text-align: center;
+    }
+
+    .right-panel {
+        width: 100%;
+    }
+
+    .controls-row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .utility-buttons {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 768px) {
+    .layout-container {
+        padding: 10px;
+    }
+
+    .left-panel {
+        margin: 0 auto;
+        width: 100%;
+        text-align: center;
+    }
+
+    .menu-item {
+        text-align: center;
+    }
+
+    .header {
+        flex-direction: column;
+        height: auto;
+        text-align: center;
+        border-bottom: none;
+        margin: 10px 0;
+    }
+
+    .title {
+        margin-bottom: 15px;
+    }
+
+    .add-btn {
+        width: 80%;
+        max-width: 300px;
+        margin: 10px auto;
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: none;
+    }
+
+    .search-box {
+        text-align: center;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        padding: 10px;
+        margin: 10px 0;
+    }
+
+    .utility-buttons {
+        justify-content: center;
+        width: 100%;
+        margin: 10px 0;
+    }
+
+    .table-container {
+        margin-top: 20px;
+    }
+
+    .action-cell {
+        text-align: center;
+    }
+
+    .footer {
+        flex-direction: column;
+        text-align: center;
+        gap: 10px;
+    }
+
+    .pagination {
+        justify-content: center;
+    }
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    align-items: center;
+    padding: 10px;
+}
+
+.modal-content {
+    background: white;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.modal-header {
+   
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    
+}
+
+.close-btn {
+    cursor: pointer;
+    font-size: 24px;
+  color: #f9f7f7;
+}
+
+.modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-body label {
+    font-size: 16px;
+    margin-bottom: 5px;
+    color: #060000;
+    font-weight: bold;
+}
+
+.modal-body input {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 16px;
+    width: 100%;
+}
+
+.modal-footer {
+    padding: 15px;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.modal-footer button {
+    background: #007FFF;
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.modal-footer button:hover {
+    background: #045ebe;
+}
+
+.modal-footer button i {
+    font-size: 18px;
+}
+
+/* Additional Utility Classes */
+.hidden {
+    display: none;
+}
+
+.category-name {
+    margin-left: 5px;
+    font-size: 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #060000;
+}
+
+.category-name .sortable {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    font-weight: bold;
+    font-size: 17px;
+    padding-right: 4px;
+}
+
+.category-name .sortable i {
+    margin-left: 5px;
+}
+.action-buttons{
+    font-size: 16px;
+}
+.edit-btn i {
+    color: #0056b3;
+    border: none;
+    background: none;
+}
+
+.delete-btn i {
+    color: red;
+    border: none;
+    background: white;
+}
+
+  
+        .hidden {
+            display: none;
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .cstm_table table {
+            border-collapse: collapse;
+        }
+       
+        
+        .pagination {
+            display: flex;
+            gap: 5px;
+        }
+        .page-btn {
+            cursor: pointer;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+        }
+        .disabled {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+        @media (max-width: 768px) {
+    .card-header .row {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .card-header .col-8,
+    .card-header .col-4 {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .card-header .col-8 {
+        order: 1; /* Move search input to the top */
+    }
+
+    .card-header .col-4 {
+        order: 2; /* Move icons below the search input */
+        display: flex;
+        justify-content: center; /* Center the icons horizontally */
+        margin-top: 10px; /* Add spacing between search input and icons */
+    }
+
+    .card-header .col-4 .btn {
+        margin: 5px; /* Add spacing between icons */
+    }
+
+    .search-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .search-box {
+        width: 100%;
+        margin-bottom: 10px; /* Add space between search input and icons */
+    }
+
+    .utility-buttons {
+        justify-content: center; /* Center the utility buttons */
+    }
+}
+.fa-trash-can, .fa-trash-alt {
+    font-size: 18px; /* Adjust as needed */
+    color: red; /* Change color */
+}
+
+.save-btn i {
+    background-color: rgb(245, 245, 247); /* Blue circle */
+    color: #007FFF;  /* White check icon */
+    border-radius: 50%; /* Make it round */
+    padding: 5px;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.form-control:focus, .modal-body input:focus {
+    border-color: #007FFF;
+    box-shadow: 0 0 0 3px rgba(0, 127, 255, 0.25);
+    outline: none;
+}
+
+.sortable i.fa-sort-down {
+    font-size: 20px;
+    color: #6c757d;
+    margin-left: 5px;
+    vertical-align: middle;
+}
+.sortable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.sortable i {
+    font-size: 20px;
+    color: #6c757d;
+    margin-left: 8px;
+}
+
+@media print {
+    .table-container th,
+    .table-container td {
+        text-align: center;
+        padding: 12px 8px;
+    }
+    
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+}
+
+/* Modal input styling */
+.modal-body input {
+    padding: 10px;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    font-size: 16px;
+    width: 100%;
+    transition: box-shadow 0.2s ease-in-out;
+}
+
+@keyframes highlightNew {
+    0% { background-color: rgba(0, 127, 255, 0.1); }
+    100% { background-color: transparent; }
+}
+
+.highlight-new {
+    animation: highlightNew 1s ease;
+}
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #printSection, #printSection * {
+        visibility: visible;
+    }
+    #printSection {
+        position: absolute;
+        left: 0;
+        top: 0;
+    }
+}
+
+#unitBody tr:first-child {
+    animation: highlightNew 1s ease;
+}
+
+@keyframes highlightNew {
+    0% { background-color: #f0f7ff; }
+    100% { background-color: transparent; }
+}
+
+/* Center utility buttons in responsive view */
+@media (max-width: 768px) {
+    .col-4.text-end {
+        justify-content: center !important;
+        margin: 10px 0;
+        width: 100%;
+    }
+    
+    .card-header .row {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .card-header .col-8 {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .utility-buttons {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        gap: 10px;
+        padding: 10px 0;
+    }
+    
+    .btn {
+        margin: 0 5px;
+    }
+}
+
+
+</style>
+{% csrf_token %}  
+<div class="layout-container">
+    <div class="left-panel">
+        <a href="{% url 'radiology_category' %}"><div class="menu-item">Radiology Category</div></a>
+        <a href="{% url 'radiology_unit' %}"><div class="menu-item active">Unit</div></a>
+        <a href="{% url 'radiology_parameter' %}"><div class="menu-item">Radiology Parameter</div></a>
+    </div>
+
+
+
+
+    <div class="right-panel">
+        <div class="header">
+            <h2 class="title">Radiology Unit List</h2>
+            <button class="add-btn" id="openUnitModal">Add Radiology Unit</button>
+        </div>
+    
+        <div class="card-header utility-btn" style="border-bottom: none; background-color: white; ">
+            <div class="row align-items-center search" style="background-color: #f4f4f4;">
+                <div class="col-8 d-flex">
+                    <input type="text" class="form-control mt-2" placeholder="Search unit..." onkeyup="searchTable()">
+                    <button class="btn btn-outline-secondary" type="button" id="clearSearch" style="display: none;">×</button>
+                </div>
+                <div class="col-4 text-end d-flex justify-content-end mt-3 mt-md-0 ">
+                    <button class="btn me-2" onclick="exportToPDF()">
+                        <i class="fa fa-file-pdf icon-large text-dark"></i>
+                    </button>
+                    <button class="btn  me-2" onclick="exportToExcel()">
+                        <i class="fa fa-file-excel icon-large text-dark"></i>
+                    </button>
+                    <button class="btn
+                    " onclick="printTable()">
+                        <i class="fa fa-print icon-large text-dark"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    
+        <div class="table-container tab">
+            <table id="unitTable" class="cstm_table" style="border: none; border-bottom: 1px solid #dee2e6;">
+                <thead>
+                    <tr>
+                        <th class="category-name">
+                            <div class="sortable" onclick="sortTable()">
+                                Unit Name
+                                <i class="fas fa-sort-down" id="sort-arrow"></i>
+                            </div>                        </th>
+                        <th class="action-cell">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="unitBody">
+                    {% for unit in page_obj %}
+                    <tr>
+                        <td class="category-name">{{ unit.unit }}</td>
+                        <td class="action-cell">
+                            <div class="action-buttons">
+                                <button class="edit-btn" data-id="{{ unit.id }}" data-name="{{ unit.unit }}" style="border: none; background: none; padding: 0;">
+                                    <i class="fa fa-edit text-primary"></i>
+                                </button>
+                                <button class="delete-btn" data-id="{{ unit.id }}" style="border: none; background: none; padding: 0;">
+                                    <i class="fas fa-trash-alt text-danger ms-2"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                </table>
+                
+                <div class="footer">
+                    <!-- Left Side: Page Number Info -->
+                    <div id="recordInfo">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</div>
+                
+                    <!-- Right Side: Pagination Controls -->
+                    <div class="pagination">
+                        <button class="page-btn" id="prevPage" 
+                            {% if not page_obj.has_previous %}disabled{% endif %}
+                            {% if page_obj.has_previous %} onclick="location.href='?page={{ page_obj.previous_page_number }}'" {% endif %}>
+                            <i class="bi bi-caret-left-fill"></i>
+
+                        </button>
+                
+                        <span class="page-btn2" id="pageInfo">{{ page_obj.number }}</span>
+                
+                        <button class="page-btn" id="nextPage" 
+                            {% if not page_obj.has_next %}disabled{% endif %}
+                            {% if page_obj.has_next %} onclick="location.href='?page={{ page_obj.next_page_number }}'" {% endif %}>
+                            <i class="bi bi-caret-right-fill"></i>
+
+                        </button>
+                    </div>
+                </div>
+                
+                                        
+        </div>
+</div>
+
+        </div>
+</div>
+
+<div class="modal" id="unitModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div  style="margin: 0px 10px;">
+                Add Unit
+            </div>
+                        <span class="close-btn" id="closeUnitModal">&times;</span>
+        </div>
+   
+        <div class="modal-body">
+            <label for="unitInput">Unit Name <span style="color: red;">*</span></label>
+            <input type="text" id="unitInput" placeholder="Enter Unit Name" required>
+            <span id="unitError" style="color: red; display: none;"></span>
+        </div>
+        
+        <div class="modal-footer">
+            <button class="save-btn"id="saveUnit"><i class="fas fa-check"></i> Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Unit Modal -->
+<div class="modal" id="editUnitModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div  style="margin: 0px 10px;">
+                Edit Unit 
+            </div>           
+             <span class="close-btn" id="closeEditUnitModal">&times;</span>
+        </div>
+        <div class="modal-body">
+            <label for="editUnitInput">Unit Name <span style="color: red;">*</span></label>
+            <input type="text" id="editUnitInput" placeholder="Enter Unit Name" required>
+            <p id="editUnitError" style="color: red; display: none;"></p> <!-- Error message -->
+        </div>
+        
+        <div class="modal-footer">
+            <button class="save-btn"id="saveEditUnit"><i class="fas fa-check"></i> Save Changes</button>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+
+
+
+    // Open modal when the "Add Radiology Unit" button is clicked
+    document.getElementById("openUnitModal").addEventListener("click", function() {
+        document.getElementById("unitModal").style.display = "flex";
+    });
+
+    // Close the modal
+   // Add this after your existing modal close event listeners
+function clearModalInputs() {
+    document.getElementById("unitInput").value = "";
+    document.getElementById("unitError").style.display = "none";
+}
+
+// Update the close button event listener
+document.getElementById("closeUnitModal").addEventListener("click", function() {
+    document.getElementById("unitModal").style.display = "none";
+    clearModalInputs();
+});
+
+// Update the outside click event listener
+window.addEventListener("click", function(event) {
+    if (event.target === document.getElementById("unitModal")) {
+        document.getElementById("unitModal").style.display = "none";
+        clearModalInputs();
+    }
+    if (event.target === document.getElementById("editUnitModal")) {
+        document.getElementById("editUnitModal").style.display = "none";
+        document.getElementById("editUnitError").style.display = "none";
+    }
+});
+
+    // Close edit modal
+    document.getElementById("closeEditUnitModal").addEventListener("click", function() {
+        document.getElementById("editUnitModal").style.display = "none";
+    });
+
+    // Close modal if user clicks anywhere outside the modal
+    window.addEventListener("click", function(event) {
+        if (event.target === document.getElementById("unitModal")) {
+            document.getElementById("unitModal").style.display = "none";
+        }
+        if (event.target === document.getElementById("editUnitModal")) {
+            document.getElementById("editUnitModal").style.display = "none";
+        }
+    });
+// Replace all your existing JavaScript code between <script> tags with this:
+
+// Function to add event listeners to buttons in a row
+function addButtonEventListeners(row) {
+    // Add edit button listener
+    const editBtn = row.querySelector('.edit-btn');
+    if (editBtn) {
+        editBtn.addEventListener('click', function() {
+            const unitId = this.getAttribute('data-id');
+            const unitName = this.closest('tr').querySelector('.category-name').textContent;
+            
+            // Update both the data-name attribute and the modal input
+            this.setAttribute('data-name', unitName);
+            document.getElementById('editUnitInput').value = unitName;
+            document.getElementById('saveEditUnit').setAttribute('data-id', unitId);
+            document.getElementById('editUnitModal').style.display = "flex";
+        });
+    }
+
+    // Add delete button listener
+// Ensure the delete button is only clicked once and listener is attached once
+const deleteBtn = row.querySelector('.delete-btn');
+if (deleteBtn && !deleteBtn.hasAttribute('data-confirmed')) {
+    deleteBtn.addEventListener('click', function(event) {
+        event.preventDefault(); // Prevent the default behavior
+        event.stopPropagation(); // Prevent event bubbling
+
+        // Ask for confirmation only once
+        const confirmation = confirm("Are you sure you want to delete this unit?");
+        if (confirmation) {
+            const unitId = this.getAttribute('data-id');
+            fetch(`/radiology-unit/delete/${unitId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCSRFToken() // Add CSRF token for security
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const unitRow = this.closest('tr');
+                    unitRow.remove(); // Remove the row from the table
+
+                    // Optionally, refresh the page to reflect changes
+                    location.reload(); // Reload the page to reflect changes
+                }
+            })
+            .catch(error => console.error("Error:", error)); // Handle errors
+        }
+    });
+
+    // Mark the button as confirmed so the event listener doesn't get attached again
+    deleteBtn.setAttribute('data-confirmed', 'true');
+}
+
+}
+
+// Save new unit
+document.getElementById("saveUnit").addEventListener("click", function () {
+    const unitName = document.getElementById("unitInput").value.trim();
+    const errorText = document.getElementById("unitError");
+
+    if (!unitName) {
+        errorText.textContent = "Unit name is required.";
+        errorText.style.display = "block";
+        return;
+    }
+
+    fetch("/radiology-unit/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+            "X-CSRFToken": getCSRFToken()
+        },
+        body: `unit=${encodeURIComponent(unitName)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const unitBody = document.getElementById("unitBody");
+            const newRow = document.createElement("tr");
+            newRow.classList.add('highlight-new');
+            newRow.innerHTML = `
+                <td class="category-name">${unitName}</td>
+                <td class="action-cell">
+                    <div class="action-buttons">
+                        <button class="edit-btn" data-id="${data.unit_id}" data-name="${unitName}" style="border: none; background: none; padding: 0;">
+                            <i class="fa fa-edit text-primary"></i>
+                        </button>
+                        <button class="delete-btn" data-id="${data.unit_id}" style="border: none; background: none; padding: 0;">
+                            <i class="fas fa-trash-alt text-danger ms-2"></i>
+                        </button>
+                    </div>
+                </td>
+            `;
+            
+            // Insert at top
+            unitBody.insertBefore(newRow, unitBody.firstChild);
+            
+            // Add event listeners to the new row
+            addButtonEventListeners(newRow);
+
+            document.getElementById("unitInput").value = "";
+            document.getElementById("unitModal").style.display = "none";
+            errorText.style.display = "none";
+        } else {
+            errorText.textContent = data.error;
+            errorText.style.display = "block";
+        }
+    })
+    .catch(error => console.error("Error:", error));
+});
+
+// Save edited unit
+document.getElementById('saveEditUnit').addEventListener('click', function() {
+    const unitId = this.getAttribute('data-id');
+    const updatedUnitName = document.getElementById('editUnitInput').value.trim();
+    const errorText = document.getElementById('editUnitError');
+
+    if (!updatedUnitName) {
+        errorText.textContent = "Unit name is required.";
+        errorText.style.display = "block";
+        return;
+    }
+
+    fetch(`/radiology-unit/edit/${unitId}/`, {
+        method: 'PUT',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({ unit: updatedUnitName })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Find the row and update both the displayed text and data attributes
+            const editButton = document.querySelector(`.edit-btn[data-id="${unitId}"]`);
+            const unitRow = editButton.closest('tr');
+            const unitNameCell = unitRow.querySelector('.category-name');
+            
+            // Update the displayed text
+            unitNameCell.textContent = updatedUnitName;
+            
+            // Update the data-name attribute for future edits
+            editButton.setAttribute('data-name', updatedUnitName);
+
+            // Close the edit modal and clear error messages
+            document.getElementById('editUnitModal').style.display = "none";
+            errorText.style.display = "none";
+        } else {
+            // Show error message inside the modal
+            errorText.textContent = data.error;
+            errorText.style.display = "block";
+        }
+    })
+    .catch(error => console.error("Error:", error));
+});
+
+// Modal close handlers
+document.getElementById("closeUnitModal").addEventListener("click", function() {
+    document.getElementById("unitModal").style.display = "none";
+    document.getElementById("unitInput").value = "";
+    document.getElementById("unitError").style.display = "none";
+});
+
+document.getElementById("closeEditUnitModal").addEventListener("click", function() {
+    document.getElementById("editUnitModal").style.display = "none";
+    document.getElementById("editUnitError").style.display = "none";
+});
+
+// Close modals when clicking outside
+window.addEventListener("click", function(event) {
+    const unitModal = document.getElementById("unitModal");
+    const editUnitModal = document.getElementById("editUnitModal");
+    
+    if (event.target === unitModal) {
+        unitModal.style.display = "none";
+        document.getElementById("unitInput").value = "";
+        document.getElementById("unitError").style.display = "none";
+    }
+    if (event.target === editUnitModal) {
+        editUnitModal.style.display = "none";
+        document.getElementById("editUnitError").style.display = "none";
+    }
+});
+
+// Get CSRF token
+function getCSRFToken() {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.startsWith('csrftoken=')) {
+                cookieValue = cookie.substring('csrftoken='.length, cookie.length);
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Initialize event listeners for existing rows when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('#unitBody tr');
+    rows.forEach(row => addButtonEventListeners(row));
+});
+</script>
+
+<script>
+
+
+
+
+    function searchTable() {
+        let input = document.querySelector(".form-control").value.toLowerCase();
+        let rows = document.querySelectorAll("#unitTable tbody tr");
+
+        rows.forEach(row => {
+            let match = Array.from(row.getElementsByTagName("td")).some(cell => 
+                cell.innerText.toLowerCase().includes(input)
+            );
+            row.style.display = match ? "" : "none";
+        });
+
+        document.getElementById("clearSearch").style.display = input ? "inline-block" : "none";
+    }
+
+    // Function to clear search input
+    document.getElementById("clearSearch").addEventListener("click", function() {
+        let searchInput = document.querySelector(".form-control");
+        searchInput.value = "";
+        searchTable();
+    });
+
+    // Export to Excel
+    function exportToExcel() {
+        let table = document.getElementById("unitTable");
+        let clonedTable = table.cloneNode(true);
+        
+        // Remove "Action" column from the cloned table
+        let headers = clonedTable.querySelectorAll("thead tr th");
+        let actionIndex = -1;
+
+        headers.forEach((th, index) => {
+            if (th.innerText.trim().toLowerCase() === "action") {
+                actionIndex = index;
+            }
+        });
+
+        if (actionIndex !== -1) {
+            clonedTable.querySelectorAll("tr").forEach(row => {
+                row.removeChild(row.children[actionIndex]);
+            });
+        }
+
+        let wb = XLSX.utils.table_to_book(clonedTable, { sheet: "Radiology Units" });
+        XLSX.writeFile(wb, "Radiology_Units_list.xlsx");
+    }
+
+
+function exportToPDF() {
+    let { jsPDF } = window.jspdf;
+    let doc = new jsPDF("p", "mm", "a4");
+
+    // Title (Blue Heading)
+    doc.setFontSize(22);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(0, 0, 255); // RGB for Blue
+    doc.text("Radiology Units", 105, 15, null, null, "center");
+
+    let table = document.getElementById("unitTable");
+    let clonedTable = table.cloneNode(true);
+
+    // Remove "Action" column
+    let headers = clonedTable.querySelectorAll("thead tr th");
+    let actionIndex = -1;
+
+    headers.forEach((th, index) => {
+        if (th.innerText.trim().toLowerCase() === "action") {
+            actionIndex = index;
+        }
+    });
+
+    if (actionIndex !== -1) {
+        clonedTable.querySelectorAll("tr").forEach(row => {
+            row.removeChild(row.children[actionIndex]);
+        });
+    }
+
+    // Extract table data
+    let data = [];
+    let rows = clonedTable.querySelectorAll("tr");
+
+    rows.forEach(row => {
+        let rowData = [];
+        row.querySelectorAll("td, th").forEach(cell => {
+            rowData.push(cell.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Create PDF Table with Larger Font
+    doc.autoTable({
+        head: [data[0]], // Table headers
+        body: data.slice(1), // Table body
+        startY: 30,
+        theme: "grid",
+        styles: { halign: 'center', fontSize: 14 },
+        headStyles: { fillColor: [0, 0, 255], textColor: 255 }, // Blue Header Background, White Text
+        bodyStyles: { fontSize: 14 },
+    });
+
+    // Save PDF with Updated Name
+    doc.save("Radiology_Unit_List.pdf");
+}
+
+function exportToPDF() {
+    let { jsPDF } = window.jspdf;
+    let doc = new jsPDF("p", "mm", "a4");
+
+    // Title (Blue Heading)
+    doc.setFontSize(22);
+    doc.setFont("helvetica", "");
+    doc.setTextColor(0, 0, 0); // Set title color to #208cff
+    doc.text("Radiology Units", 105, 15, null, null, "center");
+
+    let table = document.getElementById("unitTable");
+    let clonedTable = table.cloneNode(true);
+
+    // Remove "Action" column
+    let headers = clonedTable.querySelectorAll("thead tr th");
+    let actionIndex = -1;
+
+    headers.forEach((th, index) => {
+        if (th.innerText.trim().toLowerCase() === "action") {
+            actionIndex = index;
+        }
+    });
+
+    if (actionIndex !== -1) {
+        clonedTable.querySelectorAll("tr").forEach(row => {
+            row.removeChild(row.children[actionIndex]);
+        });
+    }
+
+    // Extract table data
+    let data = [];
+    let rows = clonedTable.querySelectorAll("tr");
+
+    rows.forEach(row => {
+        let rowData = [];
+        row.querySelectorAll("td, th").forEach(cell => {
+            rowData.push(cell.innerText.trim());
+        });
+        data.push(rowData);
+    });
+
+    // Create PDF Table with Blue Header
+    doc.autoTable({
+        head: [data[0]], // Table headers
+        body: data.slice(1), // Table body
+        startY: 30,
+        theme: "grid",
+        styles: { halign: 'center', fontSize: 14 },
+        headStyles: { fillColor: [0, 119, 192], textColor: 255 }, // Darker blue background, white text
+        bodyStyles: { fillColor: [255, 255, 255], textColor: 0 }, // White background, black text
+    });
+
+    // Save PDF with Updated Name
+    doc.save("Radiology_Unit_List.pdf");
+}
+
+
+
+let currentSortOrder = 'asc'; // 'asc' or 'desc'
+let sortIcon;
+
+function sortTable() {
+    const table = document.getElementById('unitTable');
+    const tbody = table.querySelector('tbody');
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    
+    rows.sort((rowA, rowB) => {
+        const unitA = rowA.cells[0].textContent.trim().toLowerCase();
+        const unitB = rowB.cells[0].textContent.trim().toLowerCase();
+        
+        if (currentSortOrder === 'asc') {
+            return unitA.localeCompare(unitB);
+        } else {
+            return unitB.localeCompare(unitA);
+        }
+    });
+
+    // Clear the table body
+    while (tbody.firstChild) {
+        tbody.removeChild(tbody.firstChild);
+    }
+
+    // Append sorted rows
+    rows.forEach(row => tbody.appendChild(row));
+    
+    // Toggle sort order and update icon
+    currentSortOrder = currentSortOrder === 'asc' ? 'desc' : 'asc';
+    sortIcon.className = currentSortOrder === 'asc' ? 'fas fa-sort-up' : 'fas fa-sort-down';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('#unitBody tr');
+    rows.forEach(row => addButtonEventListeners(row));
+    
+    // Initialize sort icon
+    sortIcon = document.getElementById('sort-arrow');
+});
+
+// Print Table Function
+function printTable() {
+    let table = document.getElementById("unitTable");
+    let clonedTable = table.cloneNode(true);
+
+    // Remove Action column
+    let headers = clonedTable.querySelectorAll("thead tr th");
+    let actionIndex = -1;
+
+    headers.forEach((th, index) => {
+        if (th.innerText.trim().toLowerCase() === "action") {
+            actionIndex = index;
+        }
+    });
+
+    if (actionIndex !== -1) {
+        clonedTable.querySelectorAll("tr").forEach(row => {
+            row.removeChild(row.children[actionIndex]);
+        });
+    }
+
+    // Create print content
+    let printWindow = document.createElement('iframe');
+    printWindow.style.display = 'none';
+    document.body.appendChild(printWindow);
+    
+    printWindow.contentDocument.write(`
+        <html>
+        <head>
+            <title>Print</title>
+            <style>
+                body { 
+                    font-family: Arial, sans-serif;
+                    padding: 20px;
+                }
+                h1 {
+                    text-align: center;
+                    font-size: 24px;
+                    font-weight: bold;
+                    margin-bottom: 20px;
+                }
+                table {
+                    width: 100%;
+                    border-collapse: collapse;
+                }
+                th, td {
+                    padding: 12px 8px;
+                    border: 1px solid #dee2e6;
+                    text-align: center;
+                }
+                th {
+background-color: #f2f2f2; 
+                    font-size: 14px;
+                    font-weight: bold;
+                }
+            </style>
+        </head>
+        <body>
+            <h1>Radiology Units</h1>
+            ${clonedTable.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.contentWindow.print();
+    document.body.removeChild(printWindow);
+}
+document.addEventListener('DOMContentLoaded', function() {
+    // Clear error for Add Radiology Unit modal when typing
+    const unitInput = document.getElementById('unitInput');
+    const unitError = document.getElementById('unitError');
+    if (unitInput && unitError) {
+        unitInput.addEventListener('input', function() {
+            unitError.textContent = '';
+            unitError.style.display = 'none';
+        });
+    }
+
+    // Clear error for Edit Radiology Unit modal when typing
+    const editUnitInput = document.getElementById('editUnitInput');
+    const editUnitError = document.getElementById('editUnitError');
+    if (editUnitInput && editUnitError) {
+        editUnitInput.addEventListener('input', function() {
+            editUnitError.textContent = '';
+            editUnitError.style.display = 'none';
+        });
+    }
+});
+
+</script>
+
+<div class="overlay"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+</html>
+{% endblock content %}

@@ -1,0 +1,1845 @@
+{% extends 'dashboard_manager.html' %} 
+
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+
+<style>
+    body{
+        overflow-x: hidden;
+    }
+    body {
+    overflow-x: hidden;
+}
+
+/* Ensure the table expands fully */
+.table {
+    width: 100%;
+    min-width: unset; /* Remove any min-width constraints */
+    white-space: normal; /* Allow text wrapping */
+}
+
+/* Adjust for large screens */
+@media (min-width: 1200px) {
+    .custom-card {
+        width: 100%;
+        max-width: 98%;
+    }
+}
+.btn-primary {
+        background-color: #0d6efd; /* Ensure the primary background color */
+        color: white; /* Ensure text is white */
+    }
+
+    /*.btn-primary:hover {
+        background-color: #0b5ed7; /* Darken the background on hover 
+        color: white; /* Ensure text stays white on hover 
+    }*/
+
+    .btn-danger {
+    background-color: transparent !important;  /* Remove background color */
+    color: #dc3545 !important;  /* Danger (red) color */
+    border: none;
+}
+
+/*.btn-danger:hover {
+    color: #c82333 !important; /* Darker red on hover 
+}*/
+
+/* Align icons in the same line */
+.action-buttons {
+    display: flex;
+    align-items: center;
+}
+
+/* Style the icons */
+.action-buttons i {
+    font-size: 18px;
+    margin-right: 8px;
+}
+
+/* Add this to your existing CSS */
+
+.btn-primary {
+    background-color: #007bff !important;  /* Primary Blue for buttons */
+    color: white !important;  /* Ensure white text */
+    border: none;
+}
+
+/*.btn-primary:hover {
+    background-color: #0056b3 !important; /* Darker blue on hover
+    color: white !important; 
+}*/
+
+/* Style for the edit icon */
+.edit-btn i {
+    color: #007bff !important;  /* Primary Blue for icon color */
+    /*background-color: transparent !important;  /* No background color for the icon */
+    font-size: 18px;
+}
+
+/* Hover effect for the edit icon
+.edit-btn i:hover {
+    color: #0056b3 !important;  /* Darker blue on hover 
+}*/
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+        /* When in mobile view, both sidebar and content take full width */
+        .col-md-2, .col-md-10 {
+            width: 100% !important;
+            padding-left: 0;
+            padding-right: 0;
+        }
+        /* Ensure that the content area takes the same width as the sidebar */
+        .container .row {
+            display: block;
+        }
+
+        .container .col-12 {
+            width: 100% !important;
+        }
+        
+        /* Adjust the margin/padding for a cleaner look */
+        .content-section {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+    }
+    /* Optional: On smaller screens, align the buttons to the left */
+@media (max-width: 768px) {
+    .d-flex {
+        justify-content: flex-start; /* Align buttons to the left on mobile */
+    }
+}
+.active-link {
+    color: #007bff;  /* Active text color */
+    font-weight: bold;  /* Optional: make the text bold */
+}
+/* Remove the outline on button focus (if it creates a border effect) */
+.btn:focus {
+    outline: none !important;
+    box-shadow: none !important;  /* Remove any box-shadow (if present) */
+}
+
+/* Optional: Remove hover effect if it's creating an outer layer */
+.btn:hover {
+    border: none !important;
+    box-shadow: none !important;
+}
+.sidebar-container {
+    width: 180px; /* Adjust sidebar width */
+}
+
+.list-group-item {
+    padding: 10px;
+    white-space: nowrap; /* Prevent text from wrapping */
+    border-bottom: 1px solid #dee2e6 !important; /* Force border */
+}
+
+.list-group-item:last-child {
+    border-bottom: none !important; /* Prevents extra border on the last item */
+}
+.list-group .list-group-item {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+.custom-sidebar .list-group-item {
+    border-bottom: 1px solid #dee2e6 !important;
+}
+
+.custom-sidebar .list-group-item:last-child {
+    border-bottom: none !important;
+}
+
+/* Center align table headings and contents
+#findingsTableBody th, #findingsTableBody td {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    /* Set background color for table header
+    #findingsTableBody thead th {
+        background-color: #f0f0f0;
+    }
+
+    /* Center align action buttons 
+    .text-center {
+        text-align: center;
+    }
+
+    /* Ensure action buttons are properly spaced 
+    .text-center div {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+    }*/
+    .list-group-item {
+    border: none; /* Removes default Bootstrap border */
+    padding: 12px 15px; /* Improves spacing */
+}
+
+.list-group {
+    border-radius: 10px; /* Rounded corners like the image */
+    overflow: hidden; /* Keeps it clean */
+}
+/*.list-group-item a{
+    font-size: large;
+}*/
+
+.fw-bold.text-primary {
+    font-size: 1.1rem; /* Make title bold & clear */
+}
+
+/* Remove vertical lines 
+.table-no-border th,
+    .table-no-border td {
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    /* Keep bottom border for separation 
+    .table-no-border thead tr {
+        border-bottom: 2px solid #ccc !important;
+    }
+
+    /* Improve header background 
+    .table-no-border thead {
+        background-color: #f0f0f0;
+    }
+
+    /* Center align actions */
+    .action-buttons {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+    /* Style for the card */
+    .custom-card {
+        max-width: 95%; /* Adjust as needed */
+    width: 95%; /* Set the card to take most of the available width */
+    margin: auto; /* Center align */
+    }
+
+    /* Style for the header */
+    .custom-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #ddd;
+    }
+    /* Style for the button */
+    .add-btn {
+        background-color: #007bff;
+        color: white;
+        border-radius: 5px;
+        font-weight: bold;
+        padding: 8px 15px;
+        border: none;
+    }
+
+    .add-btn:hover {
+        background-color: #0056b3;
+    }
+    /* Remove default Bootstrap styles */
+.custom-close-btn {
+    background: none;  /* Removes default background */
+    border: none;  /* No border */
+    font-size: 24px;  /* Adjust size */
+    color: white;  /* Default color */
+    padding: 5px;  /* Minimal padding */
+    cursor: pointer; /* Pointer cursor */
+}
+
+/* Apply a light gray hover effect only on the "×" symbol */
+.custom-close-btn:hover {
+    color: gray;  /* Light gray text color change */
+    background: none;  /* No background effect */
+    border-radius: 0;  /* Remove any rounding */
+}
+
+.custom-btn {
+    background-color: #007bff; /* Blue background */
+    color: white; /* White text */
+    font-size: 18px; /* Match text size */
+    font-weight: 500; /* Medium font weight */
+    border: none; /* Remove border */
+    border-radius: 10px; /* Rounded corners */
+    padding: 10px 20px; /* Adjust padding */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px; /* Space between icon and text */
+    cursor: pointer; /* Pointer cursor */
+    transition: 0.3s ease-in-out;
+}
+
+.custom-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+}
+
+.search-container {
+    /*background-color: #f0f0f0;/* Light Gray */
+    padding: 15px;
+    border-radius: 8px;
+}
+/* Sidebar container styling for large screens */
+.sidebar-container {
+    position: sticky;
+    top: 0; /* Sticks to the top */
+    max-height: 90vh; /* Prevents overflow */
+    overflow-y: auto; /* Enables vertical scrolling if necessary */
+}
+
+/* Style adjustments to ensure visibility */
+.list-group-item a {
+    display: block; /* Ensures links take full width */
+    padding: 10px; /* Improves click area */
+}
+
+/* Mobile sidebar adjustments */
+@media (max-width: 768px) {
+    .col-12 ul {
+        padding: 10px;
+    }
+}
+
+</style>
+
+
+
+<div class="container mt-4">
+    <div class="row gx-3  d-flex flex-lg-row flex-column">
+        <div class="col-lg-2 col-md-4">
+            <div class="card">
+                <ul class="list-group list-group-flush">
+                    
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'findings_listmanager' %}active-link{% endif %}">
+                        <a href="{% url 'findings_listmanager' %}" class="text-decoration-none">Findings</a>
+                    </li>
+                    <!-- Category Link -->
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'category_listmanager' %}active-link{% endif %}">
+                        <a href="{% url 'category_listmanager' %}" class="text-decoration-none">Category</a>
+                    </li>
+                    
+                </ul>
+            </div>
+        </div>
+        <style>
+           .card {
+    border-radius: 12px; /* Adjusted for smoother curves */
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden; /* Ensures child elements follow the rounded border */
+}
+
+#content {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px; /* Matching the card's rounded edges */
+    min-height: 200px;
+    box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+        .list-group-item:first-child {
+            font-weight: bold;
+            
+        }
+        .list-group-item {
+    padding: 5px 10px; /* Adjust padding to decrease space */
+    font-size: 14px; /* Reduce font size if needed */
+}
+/* Responsive Layout */
+@media (max-width: 992px) {
+        .d-flex.flex-lg-row {
+            flex-direction: column !important;
+        }
+
+        .col-lg-2,
+        .col-lg-10 {
+            width: 100% !important;
+        }
+    }
+
+        </style>
+        <!--<div class="col-md-3">
+            <div class="card mt-3 shadow-sm">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'findings_list' %}active-link{% endif %}">
+                        <a href="{% url 'findings_list' %}" class="text-decoration-none">Findings</a>
+                    </li>
+                    
+                    <!-- Category Link -
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'category_list' %}active-link{% endif %}">
+                        <a href="{% url 'category_list' %}" class="text-decoration-none">Category</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <style>
+.list-group-item {
+    box-shadow: 0 1px 0 #ddd;
+}
+
+            /* Responsive Sidebar */
+      @media (max-width: 768px) {
+          .row {
+              
+              flex-direction: column;
+          }
+          .col-md-3, .col-md-9 {
+              width: 100%;
+          }
+      }
+  
+      /* Sidebar Card Styling */
+      .card {
+          border-radius: 12px;
+          border: none;
+          width: 100%;
+          box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1); /* Soft shadow */
+          overflow: hidden; 
+      }
+  
+      /* Header Styling 
+      .card-header {
+          font-size: 18px;
+          font-weight: bold;
+          color: blue;
+          background-color: white; /* Match the design 
+          border-bottom: none;
+      }
+  
+      /* List Group Styling */
+      .list-group-item {
+          border-top: 1px solid #ddd; /* Add subtle borders between items */
+          font-size: 16px;
+      }
+  
+      .list-group-item:first-child {
+          border-top: none;
+      }
+  
+      /* Link Styling */
+      .text-dark {
+          font-weight: normal;
+          display: block;
+      }
+          </style>
+        
+        
+        
+        <!-- Left Sidebar Section -->
+        <!-- Sidebar for desktop and large screens 
+        <div class="col-lg-2 col-md-3 col-sm-4 d-none d-md-block"> 
+            <!-- Visible on medium and larger screens 
+            <div class="sidebar-container">
+                <ul class="list-group border rounded shadow-sm custom-sidebar">
+                    <!-- Findings Link 
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'findings_list' %}active-link{% endif %}">
+                        <a href="{% url 'findings_list' %}" class="text-decoration-none">Findings</a>
+                    </li>
+                    <!-- Category Link 
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'category_list' %}active-link{% endif %}">
+                        <a href="{% url 'category_list' %}" class="text-decoration-none">Category</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Sidebar for mobile and small screens 
+        <div class="col-12 d-md-none"> <!-- Full width on mobile 
+            <ul class="list-group border rounded shadow-sm">
+                <li class="list-group-item {% if request.resolver_match.url_name == 'findings_list' %}active-link{% endif %}">
+                    <a href="{% url 'findings_list' %}" class="text-decoration-none">Findings</a>
+                </li>
+                <li class="list-group-item {% if request.resolver_match.url_name == 'category_list' %}active-link{% endif %}">
+                    <a href="{% url 'category_list' %}" class="text-decoration-none">Category</a>
+                </li>
+            </ul>
+        </div>
+
+
+        <!-- Main Content Area: Findings Table and Buttons -->
+        <div class="col-lg-10 col-md-8">
+            <div class="card shadow-sm custom-card">
+                <div class="card-body">
+                    <!-- Heading & Add Finding Button -->
+                    <div class="d-flex justify-content-between align-items-center flex-nowrap">
+                        <h4 class="mb-0 flex-grow-1">Findings List</h4>
+                        <button class="custom-btn ms-auto" data-bs-toggle="modal" data-bs-target="#addFindingModal">
+                            + Add Finding
+                        </button>
+                    </div>
+                </div>
+        
+                <!-- Search Bar & Export Buttons -->
+                <div class="search-container p-3 bg-light border rounded mt-3" style="width: 94%; margin: auto;">
+                    <div class="d-flex flex-nowrap align-items-center w-100">
+                        <!-- Search Bar (More than half width) -->
+                        <input type="text" id="searchBar" class="form-control  me-2" style="width: 90%; max-width: 800px;" placeholder="Search Findings">
+        
+                        <!-- Export Buttons in Same Row -->
+                        <div class="d-flex gap-3">
+                            <button class="btn btn-outline-light p-0" id="pdfButton">
+                                <i class="bi bi-file-earmark-pdf-fill fs-4 text-dark"></i>
+                            </button>
+                            <button class="btn btn-outline-light p-0" id="excelButton">
+                                <i class="fa-solid fa-file-excel fs-4 text-dark"></i>
+                            </button>
+                            <button class="btn btn-outline-light p-0" id="printButton">
+                                <i class="fa-solid fa-print fs-4 text-dark"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <br>
+        
+        
+                <!-- Findings List Table -->
+                <div class="card-body">
+                    <div class="table-responsive" style="overflow-x: auto;">
+                        <table class="table table-no-border" id="findingsTableBody" style="width: 100%; table-layout: auto;">
+                            <thead>
+                                <tr>
+                                    <th style="min-width: 150px; white-space: nowrap;">Finding
+                                        <span id="sortIcon" class="bi bi-caret-down-fill" style="cursor: pointer; color: gray;"></span>
+                                    </th>
+                                    <th style="min-width: 120px; white-space: nowrap;">Category
+                                        <span class="sort-icon bi bi-caret-down-fill" style="cursor: pointer; color: gray;"></span>
+                                    </th>
+                                    <th style="min-width: 250px; white-space: nowrap;">Description
+                                        <span class="sort-icon bi bi-caret-down-fill" style="cursor: pointer; color: gray;"></span>
+                                    </th>
+                                    <th class="text-center" style="min-width: 100px; white-space: nowrap;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="findingsTable">
+                                {% for finding in page_obj %}
+                                <tr data-id="{{ finding.id }}">
+                                    <td>{{ finding.name }}</td>
+                                    <td>{{ finding.category.name }}</td>
+                                    <td>{{ finding.description }}</td>
+                                    <td class="text-center">
+                                        <button class="btn btn-sm p-1 edit-btn" data-id="{{ finding.id }}" data-bs-toggle="modal" data-bs-target="#editFindingModal">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                        <button class="btn btn-danger btn-sm p-1 delete-btn" data-id="{{ finding.id }}">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <style>
+                   /* Hide scrollbar but allow full column visibility */
+    .card-body {
+        overflow-x: hidden; /* Hide scrollbar while keeping content visible */
+    }
+    .table-no-border thead th {
+        background-color: #f0f0f0;
+    }
+    /* Ensure table expands properly without horizontal scrolling */
+    .table-responsive {
+        overflow-x: hidden;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+    }
+    
+    /* Ensure the table layout adapts dynamically */
+    table {
+        table-layout: fixed; /* Ensures proper column distribution */
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    /* Make sure all columns are visible */
+    th, td {
+        white-space: normal; /* Prevents text overflow */
+        word-wrap: break-word;
+        padding: 10px;
+    }
+    
+    /* Limit the Description column width to allow space for Action column */
+    td:nth-child(3) { /* Description column */
+        max-width: 300px; /* Adjust as needed */
+        overflow: hidden;
+        text-overflow: ellipsis; /* Adds '...' if text is too long */
+    }
+    
+    /* Ensure Action column remains visible */
+    td:last-child {
+        white-space: nowrap; /* Prevents wrapping */
+        text-align: center;
+        min-width: 120px; /* Ensures visibility */
+        max-width: 150px; /* Prevents it from shrinking too much */
+    }
+    
+    /* Ensure buttons remain inline and visible */
+    td > button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        border: none;
+    }
+    
+    /* Adjust button sizes */
+    .edit-btn, .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+    }
+    
+    
+    
+    
+    
+                    </style>
+                
+                
+
+                    <nav aria-label="Findings pagination" class="d-flex justify-content-end mt-3">
+                        <ul class="pagination justify-content-center">
+                            <!-- Previous Page -->
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link bg-light border-0 px-3 text-dark d-flex align-items-center justify-content-center" href="?page={{ page_obj.previous_page_number }}">
+                                        <i class="bi bi-caret-left-fill"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link bg-light border-0 px-3 text-muted d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-caret-left-fill"></i>
+                                    </span>
+
+                                </li>
+                            {% endif %}
+                    
+                            <!-- Current Page -->
+                            <li class="page-item active">
+                                <span class="page-link bg-secondary text-white border-0 rounded px-3 d-flex align-items-center justify-content-center">{{ page_obj.number }}
+
+                                </span>
+                            </li>
+                    
+                            <!-- Next Page -->
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link bg-light border-0  px-3 text-dark d-flex align-items-center justify-content-center"  href="?page={{ page_obj.next_page_number }}">
+                                        <i class="bi bi-caret-right-fill"></i>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled">
+                                    <span class="page-link bg-light border-0 px-3 text-muted d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-caret-right-fill"></i>
+                                    </span>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+</div>
+<style>
+    /* Ensuring Sidebar & Main Content Proportion on Larger Screens */
+@media (min-width: 992px) {
+    .col-lg-2 {
+        flex: 0 0 20%; /* Sidebar takes 20% */
+    }
+    .col-lg-10 {
+        flex: 0 0 80%; /* Content takes 80% */
+    }
+}
+
+/* Mobile & Tablet View: Stack Sidebar Above Content */
+@media (max-width: 992px) {
+    .d-flex.flex-lg-row {
+        flex-direction: column !important;
+    }
+
+    .col-lg-2,
+    .col-lg-10 {
+        width: 100% !important;
+    }
+}
+
+/* Action Buttons Stay in a Row */
+.action-column {
+    display: flex;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .action-column {
+        flex-wrap: wrap; /* Allow wrapping for very small screens */
+        justify-content: center;
+    }
+}
+
+/* Search Container: Prevent Buttons from Moving Below */
+.search-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: nowrap; /* Ensures everything stays in one row */
+    width: 100%;
+}
+
+/* Adjust Search Bar Width for Responsiveness */
+.search-container input {
+    flex-grow: 1;  /* Allows input field to take up available space */
+    min-width: 150px; /* Ensures the input doesn't shrink too much */
+    max-width: 70%; /* Prevents input from being too wide */
+}
+
+/* Ensure buttons stay aligned in one row */
+.search-container .d-flex {
+    flex-wrap: nowrap;
+    gap: 8px; /* Adds spacing between buttons */
+}
+
+@media (max-width: 576px) {
+    .search-container {
+        flex-direction: row; /* Keeps elements in a single line */
+        align-items: center;
+    }
+
+    .search-container input {
+        max-width: 60%;
+    }
+
+    .search-container .d-flex {
+        gap: 5px;
+    }
+}
+
+/* Ensure Action Buttons Are Well-Spaced */
+.action-column {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .action-column {
+        flex-direction: column;
+        align-items: center;
+    }
+}
+
+/* Table Responsiveness */
+.table-responsive {
+    overflow-x: auto; /* Ensures table scrolls when needed */
+}
+
+/* Ensuring Pagination Buttons are Well-Spaced */
+.pagination {
+    flex-wrap: wrap;
+    justify-content: center;
+}
+.page-link:focus,
+.page-link:active {
+    outline: none !important;
+    box-shadow: none !important;
+}
+
+.page-item .page-link {
+    min-width: 40px; /* Ensures pagination buttons are easy to click */
+    text-align: center;
+}
+.custom-modal-width {
+    max-width: 600px;  /* Adjust width to match the uploaded image */
+    width: 100%;
+    height: auto;
+}
+/* Make the modal smaller on extra-small screens */
+@media (max-width: 576px) { 
+    .custom-modal-width { 
+        max-width: 95%; /* Allow more width on small screens */
+        width: 95%;
+    }
+}
+
+
+/* Large screens: Keep it at 600px max */
+@media (min-width: 992px) {
+    .custom-modal-width { 
+        max-width: 600px;
+    }
+}
+
+
+.modal-header {
+    padding: 8px 15px !important; /* Reduce padding (default is ~16px) */
+    min-height: 40px; /* Set a minimum height */
+}
+
+.modal-title {
+    font-size: 1.2rem; /* Reduce font size if needed */
+    color: white;
+}
+
+.custom-close-btn {
+    font-size: 1.2rem; /* Adjust close button size */
+    padding: 0 8px; /* Reduce padding */
+    color: white;
+}
+
+</style>
+
+
+<!-- Add Finding Modal -->
+<div class="modal fade" id="addFindingModal" tabindex="-1" aria-labelledby="addFindingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered  custom-modal-width">
+        <div class="modal-content">
+            <form id="addFindingForm">
+                <div class="modal-header bg-primary text-white p-3 rounded-top">
+                    <h5 class="modal-title fw-bold text-white" id="addFindingModalLabel">Add Finding</h5>
+                    <button type="button" class="custom-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        &times;
+                    </button>
+                    
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="findingName" class="form-label fw-bold text-dark">Finding<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="findingName" name="finding" required>
+                        <div class="text-danger" id="findingError" style="font-size: 0.9rem;"></div>  <!-- Error message area -->
+                    </div>
+                    <div class="mb-3">
+                        <label for="category" class="form-label fw-bold text-dark">Category<span class="text-danger">*</span></label>
+                        <select class="form-select" id="category" name="category" required>
+                            <option value="" selected disabled>Select</option>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description" class="form-label fw-bold text-dark">
+                            Description<span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="description" name="description" rows="4" required></textarea>
+                    </div>
+                    
+                </div>
+<!-- Modal Footer with Right-Aligned Save Button -->
+<div class="modal-footer justify-content-end">
+    <button type="submit" class="btn btn-primary d-flex align-items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>Save</span>
+    </button>
+</div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Finding Modal -->
+<div class="modal fade" id="editFindingModal" tabindex="-1" aria-labelledby="editFindingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered custom-modal-width">
+        <div class="modal-content">
+            <form id="editFindingForm">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title fw-bold text-white" id="editFindingModalLabel">Edit Finding</h5>
+                    <button type="button" class="custom-close-btn" data-bs-dismiss="modal" aria-label="Close">
+                        &times;
+                    </button>
+                    
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editFindingId" name="id">
+                    <div class="mb-3">
+                        <label for="editFindingName" class="form-label fw-bold text-dark">Finding<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="editFindingName" name="finding" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editCategory" class="form-label fw-bold text-dark">Category<span class="text-danger">*</span></label>
+                        <select class="form-select" id="editCategory" name="category" required>
+                            {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="editDescription" class="form-label fw-bold text-dark">
+                            Description<span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="editDescription" name="description" rows="4" required></textarea>
+                    </div>
+                    
+                </div>
+                <!-- Modal Footer with Right-Aligned Update Button -->
+                <div class="modal-footer justify-content-end">
+                    <button type="submit" class="btn btn-primary d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Save Changes</span>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tableBody = document.getElementById('findingsTable');
+        const headers = document.querySelectorAll('thead th'); // Select all headers
+        let sortDirections = {}; // Store sorting order for each column
+    
+        headers.forEach((header, index) => {
+            const icon = header.querySelector('.bi'); // Select the icon inside the header
+    
+            if (icon) {
+                icon.addEventListener('click', function () {
+                    let ascending = !sortDirections[index]; // Toggle sorting order
+                    sortDirections[index] = ascending;
+    
+                    const rows = Array.from(tableBody.querySelectorAll('tr'));
+    
+                    rows.sort((rowA, rowB) => {
+                        const cellA = rowA.cells[index].textContent.trim();
+                        const cellB = rowB.cells[index].textContent.trim();
+    
+                        // Check if values are numbers
+                        const numA = parseFloat(cellA);
+                        const numB = parseFloat(cellB);
+    
+                        if (!isNaN(numA) && !isNaN(numB)) {
+                            return ascending ? numA - numB : numB - numA;
+                        } else {
+                            return ascending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+                        }
+                    });
+    
+                    // Re-add sorted rows
+                    rows.forEach(row => tableBody.appendChild(row));
+    
+                    // Reset all icons and update clicked column icon
+                    document.querySelectorAll('.bi').forEach(i => {
+                        i.classList.remove('bi-caret-up-fill', 'bi-caret-down-fill');
+                        i.classList.add('bi-caret-down-fill'); // Default down
+                    });
+    
+                    icon.classList.toggle('bi-caret-up-fill', ascending);
+                    icon.classList.toggle('bi-caret-down-fill', !ascending);
+                });
+            }
+        });
+    });
+    
+    
+
+document.addEventListener('DOMContentLoaded', function() {
+    let ascending = localStorage.getItem('sortingOrder') === 'ascending';
+    sortTable(ascending);
+});
+
+
+</script>
+
+<script>
+    // Print Functionality
+    /*document.getElementById('printButton').addEventListener('click', function() {
+        const printContents = document.querySelector('table').outerHTML;
+        const printWindow = window.open('', '', 'height=600,width=800');
+        printWindow.document.write('<html><head><title>Findings List</title></head><body>');
+        printWindow.document.write('<h1 style="text-align: center; color: #333;">Findings List</h1>');  // Add heading here
+        printWindow.document.write(printContents);
+        printWindow.document.write('</body></html>');
+        printWindow.document.close();
+        printWindow.print();
+    });*/
+    document.getElementById('printButton').addEventListener('click', function() {  
+    const tableClone = document.querySelector('table').cloneNode(true);
+
+    // Remove the last column (Action buttons)
+    const tableRows = tableClone.rows;
+    for (let i = 0; i < tableRows.length; i++) {
+        tableRows[i].deleteCell(-1);
+    }
+
+    // Open the print window
+    const printWindow = window.open('', '', 'height=1000,width=1400'); // Bigger window
+
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Findings List</title>
+            <style>
+                @page { size: A4 landscape; margin: 10mm; } /* Set landscape mode */
+                body { font-family: Arial, sans-serif; text-align: center; }
+                h1 { font-size: 26px; margin-bottom: 10px; }
+                table { 
+                    width: 100%; 
+                    border-collapse: collapse; 
+                    font-size: 22px; /* Bigger font */
+                    table-layout: fixed;
+                }
+                th, td { 
+                    border: 1px solid black; 
+                    padding: 12px; /* More padding */
+                    text-align: left; 
+                    word-wrap: break-word; 
+                }
+                th { background-color: #f2f2f2; font-size: 24px; }
+            </style>
+        </head>
+        <body>
+            <h1>Findings List</h1>
+            ${tableClone.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.print();
+});
+
+
+
+
+// Export to PDF 
+document.getElementById('pdfButton').addEventListener('click', function () { 
+    const { jsPDF } = window.jspdf;
+    
+    // Create a PDF with A4 size (210mm x 297mm)
+    const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4'
+    });
+
+    // Centering the Heading
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const headingText = 'Findings List';
+    const textWidth = doc.getTextWidth(headingText);
+    const centerX = (pageWidth - textWidth) / 2;
+
+    doc.setFontSize(22); // Increased font size for better visibility
+    doc.text(headingText, centerX, 20); // Adjusted Y position for better alignment
+
+    const table = document.querySelector('table');
+    const tableData = [];
+    const headers = [];
+    let actionColumnIndex = -1;
+
+    // Get headers and find "Action" column index
+    table.querySelectorAll('thead th').forEach((th, index) => {
+        if (th.innerText.trim().toLowerCase() !== 'action') {
+            headers.push(th.innerText);
+        } else {
+            actionColumnIndex = index; // Store index of "Action" column
+        }
+    });
+
+    // Get rows and exclude "Action" column
+    table.querySelectorAll('tbody tr').forEach(row => {
+        const rowData = [];
+        row.querySelectorAll('td').forEach((td, index) => {
+            if (index !== actionColumnIndex) { // Skip "Action" column
+                rowData.push(td.innerText);
+            }
+        });
+        tableData.push(rowData);
+    });
+
+    // Generate the PDF Table without "Action" column
+    doc.autoTable({
+        head: [headers],
+        body: tableData,
+        startY: 30, // Adjusted position for larger page size
+        headStyles: { 
+            fillColor: [255, 255, 255],  // No background color
+            textColor: [0, 0, 0],        // Black text
+            fontStyle: 'bold'
+        },
+        columnStyles: {
+            0: { cellWidth: 50 }, // Increased width for better spacing
+            1: { cellWidth: 50 },
+            2: { cellWidth: 80 }
+        },
+        styles: { overflow: 'linebreak', cellPadding: 5 },
+        margin: { top: 40 } // Adjusted for better spacing
+    });
+
+    doc.save('findings_list.pdf');
+});
+
+
+    // Export to Excel
+    document.getElementById('excelButton').addEventListener('click', function() {
+    const table = document.querySelector('table');
+    
+    // Clone the table to avoid modifying the original
+    const clonedTable = table.cloneNode(true);
+
+    // Find the index of the "Action" column
+    const headers = clonedTable.querySelectorAll('thead th');
+    let actionColumnIndex = -1;
+
+    headers.forEach((th, index) => {
+        if (th.textContent.trim() === 'Action') {
+            actionColumnIndex = index;
+        }
+    });
+
+    if (actionColumnIndex !== -1) {
+        // Remove "Action" column from header
+        headers[actionColumnIndex].remove();
+
+        // Remove "Action" column from all rows
+        clonedTable.querySelectorAll('tbody tr').forEach(row => {
+            row.children[actionColumnIndex].remove();
+        });
+    }
+
+    // Convert the modified table to an Excel file
+    const wb = XLSX.utils.table_to_book(clonedTable, { sheet: 'Findings' });
+    XLSX.writeFile(wb, 'findings_list.xlsx');
+});
+
+
+    document.addEventListener('DOMContentLoaded', function () {
+    const addFindingModal = document.getElementById('addFindingModal');
+
+    addFindingModal.addEventListener('hidden.bs.modal', function () {
+        document.getElementById('addFindingForm').reset();  // Reset form on modal close
+        clearValidationErrors();  // Clear validation errors if any
+    });
+
+    function clearValidationErrors() {
+        const errorElement = document.getElementById('findingError');
+        if (errorElement) {
+            errorElement.textContent = '';
+        }
+    }
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+
+    const findingInput = document.getElementById('findingName');
+    const findingError = document.getElementById('findingError');
+
+    // Clear error message when the user starts typing
+    findingInput.addEventListener('input', function () {
+        findingError.textContent = ''; // Clear the error message
+    });
+
+
+    document.getElementById('addFindingForm').addEventListener('submit', function (e) {
+        e.preventDefault(); 
+
+        let formData = new FormData(this);
+        fetch("{% url 'add_finding' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let modal = bootstrap.Modal.getInstance(document.getElementById('addFindingModal'));
+                modal.hide();
+
+                // Reload the current page to apply pagination properly
+                window.location.href = "?page=1";  // Redirects to the first page after adding a new item
+
+                let newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', data.finding.id);
+                newRow.innerHTML = `
+                    <td>${data.finding.name}</td>
+                    <td>${data.finding.category}</td>
+                    <td>${data.finding.description}</td>
+                    <td class="text-center p-0">
+                        <div style="display: inline-flex; gap: 5px;">
+                            <button class="btn btn-sm p-1 edit-btn" data-id="${data.finding.id}" data-bs-toggle="modal" data-bs-target="#editFindingModal">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm p-1 delete-btn" data-id="${data.finding.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                let tableBody = document.getElementById('findingsTable');
+                tableBody.prepend(newRow);
+
+                document.getElementById('addFindingForm').reset();
+                document.getElementById('findingError').textContent = '';  // Clear error message
+            } else {
+                // Show validation error
+                document.getElementById('findingError').textContent = data.error || 'An error occurred';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});
+document.addEventListener('DOMContentLoaded', function () {
+    const editButtons = document.querySelectorAll('.edit-btn');
+    
+    // Add event listener to all edit buttons
+    editButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            const findingId = this.getAttribute('data-id');
+
+            // Remove error message when opening the modal
+            const errorElement = document.getElementById('editFindingError');
+            if (errorElement) {
+                errorElement.remove();
+            }
+            
+            // Make an AJAX request to fetch the finding details based on the ID
+            fetch(`/findings/${findingId}/`) // Your URL should fetch the specific finding details
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Populate the modal fields with the retrieved data
+                    document.getElementById('editFindingId').value = data.finding.id;
+                    document.getElementById('editFindingName').value = data.finding.name;
+                    document.getElementById('editCategory').value = data.finding.category.id;
+                    document.getElementById('editDescription').value = data.finding.description;
+
+                    // Open the modal
+                    let modal = new bootstrap.Modal(document.getElementById('editFindingModal'));
+                        modal.show();
+                }
+            })
+            .catch(error => console.log('Error:', error));
+        });
+    });
+});
+
+document.getElementById('editFindingName').addEventListener('input', function () {
+    const errorElement = document.getElementById('editFindingError');
+    if (errorElement) {
+        errorElement.remove();
+    }
+});
+
+
+// Remove error message when the modal is closed
+document.getElementById('editFindingModal').addEventListener('hidden.bs.modal', function () {
+    const errorElement = document.getElementById('editFindingError');
+    if (errorElement) {
+        errorElement.remove();
+    }
+});
+
+
+
+// Add Finding
+    document.getElementById('editFindingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const findingId = document.getElementById('editFindingId').value;
+    const findingName = document.getElementById('editFindingName').value;
+    const category = document.getElementById('editCategory').value;
+    const description = document.getElementById('editDescription').value;
+
+    // Clear previous error messages
+    const errorElement = document.getElementById('editFindingError');
+    if (errorElement) {
+        errorElement.remove();
+    }
+
+    fetch(`/edit_finding/${findingId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({ finding: findingName, category: category, description: description }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.error) {
+            // Display error message below the finding name field
+            let errorDiv = document.createElement('div');
+            errorDiv.id = 'editFindingError';
+            errorDiv.className = 'text-danger mt-1';
+            errorDiv.innerHTML = `<strong>${data.error}</strong>`; // Make text bold
+            document.getElementById('editFindingName').after(errorDiv);
+        } else {
+            
+            
+
+        // Find the corresponding row in the table and update the values dynamically
+        const row = document.querySelector(`#findingsTable tr[data-id="${findingId}"]`);
+        row.querySelector('td:nth-child(1)').textContent = findingName;
+        row.querySelector('td:nth-child(2)').textContent = document.querySelector(`#editCategory option[value="${category}"]`).textContent;
+        row.querySelector('td:nth-child(3)').textContent = description;
+
+        // ✅ Close the modal using Bootstrap's built-in method
+        const modal = document.getElementById('editFindingModal');
+        let modalInstance = bootstrap.Modal.getInstance(modal);
+        if (modalInstance) {
+            modalInstance.hide();
+        }
+        // ✅ Delay before refreshing (prevents glitches)
+setTimeout(() => {
+    location.reload();
+}, 500);
+        }
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+
+    // Edit Finding
+    document.getElementById('findingsTable').addEventListener('click', function (event) {
+    let button = event.target.closest('.edit-btn'); // Find closest edit button clicked
+    if (!button) return; // Ignore clicks that are not on edit buttons
+
+    const findingId = button.getAttribute('data-id'); // Get the finding ID
+
+    // Fetch finding details via AJAX
+    fetch(`/findings/${findingId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editFindingId').value = data.finding.id;
+                document.getElementById('editFindingName').value = data.finding.name;
+                document.getElementById('editCategory').value = data.finding.category.id;
+                document.getElementById('editDescription').value = data.finding.description;
+
+                // Open the modal
+                let modal = new bootstrap.Modal(document.getElementById('editFindingModal'));
+                modal.show();
+            }
+        })
+        .catch(error => console.log('Error fetching details:', error));
+});
+
+document.getElementById('findingsTable').addEventListener('click', function (event) { 
+    if (event.target.closest('.delete-btn')) {
+            let button = event.target.closest('.delete-btn');
+            let findingId = button.getAttribute('data-id');
+            console.log("Delete button clicked for ID:", findingId);
+            // Call your delete functionality here
+        }
+    });
+    // Delete Finding
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const findingId = this.dataset.id;
+            if (confirm('Are you sure you want to delete this finding?')) {
+                fetch(`/delete_finding/${findingId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload(); // Reload page to update table
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        });
+    });
+
+
+    // Search Functionality
+    document.getElementById('searchBar').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#findingsTable tr');
+        
+        rows.forEach(row => {
+            const findingName = row.querySelector('td:first-child').textContent.toLowerCase();
+            const category = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const description = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+
+            if (findingName.includes(searchTerm) || category.includes(searchTerm) || description.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    document.addEventListener('hidden.bs.modal', function () {
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+});
+
+
+</script>
+
+{% endblock %}
+
+<!--// **Fix: Use Event Delegation for Edit and Delete Buttons**
+    /*document.getElementById('findingsTable').addEventListener('click', function (event) {
+        if (event.target.closest('.edit-btn')) {
+            let button = event.target.closest('.edit-btn');
+            let findingId = button.getAttribute('data-id');
+            console.log("Edit button clicked for ID:", findingId);
+            // Call your edit functionality here
+        }
+
+        if (event.target.closest('.delete-btn')) {
+            let button = event.target.closest('.delete-btn');
+            let findingId = button.getAttribute('data-id');
+            console.log("Delete button clicked for ID:", findingId);
+            // Call your delete functionality here
+        }
+    });*/
+});
+
+
+/*document.getElementById('findingsTable').addEventListener('click', function (event) {
+    let button = event.target.closest('.delete-btn');
+    if (button) {
+        let findingId = button.getAttribute('data-id');
+        if (confirm('Are you sure you want to delete this finding?')) {
+            fetch(`/delete_finding/${findingId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    button.closest('tr').remove(); // Remove row without refreshing
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+});*/
+
+
+
+
+
+    /*document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('addFindingForm').addEventListener('submit', function (e) {
+        e.preventDefault(); // Prevent default form submission
+
+        let formData = new FormData(this);
+        fetch("{% url 'add_finding' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token for security
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Close the modal
+                let modal = bootstrap.Modal.getInstance(document.getElementById('addFindingModal'));
+                modal.hide();
+
+                // Add the new row dynamically to the table
+                let newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', data.finding.id);
+                newRow.innerHTML = `
+                    <td>${data.finding.name}</td>
+                    <td>${data.finding.category}</td>
+                    <td>${data.finding.description}</td>
+                    <td class="d-flex justify-content-evenly">
+                        <button class="btn btn-sm edit-btn" data-id="${data.finding.id}" data-bs-toggle="modal" data-bs-target="#editFindingModal">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="${data.finding.id}">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+                    </td>
+                `;
+
+                // Add new row at the top of the table
+                let tableBody = document.getElementById('findingsTable');  // Get the table body element
+                tableBody.prepend(newRow);  // Insert the new row at the top
+
+                // Reset the form
+                document.getElementById('addFindingForm').reset();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});*/
+
+
+/*document.getElementById("addFindingForm").addEventListener("submit", function (event) {
+    event.preventDefault(); // Prevent default form submission
+
+    let findingName = document.getElementById("findingName").value;
+    let category = document.getElementById("category").selectedOptions[0].text;
+    let description = document.getElementById("description").value;
+
+    // Simulating an AJAX request to add the finding (replace with actual AJAX call)
+    let newRow = document.createElement("tr");
+
+    newRow.innerHTML = `
+        <td>${data.finding.name}</td>
+        <td>${data.finding.category}</td> 
+        <td>${data.finding.description}</td>
+        <td class="d-flex justify-content-evenly">
+            <button class="btn btn-sm edit-btn">
+                <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn btn-danger btn-sm delete-btn">
+                <i class="bi bi-trash-fill"></i>
+            </button>
+        </td>
+    `;
+
+    // Add new row at the **TOP of the table**
+    tableBody.prepend(newRow);
+
+    // Close modal
+    let addModal = new bootstrap.Modal(document.getElementById("addFindingModal"));
+    addModal.hide();
+
+    // Clear form fields
+    document.getElementById("addFindingForm").reset();
+});
+*/
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('addFindingForm').addEventListener('submit', function (e) {
+        e.preventDefault(); 
+
+        let formData = new FormData(this);
+        fetch("{% url 'add_finding' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                let modal = bootstrap.Modal.getInstance(document.getElementById('addFindingModal'));
+                modal.hide();
+
+                // Reload the current page to apply pagination properly
+                /*window.location.href = "?page=1"; */ // Redirects to the first page after adding a new item
+
+                let newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', data.finding.id);
+                newRow.innerHTML = `
+                    <td>${data.finding.name}</td>
+                    <td>${data.finding.category}</td>
+                    <td>${data.finding.description}</td>
+                    <td class="text-center p-0">
+                        <div style="display: inline-flex; gap: 5px;">
+                            <button class="btn btn-sm p-1 edit-btn" data-id="${data.finding.id}" data-bs-toggle="modal" data-bs-target="#editFindingModal">
+                                <i class="fa-regular fa-pen-to-square"></i>
+                            </button>
+                            <button class="btn btn-danger btn-sm p-1 delete-btn" data-id="${data.finding.id}">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+
+                let tableBody = document.getElementById('findingsTable');
+                tableBody.prepend(newRow);
+
+                document.getElementById('addFindingForm').reset();
+                document.getElementById('findingError').textContent = '';  // Clear error message
+            } else {
+                // Show validation error
+                document.getElementById('findingError').textContent = data.error || 'An error occurred';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+    // **Fix: Use Event Delegation for Edit and Delete Buttons**
+    /*document.getElementById('findingsTable').addEventListener('click', function (event) {
+        if (event.target.closest('.edit-btn')) {
+            let button = event.target.closest('.edit-btn');
+            let findingId = button.getAttribute('data-id');
+            console.log("Edit button clicked for ID:", findingId);
+            // Call your edit functionality here
+        }
+
+        if (event.target.closest('.delete-btn')) {
+            let button = event.target.closest('.delete-btn');
+            let findingId = button.getAttribute('data-id');
+            console.log("Delete button clicked for ID:", findingId);
+            // Call your delete functionality here
+        }
+    });*/
+});
+
+document.getElementById('findingsTable').addEventListener('click', function (event) {
+    let button = event.target.closest('.delete-btn');
+    if (button) {
+        let findingId = button.getAttribute('data-id');
+        if (confirm('Are you sure you want to delete this finding?')) {
+            fetch(`/delete_finding/${findingId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                },
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                    button.closest('tr').remove(); // Remove row without refreshing
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+    }
+});
+
+
+
+    /*document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('addFindingForm').addEventListener('submit', function (e) {
+        e.preventDefault(); // Prevent default form submission
+
+        let formData = new FormData(this);
+        fetch("{% url 'add_finding' %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}' // Include CSRF token for security
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Close the modal
+                let modal = bootstrap.Modal.getInstance(document.getElementById('addFindingModal'));
+                modal.hide();
+
+                // Add the new row dynamically to the table
+                let newRow = document.createElement('tr');
+                newRow.setAttribute('data-id', data.finding.id);
+                newRow.innerHTML = `
+                    <td>${data.finding.name}</td>
+                    <td>${data.finding.category}</td>
+                    <td>${data.finding.description}</td>
+                    <td class="d-flex justify-content-evenly">
+                        <button class="btn btn-sm edit-btn" data-id="${data.finding.id}" data-bs-toggle="modal" data-bs-target="#editFindingModal">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="${data.finding.id}">
+                            <i class="bi bi-trash-fill"></i>
+                        </button>
+                    </td>
+                `;
+
+                // Add new row at the top of the table
+                let tableBody = document.getElementById('findingsTable');  // Get the table body element
+                tableBody.prepend(newRow);  // Insert the new row at the top
+
+                // Reset the form
+                document.getElementById('addFindingForm').reset();
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    });
+});*/
+
+
+/*document.getElementById("addFindingForm").addEventListener("submit", function (event) {
+    event.preventDefault(); // Prevent default form submission
+
+    let findingName = document.getElementById("findingName").value;
+    let category = document.getElementById("category").selectedOptions[0].text;
+    let description = document.getElementById("description").value;
+
+    // Simulating an AJAX request to add the finding (replace with actual AJAX call)
+    let newRow = document.createElement("tr");
+
+    newRow.innerHTML = `
+        <td>${data.finding.name}</td>
+        <td>${data.finding.category}</td> 
+        <td>${data.finding.description}</td>
+        <td class="d-flex justify-content-evenly">
+            <button class="btn btn-sm edit-btn">
+                <i class="bi bi-pencil-square"></i>
+            </button>
+            <button class="btn btn-danger btn-sm delete-btn">
+                <i class="bi bi-trash-fill"></i>
+            </button>
+        </td>
+    `;
+
+    // Add new row at the **TOP of the table**
+    tableBody.prepend(newRow);
+
+    // Close modal
+    let addModal = new bootstrap.Modal(document.getElementById("addFindingModal"));
+    addModal.hide();
+
+    // Clear form fields
+    document.getElementById("addFindingForm").reset();
+});
+*/
+document.addEventListener('DOMContentLoaded', function () {
+    const editButtons = document.querySelectorAll('.edit-btn');
+    
+    // Add event listener to all edit buttons
+    editButtons.forEach(button => {
+        button.addEventListener('click', function () {
+            const findingId = this.getAttribute('data-id');
+            
+            // Make an AJAX request to fetch the finding details based on the ID
+            fetch(`/findings/${findingId}/`) // Your URL should fetch the specific finding details
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Populate the modal fields with the retrieved data
+                    document.getElementById('editFindingId').value = data.finding.id;
+                    document.getElementById('editFindingName').value = data.finding.name;
+                    document.getElementById('editCategory').value = data.finding.category.id;
+                    document.getElementById('editDescription').value = data.finding.description;
+                }
+            })
+            .catch(error => console.log('Error:', error));
+        });
+    });
+});
+
+
+// Add Finding
+    document.getElementById('editFindingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const findingId = document.getElementById('editFindingId').value;
+    const findingName = document.getElementById('editFindingName').value;
+    const category = document.getElementById('editCategory').value;
+    const description = document.getElementById('editDescription').value;
+
+    fetch(`/edit_finding/${findingId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}',
+        },
+        body: JSON.stringify({ finding: findingName, category: category, description: description }),
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message);
+
+        // Find the corresponding row in the table and update the values dynamically
+        const row = document.querySelector(`#findingsTable tr[data-id="${findingId}"]`);
+        row.querySelector('td:nth-child(1)').textContent = findingName;
+        row.querySelector('td:nth-child(2)').textContent = document.querySelector(`#editCategory option[value="${category}"]`).textContent;
+        row.querySelector('td:nth-child(3)').textContent = description;
+
+        // Close the modal
+        const modal = new bootstrap.Modal(document.getElementById('editFindingModal'));
+        modal.hide();
+    })
+    .catch(error => console.error('Error:', error));
+});
+
+
+    // Edit Finding
+    document.getElementById('findingsTable').addEventListener('click', function (event) {
+    let button = event.target.closest('.edit-btn'); // Find closest edit button clicked
+    if (!button) return; // Ignore clicks that are not on edit buttons
+
+    const findingId = button.getAttribute('data-id'); // Get the finding ID
+
+    // Fetch finding details via AJAX
+    fetch(`/findings/${findingId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('editFindingId').value = data.finding.id;
+                document.getElementById('editFindingName').value = data.finding.name;
+                document.getElementById('editCategory').value = data.finding.category.id;
+                document.getElementById('editDescription').value = data.finding.description;
+
+                // Open the modal
+                let modal = new bootstrap.Modal(document.getElementById('editFindingModal'));
+                modal.show();
+            }
+        })
+        .catch(error => console.log('Error fetching details:', error));
+});
+
+
+    // Delete Finding
+    document.querySelectorAll('.delete-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const findingId = this.dataset.id;
+            if (confirm('Are you sure you want to delete this finding?')) {
+                fetch(`/delete_finding/${findingId}/`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                    },
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    location.reload(); // Reload page to update table
+                })
+                .catch(error => console.error('Error:', error));
+            }
+        });
+    });
+
+    // Search Functionality
+    document.getElementById('searchBar').addEventListener('keyup', function() {
+        const searchTerm = this.value.toLowerCase();
+        const rows = document.querySelectorAll('#findingsTable tr');
+        
+        rows.forEach(row => {
+            const findingName = row.querySelector('td:first-child').textContent.toLowerCase();
+            const category = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+            const description = row.querySelector('td:nth-child(3)').textContent.toLowerCase();
+
+            if (findingName.includes(searchTerm) || category.includes(searchTerm) || description.includes(searchTerm)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    });
+
+    document.addEventListener('hidden.bs.modal', function () {
+    const backdrops = document.querySelectorAll('.modal-backdrop');
+    backdrops.forEach(backdrop => backdrop.remove());
+});-->

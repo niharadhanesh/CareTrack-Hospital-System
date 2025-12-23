@@ -1,0 +1,740 @@
+{% extends template_name %}
+{% load custom_filters %}
+
+{% block content %} 
+
+<style>
+    body {
+        background-color: #fcfbfbe6;
+        margin: 0;
+    }
+
+    .container, .container-fluid {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+        margin-top: 10px;
+    }
+
+
+    /* Header */
+    .header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    h4 {
+        color: #333;
+        margin: 0;
+    }
+
+    /* Buttons */
+    .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .buttons a {
+        padding: 5px 10px;
+        background-color: #007bff;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        text-align: center;
+    }
+
+    .buttons a:hover {
+        background-color: #0056b3;
+        color: white;
+    }
+
+    /* Filter Section */
+   
+
+
+    /* Table */
+    
+
+    .no-record {
+        text-align: center;
+        color: red;
+    }
+
+    /* Icons */
+    .icon-large {
+        font-size: 24px;
+    }
+
+   /* General Styling */
+.filter-section {
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-section label {
+    font-weight: bold;
+    color: black;
+    margin-right: 10px;
+    margin-left: 20px;
+}
+
+.filter-section select,
+.filter-section button {
+    height: 35px;
+    border-radius: 5px;
+}
+
+/* Default Desktop */
+.filter-section select {
+    width: 200px;
+}
+
+.filter-section button {
+    width: 100px;
+    padding: 5px;
+    background-color: #007bff;
+    border: 1px solid #007bff;
+    color: white;
+    cursor: pointer;
+}
+
+/* Medium Screens (Tablets) */
+@media (max-width: 900px) {
+    .filter-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .filter-section select,
+    .filter-section button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+}
+
+/* Small Screens (Mobile) */
+@media (max-width: 600px) {
+    .filter-section {
+        align-items: center;
+        text-align: start;
+    }
+
+    .filter-section select,
+    .filter-section button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .filter-section button {
+        margin-left: 0;
+    }
+}
+
+/* Extra Small Screens */
+@media (max-width: 400px) {
+    .filter-section select {
+        width: 100%;
+    }
+
+    .filter-section button {
+        width: 100%;
+    }
+}
+
+
+
+    
+    .pagination1 {
+        display: flex;
+        justify-content: right;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        font-size: 16px;
+    }
+    
+    .page-item1 {
+        border-radius: 5px;
+        background-color: #f8f9fa;
+    }
+    
+    .page-item1.disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+    
+    .page-item1 a {
+        padding: 8px 8px;
+        color: #4d4d4d;
+        text-decoration: none;
+        border-radius: 5px;
+        border: none;
+        transition: background-color 0.3s, color 0.3s;
+    }
+    
+    
+    .page-item1 a:focus {
+        outline: none;
+    }
+    
+    .page-item1 i {
+        font-size: 18px;
+    }
+    
+    /* Remove dots */
+    .page-item1 .bi {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+
+    .filter-section select:focus {
+        outline: 2px solid #7cade1; /* Changes the outline color to red */
+        border: 1px solid #7cade1; /* Optional: Change the border color as well */
+    }
+    
+    .rostertable_head th{
+        background-color: #aaa6a66c;
+        margin-bottom: 2px black solid;
+    }
+
+    .responsive-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 400px; /* Ensures a minimum width for better readability */
+        border: none;
+    }
+    
+    .responsive-table th, .responsive-table td {
+        padding: 14px 8px;
+        text-align: left;
+        white-space: nowrap;
+        border-bottom: 1px solid rgb(223, 223, 223);
+        color: black;
+    }
+    
+    .responsive-table th {
+        background-color: #f4f4f4;
+        border-bottom: 2px solid rgb(218, 218, 218);
+        color: black;
+    }
+
+    .table-responsive table {
+        border: none;  /* Removes the main table border */
+    }
+    
+   
+    .table-responsive td {
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+
+    .table-responsive th{
+        border-top: none;
+        border-left: none;
+        border-right: none;
+    }
+    
+    .search-btn:hover{
+        background-color: #0056b3;
+    }
+
+</style>
+
+<div class="container-fluid px-3">
+    <div class="container">
+        <div class="header d-flex flex-column flex-md-row justify-content-between align-items-center py-3">
+            <h4 class="text-dark">Duty Roster</h4>
+            <div class="buttons" >
+                <a class="btn d-flex" href = "{% url 'shift_list' %}"><i class="fa fa-bars" style="font-size: small;"></i>&nbsp; Shift</a>
+                <a class="btn d-flex" href = "{% url 'roster_list' %}"><i class="fa fa-bars" style="font-size: small;"></i>&nbsp; Roster</a>
+                <a class="btn d-flex" href = "{% url 'assign_roster' %}"><i class="fa fa-bars" style="font-size: small;"></i>&nbsp; Assign Roster</a>
+            </div>
+        </div>   
+
+        <div class="container" style="background-color: #f8f9fa; margin-bottom: 0; padding:0;">
+            <div class="filter-section col-12 col-md-12 d-flex gap-2">
+                <div class="filter-section">
+                    <form method="GET" action="{% url 'duty_roster' %}">
+                            <!-- Time Duration Filter -->
+                        <label for="timeDuration" style="font-weight: bold;">Time Duration</label>
+                        <select id="timeDuration" name="timeDuration">
+                            <option value="">Select Filter</option>
+                            <option value="Today" {% if request.GET.timeDuration == "Today" %}selected{% endif %}>Today</option>
+                            <option value="This Week" {% if request.GET.timeDuration == "This Week" %}selected{% endif %}>This Week</option>
+                            <option value="Last Week" {% if request.GET.timeDuration == "Last Week" %}selected{% endif %}>Last Week</option>
+                            <option value="This Month" {% if request.GET.timeDuration == "This Month" %}selected{% endif %}>This Month</option>
+                            <option value="Last Month" {% if request.GET.timeDuration == "Last Month" %}selected{% endif %}>Last Month</option>
+                            <option value="Last 3 Months" {% if request.GET.timeDuration == "Last 3 Months" %}selected{% endif %}>Last 3 Months</option>
+                            <option value="Last 6 Months" {% if request.GET.timeDuration == "Last 6 Months" %}selected{% endif %}>Last 6 Months</option>
+                            <option value="Last 12 Months" {% if request.GET.timeDuration == "Last 12 Months" %}selected{% endif %}>Last 12 Months</option>
+                            <option value="This Year" {% if request.GET.timeDuration == "This Year" %}selected{% endif %}>This Year</option>
+                            <option value="Last Year" {% if request.GET.timeDuration == "Last Year" %}selected{% endif %}>Last Year</option>
+                        </select>
+                    
+                        <!-- Staff Filter -->
+                        <label for="staff" style="font-weight: bold;">Staff</label>
+                        <select id="staff" name="staff">
+                            <option value="">All Staff</option>
+                                {% for i in staff_list %}
+                            <option value="{{ i.id }}" {% if request.GET.staff == i.id|stringformat:"s" %}selected{% endif %}>
+                                {{ i.first_name }}{{ i.last_name }}
+                            </option>
+                                {% endfor %}
+                        </select>
+                    
+                        <!-- Search Button -->
+                        <button type="submit" id="searchBtn" class="search-btn">Search</button>
+                   
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    <style>
+        .download a{
+            color:black;
+        }
+    </style>
+
+    
+    <div class="container mt-2">
+        <div class="table-responsive">
+            <div class="download col-12 col-sm-12 col-md-12 d-flex justify-content-sm-end justify-content-md-end justify-content-lg-end gap-3">
+                <a href="#" onclick="exportToPDF('rosterTable')" >
+                <i class="fa fa-file-pdf icon-large" aria-hidden="true" id="downloadPdfBtn"></i>
+                </a>
+                <a href="#" onclick="printTable('rosterTable')">
+                <i class="fa fa-print icon-large"  aria-hidden="true"></i>
+                </a>
+            </div>
+            <!-- <table class="table" id="rosterTable">
+                <thead>
+                    <tr>
+                        <th>Staff</th>
+                        <th>Shift</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Shift Hours</th>
+                        <th>Department</th>
+                        <th>Floor</th>
+                    </tr>
+                </thead>
+                <tbody id="rosterTableBody">
+                    {% if assigned_list %}
+                        {% for assigned in assigned_list %}
+                            <tr>
+                                <td>{{ assigned.staff.first_name }} {{ assigned.staff.last_name }}</td>
+                                <td>{{ assigned.roster.shift.name }}</td>
+                                <td>{{ assigned.roster.start_date | date:"d-m-Y" }}</td>
+                                <td>{{ assigned.roster.end_date | date:"d-m-Y" }}</td>
+                                <td>{{ assigned.roster.shift.shift_hrs|floatformat:2 }} Hrs</td>
+                                <td>{{ assigned.department }}</td>
+                                <td>{{ assigned.floor.name }}</td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-danger">No Record Found</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table> -->
+            <table id="rosterTable" class="responsive-table">
+                <thead class="rostertable_head">
+                    <tr>
+                        <th onclick="sortTable(0)">Staff  <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i></i></th>
+                        <th onclick="sortTable(1)">Shift <i class="bi bi-caret-down-fill text-muted"id="sortIcon"> </i></th>
+                        <th onclick="sortTable(2)">Start Date <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i></i></th>
+                        <th onclick="sortTable(3)">End Date <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i> </i></th>
+                        <th onclick="sortTable(4)">Shift Hours <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i> </i></th>
+                        <th onclick="sortTable(5)">Department <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i> </i></th>
+                        <th onclick="sortTable(6)">Floor <i class="bi bi-caret-down-fill text-muted" id="sortIcon"></i> </i></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if assigned_list %}
+                        {% for assigned in assigned_list %}
+                        <tr>
+                            <td>{{ assigned.staff.first_name }} {{ assigned.staff.last_name }}</td>
+                            <td>{{ assigned.roster.shift.name }}</td>
+                            <td>{{ assigned.roster.start_date | date:"d-m-Y" }}</td>
+                            <td>{{ assigned.roster.end_date | date:"d-m-Y" }}</td>
+                            <td>{{ assigned.roster.shift.shift_hrs|floatformat:2 }} Hrs</td>
+                            <td>{{ assigned.department }}</td>
+                            <td>{{ assigned.floor.name }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center">No Data Available</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        * {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    
+        body * {
+            visibility: hidden;
+        }
+    
+        #rosterTable, #rosterTable * {
+            visibility: visible;
+        }
+    
+        #rosterTable {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            border-collapse: collapse !important; /* Ensure borders are applied */
+        }
+    
+        table {
+            width: 100%;
+            border: 1px solid black !important;
+            border-collapse: collapse !important;
+        }
+    
+        th, td {
+            border: 1px solid black !important;
+            padding: 8px;
+            text-align: center;
+        }
+    
+        #sortIcon, #action {
+            display: none !important;
+        }
+    }
+    
+</style>
+
+
+
+
+<script>
+    document.getElementById("searchBtn").addEventListener("click", function() {
+        let timeDuration = document.getElementById("timeDuration").value;
+        let staff = document.getElementById("staff").value;
+        
+        let url = `?timeDuration=${timeDuration}&staff=${staff}`;
+    
+        fetch(url)
+        .then(response => response.text())
+        .then(html => {
+            let parser = new DOMParser();
+            let doc = parser.parseFromString(html, 'text/html');
+            let newTableBody = doc.getElementById("rosterTableBody").innerHTML;
+            let newPagination = doc.querySelector(".pagination").innerHTML;
+    
+            document.getElementById("rosterTableBody").innerHTML = newTableBody;
+            document.querySelector(".pagination").innerHTML = newPagination;
+        })
+        .catch(error => console.error('Error:', error));
+    });
+    </script>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+   
+        
+
+
+        <script>
+            function sortTable(columnIndex) {
+                let table = document.getElementById("rosterTable");
+                let tbody = table.querySelector("tbody");
+                let rows = Array.from(tbody.querySelectorAll("tr"));
+                let header = document.querySelectorAll("thead th")[columnIndex]; // Get clicked column header
+                let icon = header.querySelector("i"); // Get sorting icon inside header
+                let isAscending = table.getAttribute("data-sort-order") === "asc";
+            
+                // Reset all sorting icons before updating the clicked one
+                document.querySelectorAll("thead th i").forEach(i => i.className = "bi bi-caret-down-fill text-muted");
+            
+                // Toggle sorting order
+                table.setAttribute("data-sort-order", isAscending ? "desc" : "asc");
+            
+                rows.sort((rowA, rowB) => {
+                    let cellA = rowA.cells[columnIndex].innerText.trim();
+                    let cellB = rowB.cells[columnIndex].innerText.trim();
+            
+                    // Handle numeric sorting (Shift Hours)
+                    let numA = parseFloat(cellA);
+                    let numB = parseFloat(cellB);
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return isAscending ? numA - numB : numB - numA;
+                    }
+            
+                    // Handle date sorting (YYYY-MM-DD format)
+                    let dateA = Date.parse(cellA);
+                    let dateB = Date.parse(cellB);
+                    if (!isNaN(dateA) && !isNaN(dateB)) {
+                        return isAscending ? dateA - dateB : dateB - dateA;
+                    }
+            
+                    // Default: Alphabetic sorting
+                    return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+                });
+            
+                // Clear tbody and append sorted rows
+                tbody.innerHTML = "";
+                rows.forEach(row => tbody.appendChild(row));
+            
+                // Update icon to reflect sorting order
+                if (icon) {
+                    icon.className = isAscending ? "bi bi-caret-up-fill text-primary" : "bi bi-caret-down-fill text-primary";
+                }
+            }
+        
+        </script>
+    
+
+        <script>
+
+            document.addEventListener("DOMContentLoaded", function () {
+
+                // Export to Excel Function
+                function exportToExcel(tableId) {
+                    const table = document.getElementById(tableId);
+                    if (!table) return;
+            
+                    const rows = Array.from(table.querySelectorAll('tbody tr'));
+                    const headers = ['Staff', 'Floor', 'Department', 'Shift', 'Start Date - End Date', 'Shift Start - Shift End'];
+            
+                    const filteredRows = rows.map(row => {
+                        const columns = row.querySelectorAll('td');
+                        return [
+                            columns[0]?.textContent.trim(),
+                            columns[1]?.textContent.trim(),
+                            columns[2]?.textContent.trim(),
+                            columns[3]?.textContent.trim(),
+                            columns[4]?.textContent.trim(),
+                            columns[5]?.textContent.trim()
+                        ];
+                    });
+            
+                    const data = [['Assign Roster'], [], headers, ...filteredRows];
+            
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet(data);
+            
+                    ws['!cols'] = [
+                        { wch: 20 },
+                        { wch: 15 },
+                        { wch: 20 },
+                        { wch: 15 },
+                        { wch: 25 },
+                        { wch: 25 }
+                    ];
+            
+                    XLSX.utils.book_append_sheet(wb, ws, "Roster");
+                    XLSX.writeFile(wb, 'AssignRoster.xlsx');
+                }
+            
+                // Export to PDF Function
+                function exportToPdf(tableId, filename) {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+            
+                    doc.setFontSize(14);
+                    doc.text("Duty Roster List", doc.internal.pageSize.getWidth() / 2, 10, { align: 'center' });
+            
+                    const table = document.getElementById(tableId);
+                    if (!table) return;
+            
+                    const headers = Array.from(table.querySelectorAll('thead th'))
+                        .slice(0, 6)
+                        .map(th => th.textContent.trim());
+            
+                    const rows = table.querySelectorAll('tbody tr');
+            
+                    const tableData = Array.from(rows).map(row => {
+                        const cells = row.querySelectorAll('td');
+                        return Array.from(cells).slice(0, 6).map(cell => cell.textContent.trim());
+                    });
+            
+                    doc.autoTable({
+                        head: [headers],
+                        body: tableData,
+                        startY: 25,
+                        styles: {
+                            fontSize: 10,
+                            textColor: [0, 0, 0],
+                            cellPadding: 2,
+                            overflow: 'linebreak'
+                        },
+                        columnStyles: {
+                            0: { cellWidth: "auto" },
+                            1: { cellWidth: "auto" },
+                            2: { cellWidth: "auto" },
+                            3: { cellWidth: "auto" },
+                            4: { cellWidth: "auto" },
+                            5: { cellWidth: "auto" }
+                        },
+                        margin: { top: 30, left: 10, right: 10 }
+                    });
+            
+                    doc.save(filename + ".pdf");
+                }
+            
+                // Print Table Function
+                function printTable(tableId) {
+                    const table = document.getElementById(tableId);
+                    if (!table) return;
+                
+                    // Hide "Action" column and sort buttons/icons
+                    const elementsToHide = [
+                        ...table.querySelectorAll("thead th:last-child, tbody td:last-child"), // Action column
+                        ...table.querySelectorAll("button[id^='sortButton']"), // Sort buttons
+                        ...table.querySelectorAll("i[id^='sortIcon']"), // Sort icons
+                        ...table.querySelectorAll("a[id^='editButton']"),
+                        ...table.querySelectorAll("a[id^='deleteButton']")
+                    ];
+                
+                    elementsToHide.forEach(el => el.style.display = "none");
+                
+                    // Clone table for printing
+                    const clonedTable = table.cloneNode(true);
+                    clonedTable.style.borderCollapse = "collapse";
+                    clonedTable.style.width = "100%";
+                
+                    // Apply styles to table cells
+                    clonedTable.querySelectorAll("td, th").forEach(cell => {
+                        cell.style.border = "1px solid black";
+                        cell.style.padding = "8px";
+                        cell.style.textAlign = "center";
+                    });
+                
+                    // Save original page content
+                    const originalContents = document.body.innerHTML;
+                
+                    // Replace body content with cloned table for printing
+                    document.body.innerHTML = `
+                    <h2 style="text-align:center; margin-top:20px;">Duty Roster</h2>
+                    <table style="border-collapse: collapse; width: 100%; border: 1px solid black;">
+                    ${clonedTable.innerHTML}
+                    </table>
+                `;
+                
+                    window.print();
+                
+                    // Restore original content
+                    document.body.innerHTML = originalContents;
+                    window.location.reload(); // Reload to ensure scripts work properly
+                }
+                
+                
+            
+                // Attach Event Listeners
+                document.querySelector("a[onclick*='exportToPDF']")?.addEventListener('click', function () {
+                    exportToPdf('rosterTable', 'DutyRoster');
+                });
+            
+                document.querySelector("a[onclick*='exportToExcel']")?.addEventListener('click', function () {
+                    exportToExcel('rosterTable', 'DutyRoster');
+                });
+            
+                document.querySelector("a[onclick*='printTable']")?.addEventListener('click', function (event) {
+                    event.preventDefault(); // Prevent anchor from navigating
+                    printTable('rosterTable');
+                });
+            });
+            
+
+        
+        </script>
+
+
+        <script>
+            function sortTable(columnIndex) {
+                let table = document.getElementById("rosterTable");
+                let tbody = table.querySelector("tbody");
+                let rows = Array.from(tbody.querySelectorAll("tr"));
+                let header = document.querySelectorAll("thead th")[columnIndex];
+                let icon = header.querySelector("i");
+            
+                // Get the current sorting order for this column
+                let currentOrder = header.getAttribute("data-sort-order") || "asc";
+                let isAscending = currentOrder === "asc";
+            
+                // Reset sorting icons before updating the clicked one
+                document.querySelectorAll("thead th i").forEach(i => i.className = "bi bi-caret-down-fill text-muted");
+            
+                // Toggle sorting order and update attribute
+                header.setAttribute("data-sort-order", isAscending ? "desc" : "asc");
+            
+                rows.sort((rowA, rowB) => {
+                    let cellA = rowA.cells[columnIndex]?.innerText.trim() || "";
+                    let cellB = rowB.cells[columnIndex]?.innerText.trim() || "";
+            
+                    // Numeric Sorting (Shift Hours, Floor, etc.)
+                    let numA = parseFloat(cellA);
+                    let numB = parseFloat(cellB);
+                    if (!isNaN(numA) && !isNaN(numB)) {
+                        return isAscending ? numA - numB : numB - numA;
+                    }
+            
+                    // Date Sorting (YYYY-MM-DD format)
+                    let dateA = Date.parse(cellA);
+                    let dateB = Date.parse(cellB);
+                    if (!isNaN(dateA) && !isNaN(dateB)) {
+                        return isAscending ? dateA - dateB : dateB - dateA;
+                    }
+            
+                    // Default: Alphabetic Sorting (Case Insensitive)
+                    return isAscending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+                });
+            
+                // Update the table
+                tbody.append(...rows);
+            
+                // Update icon to show sorting direction
+                if (icon) {
+                    icon.className = isAscending ? "bi bi-caret-up-fill text-muted" : "bi bi-caret-down-fill text-muted";
+                }
+            }
+            
+            
+            </script>
+            <!-- jsPDF for PDF generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+
+<!-- SheetJS for Excel export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.3/xlsx.full.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+
+
+
+{% endblock %}

@@ -1,0 +1,1020 @@
+{% extends base_template %}
+{% block content %}
+{% load static %}
+
+
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    .main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap; /* Ensures children wrap on smaller screens */    
+    overflow-x: hidden;
+    color: black;
+    }
+
+    .supplier {
+        width: 200px;
+        height: 100%; /* Adjust the width as needed */
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        margin:20px 10px 20px 15px;
+        flex-shrink: 0;
+        background-color: white;
+        border-radius: 8px;
+    }
+
+    .supplier ul {
+        list-style: none; /* Remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+    .supplier li {
+        border-bottom: 1px solid #ddd; /* Add a divider between items */
+        text-align: left; /* Align text to the left */
+    }
+
+    .supplier li:last-child {
+        border-bottom: none; /* Remove the bottom border from the last item */
+    }
+
+    .supplier li a {
+        display: block; /* Make the link fill the list item */
+        padding: 12px 15px; /* Add spacing inside each item */
+        text-decoration: none; /* Remove underline from links */
+        color: #333; /* Default text color */
+        font-size: 16px; /* Font size */
+    }
+
+    .supplier li.selected a {
+        color: #007bff; /* Blue text for the selected item */
+        font-weight: bold; /* Bold text for selected item */
+    }
+
+
+
+    .main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: auto;
+    border-radius: 8px;
+    }
+
+    .card-head{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .add-btn{
+        
+        align-items: center;
+        padding: 10px 15px;
+        font-size: 15px;
+        color: white;
+        background-color: #007bff; /* Blue color */
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .add-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    }
+
+
+    /* Close Button */
+    .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+
+
+/* Buttons in the table */
+.edit-btn,
+.delete-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #0056b3;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #a71d2a;
+}
+
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px; /* Ensures a minimum width for better readability */
+}
+
+.responsive-table th, .responsive-table td {
+    padding: 14px 8px;
+    text-align: left;
+    white-space: normal;
+    border-bottom: 1px solid rgb(223, 223, 223);
+    word-wrap: break-word;
+}
+
+.responsive-table th {
+    background-color: #f4f4f4;
+    border-bottom: 2px solid rgb(218, 218, 218);
+}
+
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+.search-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Ensures items are pushed apart */
+    width: 100%;
+}
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+.action-icons {
+    display: flex;
+    align-items: center;
+    gap: 30px; /* Space between icons */
+    margin-right: 15px;
+}
+.hidden-for-print {
+    display: none !important;
+}
+.icon-large {
+    font-size: 24px; /* Adjust size as needed */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.modal-dialog {
+    max-width: 100%; /* Adjust percentage as needed */
+    width: 1000px /* Set a fixed width if required */
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 0; /* Remove the default margin */
+    width: 100%;
+    max-width: 800px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.modal-title {
+    font-weight: bold ;
+    font-size: 20px;
+}
+    /* Close Button */
+
+    .modal-head{
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    }
+    .modal-body{
+        padding: 20px;
+    }
+    .form-label{
+        font-weight: bold;
+    }
+    /* Container for horizontal scrolling on smaller screens */
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    .page-numbers{
+        color: black;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }    
+    @media (max-width: 1314px) { /* Adjust the max-width value as needed */
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+
+    .action-icons {
+        display: flex;
+        align-items: center;
+        gap: 15px; /* Adjust space between icons */
+    }
+}
+@media (max-width: 768px) { /* Adjust the max-width value as needed */
+    .main-container {
+        flex-direction: column; /* Stack contents vertically on smaller screens */
+    }
+    .main-card {
+        width: 100%; /* Take full width */
+        margin: 0; /* Remove side margins */
+    }
+    .responsive-table th, .responsive-table td {
+        font-size: 14px; /* Reduce font size for smaller screens */
+        padding: 8px; 
+    }
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+
+    .action-icons {
+        display: flex;
+        align-items: center;
+        gap: 15px; /* Adjust space between icons */
+    }
+}
+@media (max-width: 568px) {
+    .supplier {
+        width: 90%; /* Take up most of the viewport width */
+        max-width: none; /* Remove hard cap on width */
+    }
+    .search-form {
+        flex-direction: column; /* Stack items */
+        align-items: stretch;
+        gap: 8px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        width: 100%; /* Full width for better alignment */
+        margin-right: 0; /* Remove right margin */
+    }
+
+    .action-icons {
+        justify-content: center;
+        gap: 12px; /* Reduce gap for smaller screens */
+    }
+}
+@media (max-width: 480px) {
+    .responsive-table th, .responsive-table td {
+        font-size: 12px; /* Further reduce font size */
+        padding: 6px;
+    }
+
+}
+
+
+</style>
+
+<div class="main-container">
+    
+        <div class="supplier">
+            <ul>
+                <li>
+                    <a href="{% url 'pharmacy_category' %}">Medicine Category</a>
+                </li>
+                <li class="selected">
+                    <a href="{% url 'pharmacy_supplier' %}">Supplier</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_dosage' %}">Medicine Dosage</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_interval' %}">Dose Interval</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_duration' %}">Dose Duration</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_unit' %}">Unit</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_company' %}">Company</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_group' %}">Medicine Group</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-card">
+            <div class="card-head">
+                <h5 >Supplier List</h5>
+                <button class="add-btn" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+                    <i class="fas fa-plus"></i> Add Supplier
+                </button>
+            </div>
+        
+            <!-- Add Supplier Modal -->
+            <div class="modal fade" id="addSupplierModal" tabindex="-1" aria-labelledby="addSupplierModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-head">
+                            <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                            <h5 class="modal-title" id="addSupplierModalLabel">Add Supplier</h5>
+                        </div>
+                        <div class="modal-body">
+                            <form id="addSupplierForm" method="POST" action="{% url 'pharmacy_supplier' %}">
+                                {% csrf_token %}
+                                <div id="inputContainer">                              
+                                    <div class="row input-group mb-3">
+                                      <div class="col-md-6">
+                                          <label for="supplier_name" class="form-label">Supplier Name <span style="color: red;">*</span></label>
+                                          <input type="text" class="form-control validation-input" id="supplier_name" name="supplier_name" placeholder="Supplier Name" required>
+                                          <div id="supplier_name_error" class="text-danger small"></div>
+                                      </div>
+                                      <div class="col-md-6">
+                                        <label for="supplier_contact" class="form-label">Supplier Contact <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control validation-input" id="supplier_contact" name="supplier_contact" placeholder="Supplier Contact" required>
+                                        <div id="supplier_contact_error" class="text-danger small"></div>
+                                      </div>
+                                      <div class="col-md-6">
+                                          <label for="person_name" class="form-label">Contact Person Name <span style="color: red;">*</span></label>
+                                          <input type="text" class="form-control" id="person_name" name="person_name" placeholder="Contact Person Name" required>                    
+                                      </div>
+                                      <div class="col-md-6">
+                                        <label for="person_phone" class="form-label">Contact Person Phone <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control validation-input" id="person_phone" name="person_phone" placeholder="Contact Person Phone" required>
+                                        <div id="person_phone_error" class="text-danger small"></div>
+                                      </div>
+                                      <div class="col-md-4">
+                                        <label for="licence" class="form-label">Drug License Number <span style="color: red;">*</span></label>
+                                        <input type="text" class="form-control validation-input" id="licence" name="licence" placeholder="eg: 27-ABCDE1" required>
+                                        <div id="licence_error" class="text-danger small"></div>
+                                      </div>
+                                      <div class="col-md-8">
+                                          <label for="address" class="form-label">Address <span style="color: red;">*</span></label>
+                                          <input type="text" class="form-control" id="address" name="address" placeholder="Address" required>                    
+                                      </div>
+                                    </div>
+                                </div>                            
+                                <div style="text-align: right; margin-top: 20px;">
+                                    <button type="submit" form="addSupplierForm" class="add-btn" style="padding: 10px 30px;">
+                                        <i class="bi bi-check-circle-fill"></i> Save
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-mid">
+                <form class="search-form" method="GET" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <!-- Search Input -->
+                    <input type="text" name="search" id="searchInput" class="form-control mt-2" placeholder="Search..." value="{{ srch }}">
+                    
+                    <!-- Action Icons -->
+                    <div class="action-icons">
+                        <a href="#" id="exportPdf" >
+                            <i class="fa fa-file-pdf icon-large"></i>
+                        </a>
+                        <a href="#" id="exportExcel" >
+                            <i class="fa fa-file-excel icon-large"></i>
+                        </a>
+                        <a href="#" id="printTable">
+                            <i class="fa fa-print icon-large"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+
+            <div class="table-container table-responsive">
+                <table class="responsive-table" >
+                    <thead>
+                        <tr>
+                            <th>Supplier Name
+                                <a href="?sort=supplier_name&order={% if sort_column == 'supplier_name' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                                class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                    <i class="bi {% if sort_column == 'supplier_name' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                                </a>
+
+                            </th>
+                            <th>Supplier Contact
+                              <a href="?sort=supplier_contact&order={% if sort_column == 'supplier_contact' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'supplier_contact' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th>Contact Person Name
+                              <a href="?sort=contact_person_name&order={% if sort_column == 'contact_person_name' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'contact_person_name' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th>Contact Person Phone
+                              <a href="?sort=contat_person_contact&order={% if sort_column == 'contat_person_contact' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'contat_person_contact' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th>Drug License Number
+                              <a href="?sort=drug_license_number&order={% if sort_column == 'drug_license_number' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'drug_license_number' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th>Address
+                              <a href="?sort=address&order={% if sort_column == 'address' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'address' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% if page_obj.object_list %}
+                      {% for i in page_obj.object_list %}
+                        <tr>
+                            <td>{{ i.supplier_name }}</td>
+                            <td>{{ i.supplier_contact }}</td>
+                            <td>{{ i.contact_person_name }}</td>
+                            <td>{{ i.contat_person_contact }}</td>
+                            <td>{{ i.drug_license_number }}</td>
+                            <td>{{ i.address }}</td>
+                            <td style="justify-content:right ;" >
+                                <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editSupplierModal" onclick="populateEditModal('{{ i.id }}', '{{ i.supplier_name }}', '{{ i.supplier_contact }}', '{{ i.contact_person_name }}', '{{ i.contat_person_contact }}', '{{ i.drug_license_number }}', '{{ i.address }}')"
+                                      style="border: none;background-color: white;">
+                                      <i class="fa fa-edit"></i>
+                                    </button>
+
+                                <!-- Edit Supplier Modal -->
+                                <div class="modal fade" id="editSupplierModal" tabindex="-1" aria-labelledby="editSupplierModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-head">
+                                                <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                                                <h5 class="modal-title" id="editSupplierModalLabel">Edit Supplier</h5>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="editSupplierForm" method="POST" action="{% url 'edit_pharmacy_supplier' %}">
+                                                    {% csrf_token %}
+                                                    <div id="inputContainer">
+                                                      <input type="hidden" id="editSupplierId" name="supplier_id">                                                        
+                                                        <div class="row input-group mb-3">
+                                                          <div class="col-md-6">
+                                                            <label for="editsupplier_name" class="form-label">Supplier Name <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editsupplier_name" name="supplier_name" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                          <div class="col-md-6">
+                                                            <label for="editsupplier_contact" class="form-label">Supplier Contact <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editsupplier_contact" name="supplier_contact" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                          <div class="col-md-6">
+                                                            <label for="editperson_name" class="form-label">Contact Person Name <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editperson_name" name="person_nam" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                          <div class="col-md-6">
+                                                            <label for="editperson_phone" class="form-label">Contact Person Phone <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editperson_phone" name="person_phone" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                          <div class="col-md-4">
+                                                            <label for="editlicence" class="form-label">Drug License Number <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editlicence" name="licence" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                          <div class="col-md-8">
+                                                            <label for="editaddress" class="form-label">Address <span style="color: red;">*</span></label>
+                                                            <input type="text" class="form-control" id="editaddress" name="address" required>
+                                                            <div class="error-message text-danger mt-1" style="display:none;"></div>
+                                                          </div>
+                                                        </div>
+                                                    </div>        
+                                                    <div style="text-align: right; margin-top: 20px;">
+                                                        <button type="submit" form="editSupplierForm" class="add-btn" style="padding: 10px 30px;">
+                                                            <i class="bi bi-check-circle-fill"></i> Save changes
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>                
+                                <a href="{% url 'delete_pharmacy_supplier' i.id %}" class="btn-delete" onclick="return confirm('Are you sure you want to delete this Supplier ?');" ><i class="fa-solid fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                            {% else %}
+                        <td colspan="2" style="text-align: center;">No data Available</td>
+                        {% endif %}
+                    </tbody>
+                </table> 
+            </div>
+            
+            <div class="pagination-controls">
+                <nav>
+                    <div class="pagination1">
+                        {% if page_obj.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+        
+                        <div class="page-number">
+                            <span style="margin: 0px 10px;">{{ page_obj.number }}</span>
+                        </div>
+        
+                        {% if page_obj.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>         
+        </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+  <!-- add Supplier -->  
+  <script>
+    $(document).ready(function () {
+        const validationRules = {
+            supplier_contact: {
+                pattern: /^\d{10}$/,
+                errorMsg: "Supplier Contact must be exactly 10 digits and contain only numbers."
+            },
+            person_phone: {
+                pattern: /^\d{10}$/,
+                errorMsg: "Contact Person Phone must be exactly 10 digits and contain only numbers."
+            },
+            licence: {
+                pattern: /^\d{2}-[A-Za-z0-9]{6}$/,
+                errorMsg: "Invalid Drug License Number format. Example: 27-ABCDE1"
+            }
+        };
+
+        $(".validation-input").on("input", function () {
+            const inputField = $(this);
+            const fieldId = inputField.attr("id");
+            const fieldValue = inputField.val().trim();
+            const errorDiv = $("#" + fieldId + "_error");
+
+            errorDiv.text(""); // Clear existing error messages
+
+            if (fieldValue.length > 0 && validationRules[fieldId]) {
+                const rule = validationRules[fieldId];
+                if (!rule.pattern.test(fieldValue)) {
+                    errorDiv.text(rule.errorMsg);
+                    inputField.addClass("is-invalid")
+                    return;
+                } else {
+                    inputField.removeClass("is-invalid");
+                }
+            }
+
+            // Check existence only for  and supplier_contact (not for person_phone)
+            if (fieldId === "supplier_contact" || fieldId === "licence") {
+                checkExistence(fieldId, fieldValue, errorDiv, inputField);
+            }
+        });
+
+        function checkExistence(fieldName, fieldValue, errorDiv, inputField) {
+            $.ajax({
+                url: "{% url 'check_supplier_exists' %}",
+                data: { field_name: fieldName, field_value: fieldValue },
+                dataType: "json",
+                success: function (response) {
+                    if (response.exists) {
+                        let errorMessage = "";
+                        switch (response.field) {
+                            case "supplier_contact":
+                                errorMessage = "This Supplier Contact already exists!";
+                                break;
+                            case "licence":
+                                errorMessage = "This Drug License Number already exists!";
+                                break;
+                        }
+                        errorDiv.text(errorMessage);
+                        inputField.addClass("is-invalid")
+                    } else {
+                        errorDiv.text("");  // Clear error message if value does not exist
+                        inputField.removeClass("is-invalid")
+                    }
+                },
+                error: function () {
+                    console.error("An error occurred while checking the existence of the field.");
+                }
+            });
+        }
+
+        // Prevent form submission if there are validation errors
+        $("#addSupplierForm").on("submit", function (e) {
+            let hasError = false;
+            $(".validation-input").each(function () {
+                if ($(this).hasClass("is-invalid")) {
+                    hasError = true;
+                }
+            });
+
+            if (hasError) {
+                e.preventDefault();
+                alert("Please correct the errors before submitting.");
+            }
+        });
+
+        // Reset modal on close
+        $('#addSupplierModal').on('hidden.bs.modal', function () {
+            location.reload(); // This will refresh the entire page
+        });
+    });
+  </script>
+  
+  <!-- edit Supplier -->
+  <script>
+      function populateEditModal(supplierId, supplierName, supplierContact, personName, personPhone, licenceNumber, address) {
+        document.getElementById("editSupplierId").value = supplierId;
+        document.getElementById("editsupplier_name").value = supplierName;
+        document.getElementById("editsupplier_contact").value = supplierContact;
+        document.getElementById("editperson_name").value = personName;
+        document.getElementById("editperson_phone").value = personPhone;
+        document.getElementById("editlicence").value = licenceNumber;
+        document.getElementById("editaddress").value = address;
+    
+        // Store original values in data attributes for comparison
+        document.getElementById("editsupplier_contact").setAttribute('data-original-value', supplierContact);
+        document.getElementById("editperson_phone").setAttribute('data-original-value', personPhone);
+        document.getElementById("editlicence").setAttribute('data-original-value', licenceNumber);
+    
+        clearValidationMessages();
+      }
+    
+      function clearValidationMessages() {
+        document.querySelectorAll('.error-message').forEach(el => el.style.display = 'none');
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      }
+    
+      document.querySelectorAll("#editsupplier_contact, #editperson_phone, #editlicence").forEach(function (inputField) {
+        inputField.addEventListener('input', function () {
+          validateFieldWithoutViewChange(inputField);
+        });
+      });
+    
+      function validateFieldWithoutViewChange(inputField) {
+        const fieldName = inputField.id.replace('edit', '').toLowerCase();  // Extract field name
+        const fieldValue = inputField.value.trim();
+        const originalValue = inputField.getAttribute('data-original-value');
+        const errorField = document.querySelector(`#${inputField.id} ~ .error-message`);
+    
+        if (fieldValue === originalValue) {
+          // If the value is the same as the original, skip validation
+          errorField.style.display = 'none';
+          inputField.classList.remove('is-invalid');
+          return;
+        }
+    
+        if (fieldName === "supplier_contact" || fieldName === "person_phone") {
+          if (!/^\d{10}$/.test(fieldValue)) {
+            errorField.textContent = "Phone number must be 10 digits.";
+            errorField.style.display = 'block';
+            inputField.classList.add('is-invalid');
+            return;
+          }
+        }
+    
+        if (fieldName === "licence") {
+          if (!/^\d{2}-[A-Za-z0-9]{6}$/.test(fieldValue)) {
+            errorField.textContent = "Invalid Drug License Number format. Example: 27-ABCDE1";
+            errorField.style.display = 'block';
+            inputField.classList.add('is-invalid');
+            return;
+          }
+        }
+    
+        // Perform the AJAX request
+        $.ajax({
+          url: "{% url 'check_supplier_exists' %}",
+          data: {
+            field_name: fieldName,
+            field_value: fieldValue
+          },
+          dataType: "json",
+          success: function (response) {
+            if (response.exists) {
+              errorField.textContent = `This ${fieldName.replace('_', ' ')} already exists!`;
+              errorField.style.display = 'block';
+              inputField.classList.add('is-invalid');
+            } else {
+              errorField.style.display = 'none';
+              inputField.classList.remove('is-invalid');
+            }
+          }
+        });
+      }
+    </script>
+  
+  <!-- count records -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const recordInfo = document.getElementById('recordInfo');
+      const tableBody = document.querySelector('table tbody');
+  
+      function updateRecordInfo() {
+        const totalRecords = tableBody.rows.length;
+        recordInfo.textContent = `Records: 1 to ${totalRecords} of ${totalRecords}`;
+      }
+  
+      // Update the record count after adding or removing rows dynamically
+      const addSupplierForm = document.getElementById('addSupplierForm');
+      addSupplierForm.addEventListener('submit', function (e) {
+        setTimeout(updateRecordInfo, 500); // Adjust timeout as per form submission
+      });
+  
+      // Call the function on page load
+      updateRecordInfo();
+    });
+  </script>
+  
+  
+  <!-- print table,pdf,excel -->
+  <script>
+    document.getElementById('exportExcel').addEventListener('click', function exportToExcel() {
+        const table = document.querySelector('table');
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+        const headers = ['Supplier Name', 'Supplier Contact', 'Contact Person Name', 'Contact Person Phone', 'Drug License Number', 'Address'];
+
+        const filteredRows = rows.map(row => {
+            const columns = row.querySelectorAll('td');
+            return [
+                columns[0]?.textContent.trim() || '',
+                columns[1]?.textContent.trim() || '',
+                columns[2]?.textContent.trim() || '',
+                columns[3]?.textContent.trim() || '',
+                columns[4]?.textContent.trim() || '',
+                columns[5]?.textContent.trim() || ''
+            ];
+        });
+
+        const data = [['Supplier List'], [], headers, ...filteredRows];
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(data);
+
+        ws['!cols'] = new Array(headers.length).fill({ wch: 30 });
+
+        XLSX.utils.book_append_sheet(wb, ws, "Supplier List");
+        XLSX.writeFile(wb, "Supplier_list.xlsx");
+    });
+
+    document.getElementById('exportPdf').addEventListener('click', function exportToPdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(16);
+        doc.text("Supplier List", doc.internal.pageSize.getWidth() / 2, 10, { align: 'center' });
+
+        const headers = [['Supplier Name', 'Supplier Contact', 'Contact Person Name', 'Contact Person Phone', 'Drug License Number', 'Address']];
+
+        const table = document.querySelector('table');
+        const tbody = table.querySelector('tbody');
+
+        const tableData = Array.from(tbody.querySelectorAll('tr')).map(row =>
+            Array.from(row.querySelectorAll('td')).slice(0, 6).map(td => td.textContent.trim())
+        );
+
+        doc.autoTable({
+            head: headers,
+            body: tableData,
+            startY: 25,
+            styles: {
+                fontSize: 10,
+                textColor: [0, 0, 0],
+                lineColor: [0, 0, 0],
+                lineWidth: 0.4,
+            },
+            columnStyles: {
+                0: { cellWidth: 30 },
+                1: { cellWidth: 30 },
+                2: { cellWidth: 30 },
+                3: { cellWidth: 30 },
+                4: { cellWidth: 30 },
+                5: { cellWidth: 40 },
+            },
+            margin: { left: 10, right: 10 },
+        });
+
+        doc.save("Supplier_list.pdf");
+    });
+  
+    document.getElementById('printTable').addEventListener('click', function () {
+        const table = document.querySelector('table');
+        const filteredTable = table.cloneNode(true);
+
+        // Remove unnecessary columns, keeping only the first two columns
+        const rows = filteredTable.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td, th');
+            if (cells.length > 6) {
+                for (let i = cells.length - 1; i >= 6; i--) {
+                    cells[i].remove();
+                }
+            }
+        });
+
+        // Create a hidden iframe for printing (Better for Mobile)
+        const printFrame = document.createElement('iframe');
+        printFrame.style.position = 'absolute';
+        printFrame.style.width = '0';
+        printFrame.style.height = '0';
+        printFrame.style.border = 'none';
+        document.body.appendChild(printFrame);
+
+        const doc = printFrame.contentWindow.document;
+        doc.open();
+        doc.write(`
+            <html>
+            <head>
+                <title>Print Table</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 10px; margin: 0; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { padding: 12px; border: 1px solid black; text-align: left; font-size: 18px; }
+                    h2 { text-align: center; margin-bottom: 20px; font-size: 22px; }
+                    @media print {
+                        body { margin: 0; }
+                        table { width: 100%; }
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>Supplier List</h2>
+                ${filteredTable.outerHTML}
+            </body>
+            </html>
+        `);
+        doc.close();
+
+        // Trigger print after ensuring content is loaded
+        printFrame.contentWindow.focus();
+        setTimeout(() => {
+            printFrame.contentWindow.print();
+            setTimeout(() => {
+                document.body.removeChild(printFrame);
+            }, 1000);
+        }, 500);
+    });
+
+
+  </script>
+  
+
+
+{% endblock %}

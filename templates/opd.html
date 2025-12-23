@@ -1,0 +1,1659 @@
+{% extends base_template %}
+
+{% block content %}
+{% load static %}
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<!-- Bootstrap JS (for modal functionality) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<style>
+    html, body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden; /* Prevent horizontal scrolling */
+    width: 100%; /* Ensure body fits within the viewport */
+}
+    /* Container and Header Styles */
+    .container {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgb(234, 231, 231);
+    padding: 10px;
+    box-sizing: border-box;
+    background-color: white;
+    border-radius: 5px;
+    overflow-x: hidden;
+    max-width: 100%;
+}
+/* Custom styling for wider modal */
+.modal-xl-custom {
+        max-width: 70%; /* Adjust width as needed */
+    }
+
+    /* Center align hospital logo */
+    .hospital-logo {
+        display: block;
+        margin: 0 auto;
+        max-height: 120px;
+        width: auto;
+    }
+
+    /* Proper spacing between sections */
+    .section {
+        margin-bottom: 15px;
+    }
+    #sortIcon{
+    color: #a5a5a5;
+}
+
+            /* Close Button */
+.close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+       
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    } 
+
+/* Error Modal Styles (Above Login Form) */
+.error-modal {
+  position: absolute;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  width: 100%;
+  max-width: 400px;
+  padding: 10px;
+}
+
+.error-modal-content.card {
+  background-color: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  text-align: center;
+}
+
+/* Signup Modal Card Style */
+.modal-content.card {
+  background-color: #fff;
+  margin: 10% auto;
+  padding: 20px;
+  border-radius: 8px;
+  width: 40%;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+/* Close Button for Modals */
+.btn-close-messages {
+  background-color: #178066;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  margin-top: 20px;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.btn-close-messages:hover {
+  background-color: #145f52;
+}
+
+.header h4 a {
+        text-decoration: none;
+        color: black;
+        padding: 5px 10px;
+        
+    }
+
+    .header h5 a.active {
+        font-weight: bold;
+        color: #007bff; /* Highlight active link */
+        text-decoration: none;
+    }
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: white;
+    border-bottom: 1px solid #ddd;
+}
+.header h1 {
+    margin: 0;
+    font-size: 1.5em;
+    color: #333;
+}
+.header .buttons {
+    display: flex;
+    gap: 7px;
+}
+.header .buttons button {
+    padding: 5px 10px;
+    font-size: 0.8em;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+}
+
+.close-btn {
+    background-color: transparent;
+    border: none;
+    font-size: 1.5em;
+    cursor: pointer;
+}
+
+.pagination1 {
+    display: flex;
+    justify-content: right; /* Center pagination */
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 6px;
+    background-color: #f8f9fa;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s ease-in-out;
+    cursor: pointer;
+}
+
+.page-item1 a {
+    text-decoration: none;
+    color: #4d4d4d;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.page-item1 i {
+    font-size: 18px;
+    transition: color 0.3s ease-in-out;
+}
+
+/* Hover Effects */
+
+
+.page-item1 a:hover {
+    outline: none;
+}
+
+/* Disabled State */
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+ 
+}
+
+/* Page Number Styling */
+.page-number {
+    font-size: 18px;
+    
+    color: #333;
+    padding: 6px 12px;
+    background-color: #848484;
+    color: white;
+    border-radius: 6px;
+}
+
+
+/* Save Button */
+.save-btn {
+background-color: #007bff;
+color: white;
+border: none;
+border-radius: 5px;
+padding: 10px 15px;
+cursor: pointer;
+align-self: flex-end; /* Ensures alignment for flex containers */
+margin-left: auto; /* Pushes the button to the right */
+}
+.save-btn:hover {
+    background-color: #0056b3;
+}
+
+/* Ensure table is scrollable on small screens */
+.table-responsive {
+        overflow-x: auto;
+        width: 100%;
+    }
+
+@media (max-width: 680px) {
+    .header {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+    .header .buttons {
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+    .header .buttons {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+    }
+    .header .buttons button {
+        width: auto;
+        max-width: 150px;
+    }
+    .search-row {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+    }
+.search-row input[type="text"] {
+            width: 100%;
+        }
+}
+
+.search-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin: 15px 0;
+padding: 10px;
+background-color: #f5f5f5;
+border-radius: 8px;
+}
+
+/* Style the search input fields */
+.search-row input[type="text"] {
+width: 70%;
+padding: 8px;
+border-radius: 5px;
+border: 1px solid #ccc;
+font-size: 14px;
+margin-right: 10px;
+}
+.search-row input[type="text"]:focus {
+border: 5px solid #b2c6f9d7; /* Blue border on focus */
+outline: none; /* Removes default outline */
+}
+
+/* Style the search buttons (PDF, Word, Excel) */
+.search-row .file-icons {
+display: flex;
+justify-content: flex-end;
+
+}
+.download-icons i {
+font-size: 25px; 
+width: 40px;     
+height: 40px;  
+display: inline-block;
+text-align: center;    
+line-height: 50px;  
+color: black;   
+}
+
+.search-row .file-icons i {
+font-size: 20px;
+margin-left: 15px;
+cursor: pointer;
+color: #555;
+}
+
+/* Add hover effect for the file icons */
+.search-row .file-icons i:hover {
+color: #b4b9bd;
+}
+
+/* Optional: Add some spacing and padding around the search row */
+.search-row {
+
+margin-top: 20px;
+padding: 10px;
+margin-bottom: 30px;
+background-color: #f8f9fa;
+border-radius: 5px;
+box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+
+
+.action-icon {
+    cursor: pointer;
+    margin: 0 5px;
+}
+
+
+  /* Table Styling */
+  #opdTable {
+    width: 100% ;
+    border-collapse: collapse;
+    font-size: 14px;
+    
+}
+
+
+#opdTable th, #opdTable td {
+    padding: 10px;
+    text-align: left;
+    white-space: nowrap;
+    
+    border-bottom: 1px solid rgb(223, 223, 223);
+}
+
+
+#opdTable th {
+    background-color: #f4f4f4;
+    color: black;
+    border-bottom: 2px solid rgb(218, 218, 218);
+}
+
+
+/* Smaller font sizes and padding for medium screens */
+@media (max-width: 768px) {
+    #opdTable th, #opdTable td {
+        font-size: 12px;
+        padding: 8px;
+        white-space: nowrap;
+    }
+
+    #opdTable {
+        width: 100%;
+    }
+    
+}
+
+/* Even smaller font sizes for very small screens */
+@media (max-width: 480px) {
+    #opdTable th, #opdTable td {
+        font-size: 10px;
+        padding: 6px;
+        white-space: nowrap;
+    }
+    .action-icon {
+            font-size: 14px;
+        }
+    
+}
+
+</style>
+
+
+<div class="container" id="opd-container">
+    <div class="header">
+        <h5>
+            <a href="{% url 'opd' %}"  class="active">OPD View</a> | 
+            <a href="#">Patient View</a>
+        </h5>
+        <div class="buttons">
+            <button class="add-visitor" >
+                <a href="{% url 'opd_addpatient' %}"><i class="fas fa-plus"></i> Add Patient</a>
+            </button>
+        </div>
+    </div>
+    <div class="search-row">
+        <input type="text" id="source-search" placeholder="Search by OPD No or patient name" >
+        <div class="dropdown">
+            <form method="get" id="perPageForm">
+                <select id="perPageSelect" name="per_page" onchange="this.form.submit()">
+                    <option value="5" {% if per_page == 5 %}selected{% endif %}>5</option>
+                    <option value="50" {% if per_page == 50 %}selected{% endif %}>50</option>
+                    <option value="100" {% if per_page == 100 %}selected{% endif %}>100</option>
+                    <option value="all" {% if per_page == opd.paginator.count %}selected{% endif %}>All</option>
+                </select>
+            </form>
+        </div>
+        <div class="download-icons">
+            <div class="download-icons">
+                <a href="#" ><i class="fa fa-file-pdf icon-large"></i></a>
+                <a href="#" ><i class="fa fa-file-excel icon-large"></i></a>
+                <a href="#" ><i class="fa fa-print icon-large"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    <div id="opdMessage"></div>
+    
+    <div class="table-responsive">
+        <table id="opdTable">
+            <thead>
+                <tr>
+                    <th>
+                      OPD No
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <th>
+                        Patient Name
+                        <i id=sortIcon class="fa fa-caret-down"></i>
+                    </th>
+                    <th>
+                      Case ID
+                      <i id=sortIcon  class="fa fa-caret-down" ></i>
+                    </th>
+                    <th>
+                      Appointment Date
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <th>
+                      Consultant
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <th>
+                      References
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <th>
+                      Symptoms
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <!-- <th>
+                      Is Atentatal
+                      <i  class="fa fa-caret-down" ></i>
+                    </th> -->
+                    <th>
+                      Previous Medical <br> issues
+                      <i id=sortIcon class="fa fa-caret-down" ></i>
+                    </th>
+                    <th style="padding-left: 25px;">Action</th>
+                  </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for i in opd %}
+                <tr>
+                    <td>OPDN0{{i.id}}</td>
+                    <td>{{i.patient.name}}</td>
+                    <td>0{{i.id}}</td>
+                    <td>{{i.appointment_date}}</td>
+                    <td>{{i.consultant_doctor.first_name}} {{i.consultant_doctor.last_name}}</td>
+                    <td>{{i.reference}}</td>
+                    <td>{{i.symptom_title.sym_head}}</td>
+                    <!-- <td>Yes</td> -->
+                    <td>{{i.previous_medical_issues}}</td>
+                    <td>
+                        <i class="fa fa-print icon-large" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Print"
+                        onclick="printOPDDetails(
+                            'OPDN0{{ i.id }}', 
+                            '{{ i.appointment_no }}',
+                            '{{ i.checkup_id }}',
+                            '{{ i.appointment_date }}', 
+                            '{{ i.patient.name }}', 
+                            '{{ i.patient.age }}',
+                            '{{ i.patient.gender }}',
+                            '{{ i.patient.blood_group }}',
+                            '{{ i.allergies }}',
+                            '{{ i.patient.address }}',
+                            '{{ i.consultant_doctor.first_name }} {{ i.consultant_doctor.last_name }}', 
+                            '{{ i.previous_medical_issues }}',
+                            '{{ i.applied_charge }}',
+                            '{{ i.tax }}',
+                            '{{ i.discount }}',
+                            '{{ i.amount }}',
+                            '{{ i.paid_amount }}',
+                            '{{ i.amount|floatformat:2 }}' - '{{ i.paid_amount|floatformat:2 }}'
+                        )">
+                    </i>
+
+                        <a href="{% url 'opd_add_prescription' i.id  %}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Add Prescription">
+                            <i class="fa fa-prescription action-icon"></i>
+                        </a>
+                        <i class="fa fa-file-medical action-icon" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Manual Prescription"
+                                onclick="openPrescriptionModal(
+                                    'OPDN0{{ i.id }}',
+                                    '{{ i.patient.name }}', 
+                                    '{{ i.patient.age }}', 
+                                    '{{ i.patient.gender }}', 
+                                    '{{ i.consultant_doctor.first_name }} {{ i.consultant_doctor.last_name }}', 
+                                    '{{ i.patient.address }}', 
+                                    '{{ i.patient.blood_group }}', 
+                                    '{{ i.allergies }}',
+                                    '{{i.appointment_date}}',
+                                    '{{i.case_details}}',)">
+                        </i>
+
+                        <i class="fas fa-bars action-icon" style="color: #555;" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Show" 
+                            onclick="showVisitDetails(
+                                'OPDN0{{ i.id }}', 
+                                '0{{ i.id }}', 
+                                '{{ i.old_patient }}', 
+                                '{{ i.patient.gender }}', 
+                                '{{ i.patient.phone_number }}', 
+                                '{{ i.patient.address }}', 
+                                '{{ i.patient.blood_group }}', 
+                                '{{ i.appointment_date }}', 
+                                '{{ i.casualty}}',  
+                                '{{ i.note }}', 
+                                '{{ i.id }}', 
+                                '{{ i.patient.name}}', 
+                                '{{ i.patient.guardian_name }}', 
+                                '{{ i.patient.marital_status}}',
+                                '{{ i.patient.email}}',   
+                                '{{ i.patient.age }}', 
+                                '{{ i.allergies }}', 
+                                '{{ i.case_details }}', 
+                                '{{ i.reference }}', 
+                                '{{ i.consultant_doctor.first_name }} {{ i.consultant_doctor.last_name }}', 
+                                '{{ i.symptom_title.sym_head}}', 
+                                '{{ i.previous_medical_issues}}'
+                            )">
+                            </i>
+                    <a href="{% url 'opd_to_ipd' i.id %}"><i class="fas fa-sign-out-alt action-icon" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Move to IPD"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <nav aria-label="Page navigation">
+        <div class="pagination1">
+            <!-- <span class="current">
+                Page {{ opd.number }} of {{ opd.paginator.num_pages }}
+            </span> -->
+            {% if opd.has_previous %}
+            <div class="page-item1">
+                <a class="page-link" href="?page={{ opd.previous_page_number }}">
+                    <i class="bi bi-caret-left-fill"></i>
+                </a>
+            </div>
+            {% else %}
+            <div class="page-item1 disabled">
+                <a class="page-link"><i class="bi bi-caret-left-fill"></i></a>
+            </div>
+            {% endif %}
+    
+            <div class="page-number">
+                {{ opd.number }}
+            </div>
+    
+            {% if opd.has_next %}
+            <div class="page-item1">
+                <a class="page-link" href="?page={{ opd.next_page_number }}">
+                    <i class="bi bi-caret-right-fill"></i>
+                </a>
+            </div>
+            {% else %}
+            <div class="page-item1 disabled">
+                <a class="page-link"><i class="bi bi-caret-right-fill"></i></a>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+    
+</div>
+
+
+{% if messages %}
+<div id="loginErrorModal" class="error-modal">
+  <div class="error-modal-content card">
+    <div class="error-messages">
+      {% for message in messages %}
+      <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+    <button class="btn-close-messages" onclick="closeLoginErrorModal()">Close</button>
+  </div>
+</div>
+{% endif %}
+
+<!-- Prescription Modal -->
+<div class="modal fade" id="prescriptionModal" tabindex="-1" aria-labelledby="prescriptionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <!-- Header with Print Icon & Close Button -->
+            <div class="modal-header text-white" style="background-color: #007bff;">
+                <h5 class="modal-title" id="prescriptionModalLabel">Prescription</h5>
+                <div class="d-flex align-items-center">
+                    <i class="fa fa-print me-3" style="cursor: pointer; color: white; font-size: 18px;" onclick="printPrescription()" title="Print"></i>
+                    <button type="button" class="btn close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+                </div>
+            </div>
+
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <!-- Hospital Logo Section -->
+                    <div class="position-relative text-center mb-3">
+                        {% if prescription.header_image %}
+                            <img src="{{ prescription.header_image.url }}" alt="Hospital Logo" class="img-fluid" style="max-height: 120px; width: 100%;">
+                            <div id="image-label" style="position: absolute; bottom: 0; left: 0; width: 100%; background-color: rgba(0, 0, 0, 0.9); color: white; font-size: 14px; padding: 5px 0; text-align: center;">
+                                OPD Prescription
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No hospital logo available</p>
+                        {% endif %}
+                    </div>
+                    <hr>
+
+                    <!-- OPD & Date -->
+                    <div class="row">
+                        <div class="col-6"><p><strong>OPD No:</strong> <span id="modalOPDNo"></span></p></div>
+                        <div class="col-6 text-end"><p><strong>Date:</strong> <span id="modalDate"></span></p></div>
+                    </div>
+
+                    <!-- Patient Details in Three Columns -->
+                    <div class="row">
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Patient Name:</strong> <span id="modalPatientName"></span></p>
+                            <p><strong>Consultant Doctor:</strong> <span id="modalDoctor"></span></p>
+                            <p><strong>Known Allergies:</strong> <span id="modalAllergies"></span></p>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Age:</strong> <span id="modalAge"></span></p>
+                            <p><strong>Address:</strong> <span id="modalAddress"></span></p>
+                            <p><strong>Pathology:</strong> <span id="pathology"></span></p>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Gender:</strong> <span id="modalGender"></span></p>
+                            <p><strong>Blood Group:</strong> <span id="modalBloodGroup"></span></p>
+                            <p><strong>Radiology:</strong> <span id="radiology"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Finding Details -->
+                    <div class="row">
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Finding Category:</strong> <span id="findingCategory"></span></p>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Finding List:</strong> <span id="findingList"></span></p>
+                        </div>
+                        <div class="col-md-4 col-sm-12">
+                            <p><strong>Description:</strong> <span id="findingDescription"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Prescribed Medicines Table -->
+                    
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="medicinesTable" style="display: none;">
+
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Medicine</th>
+                                    <th>Dose</th>
+                                    <th>Interval</th>
+                                    <th>Duration</th>
+                                    <th>Instructions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicinesList">
+                                <tr>
+                                    <td colspan="5" class="text-center">No medicines prescribed.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <p class="text-muted text-center mt-3"><em>This invoice is printed electronically, so no signature is required.</em></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Show  Details Modal -->
+<div class="modal fade" id="visitDetailsModal" tabindex="-1" aria-labelledby="visitDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content">
+            <!-- Header -->
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="visitDetailsModalLabel">Visit Details</h5>
+                <div class="d-flex align-items-center">
+                    <a id="editPatientLink" href="#"><i class="fas fa-edit action-icon me-3" style="color: skyblue; cursor: pointer;" title="Edit"></i></a>
+                    <i class="fa-solid fa-trash-can action-icon me-3" style="color: red; cursor: pointer;" title="Delete" id="deleteOPDPatient" data-id=""></i>
+                    <button type="button" class="btn close" data-bs-dismiss="modal" aria-label="Close">&times;</button>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body">
+                <div class="container-fluid">
+                    <div class="row">
+                        <!-- Left Column -->
+                        <div class="col-md-6 col-sm-12">
+                            <p><strong>OPD Checkup ID:</strong> <span id="modalOPDCheckupID"></span></p>
+                            <p><strong>Case ID:</strong> <span id="modalCaseID"></span></p>
+                            <p><strong>Old Patient:</strong> <span id="modalOldPatient"></span></p>
+                            <p><strong>Gender:</strong> <span id="modalgender"></span></p>
+                            <p><strong>Email:</strong> <span id="modalEmail"></span></p>
+                            <p><strong>Address:</strong> <span id="modaladdress"></span></p>
+                            <p><strong>Blood Group:</strong> <span id="modalbloodGroup"></span></p>
+                            <p><strong>Appointment Date:</strong> <span id="modalAppointmentDate"></span></p>
+                            <p><strong>Casualty:</strong> <span id="modalCasualty"></span></p>
+                            <p><strong>Note:</strong> <span id="modalNote"></span></p>
+                        </div>
+
+                        <!-- Right Column -->
+                        <div class="col-md-6 col-sm-12">
+                            <p><strong>OPD ID:</strong> <span id="modalOPDID"></span></p>
+                            <p><strong>Patient Name:</strong> <span id="modalpatientName"></span></p>
+                            <p><strong>Guardian Name:</strong> <span id="modalGuardianName"></span></p>
+                            <p><strong>Marital Status:</strong> <span id="modalMaritalStatus"></span></p>
+                            <p><strong>Phone:</strong> <span id="modalphone"></span></p>
+                            <p><strong>Age:</strong> <span id="modalage"></span></p>
+                            <p><strong>Known Allergies:</strong> <span id="modalallergies"></span></p>
+                            <p><strong>Case:</strong> <span id="modalCase"></span></p>
+                            <p><strong>Reference:</strong> <span id="modalReference"></span></p>
+                            <p><strong>Consultant Doctor:</strong> <span id="modaldoctor"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Symptoms -->
+                    <div class="row">
+                        <div class="col-12">
+                            <p><strong>Symptoms:</strong> <span id="modalSymptoms"></span></p>
+                            <p><strong>Previous Medical Issue:</strong> <span id="modalPrevMedicalIssue"></span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <!-- <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div> -->
+        </div>
+    </div>
+</div>
+
+
+
+<!-- show details -->
+<script>
+    function showVisitDetails(
+    opdCheckupID, caseID, oldPatient, gender, phone, address, bloodGroup, appointmentDate, casualty, 
+     note, opdID, patientName, guardianName, maritalStatus,email, age, allergies, 
+    caseDetails, reference, consultantDoctor, symptoms, prevMedicalIssue
+) {
+    document.getElementById("modalOPDCheckupID").innerText = opdCheckupID || "N/A";
+    document.getElementById("modalCaseID").innerText = caseID || "N/A";
+    document.getElementById("modalOldPatient").innerText = oldPatient || "N/A";
+    document.getElementById("modalgender").innerText = gender || "N/A";
+    document.getElementById("modalphone").innerText = phone || "N/A";
+    document.getElementById("modaladdress").innerText = address || "N/A";
+    document.getElementById("modalbloodGroup").innerText = bloodGroup || "N/A";
+    document.getElementById("modalAppointmentDate").innerText = appointmentDate || "N/A";
+    document.getElementById("modalCasualty").innerText = casualty || "N/A";
+    document.getElementById("modalNote").innerText = note || "N/A";
+    
+    document.getElementById("modalOPDID").innerText = opdID || "N/A";
+    document.getElementById("modalpatientName").innerText = patientName || "N/A";
+    document.getElementById("modalGuardianName").innerText = guardianName || "N/A";
+    document.getElementById("modalMaritalStatus").innerText = maritalStatus || "N/A";
+    document.getElementById("modalEmail").innerText = email || "N/A";
+    document.getElementById("modalage").innerText = age || "N/A";
+    document.getElementById("modalallergies").innerText = allergies || "N/A";
+    document.getElementById("modalCase").innerText = caseDetails || "N/A";
+    document.getElementById("modalReference").innerText = reference || "N/A";
+    document.getElementById("modaldoctor").innerText = consultantDoctor || "N/A";
+    
+    document.getElementById("modalSymptoms").innerText = symptoms || "N/A";
+    document.getElementById("modalPrevMedicalIssue").innerText = prevMedicalIssue || "N/A";
+
+     // Ensure caseID is a string and properly encoded
+
+    if (opdID) {
+        editPatientLink.href = `/opd_patient_edit/${encodeURIComponent(opdID)}/`;
+    } else {
+        editPatientLink.href = "#";
+    }
+
+    // Show the modal
+    var modal = new bootstrap.Modal(document.getElementById('visitDetailsModal'));
+    modal.show();
+}
+</script>
+
+<!-- delete section -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Get the delete button
+        const deleteButton = document.getElementById("deleteOPDPatient");
+    
+        // Set the OPD ID dynamically when modal opens
+        document.getElementById("visitDetailsModal").addEventListener("show.bs.modal", function(event) {
+            let opdID = document.getElementById("modalOPDID").textContent.trim(); // Get OPD ID
+            deleteButton.setAttribute("data-id", opdID); // Store ID in delete button
+        });
+    
+        // Add event listener to delete button
+        deleteButton.addEventListener("click", function() {
+            let opdID = this.getAttribute("data-id"); // Get OPD ID from button
+    
+            if (!opdID) {
+                alert("No OPD ID found! Unable to delete.");
+                return;
+            }
+    
+            // Confirm deletion
+            if (!confirm("Are you sure you want to delete this OPD patient record?")) {
+                return;
+            }
+    
+            // Send AJAX request to delete
+            fetch(`/delete_opd_patient/${opdID}/`, {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": getCSRFToken(), // Ensure CSRF protection
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("OPD Patient record deleted successfully!");
+                    location.reload(); // Reload page after deletion
+                } else {
+                    alert("Error deleting OPD record: " + data.error);
+                }
+            })
+            .catch(error => console.error("Error:", error));
+        });
+    
+        // Function to get CSRF token from cookies
+        function getCSRFToken() {
+            let cookieValue = null;
+            let cookies = document.cookie.split("; ");
+            for (let cookie of cookies) {
+                let [name, value] = cookie.split("=");
+                if (name === "csrftoken") {
+                    cookieValue = value;
+                    break;
+                }
+            }
+            return cookieValue;
+        }
+    });
+    </script>
+    
+
+<!-- mannual prescription -->
+<script>
+    function openPrescriptionModal(opdNo, patientName, age, gender, doctor, address, bloodGroup, allergies, appointmentDate, caseDetails) {
+    // Assign values to modal fields
+    document.getElementById('modalOPDNo').textContent = opdNo;
+    document.getElementById('modalDate').textContent = appointmentDate;
+    document.getElementById('modalPatientName').textContent = patientName;
+    document.getElementById('modalAge').textContent = age;
+    document.getElementById('modalGender').textContent = gender;
+    document.getElementById('modalDoctor').textContent = doctor;
+    document.getElementById('modalBloodGroup').textContent = bloodGroup;
+    document.getElementById('modalAllergies').textContent = allergies || "N/A";
+    document.getElementById('modalAddress').textContent = address;
+
+     // Reset fields to prevent old data from showing
+    document.getElementById('findingCategory').textContent = "";
+    document.getElementById('findingList').textContent = "";
+    document.getElementById('findingDescription').textContent = "";
+    document.getElementById('pathology').textContent = "";
+    document.getElementById('radiology').textContent = "";
+
+    // Hide unnecessary sections initially
+    document.getElementById('findingCategory').parentElement.style.display = "none";
+    document.getElementById('findingList').parentElement.style.display = "none";
+    document.getElementById('findingDescription').parentElement.style.display = "none";
+    document.getElementById('pathology').parentElement.style.display = "none";
+    document.getElementById('radiology').parentElement.style.display = "none";
+
+    // Get medicines table container
+    let medicinesContainer = document.getElementById("medicinesList");
+    let medicinesTable = document.getElementById("medicinesTable"); // The entire table
+
+    // Hide the medicines table by default
+    medicinesTable.style.display = "none";
+    medicinesContainer.innerHTML = "";
+
+    var modal = new bootstrap.Modal(document.getElementById('prescriptionModal'));
+
+    // If no case details, open modal without fetching prescription
+    if (!caseDetails || isNaN(caseDetails)) {
+        console.warn("Invalid caseDetails:", caseDetails);
+        modal.show();
+        return;
+    }
+
+    // Fetch prescription details if available
+    fetch(`/get_prescription_details/${parseInt(caseDetails)}/`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP Error ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (!data || data.status !== "success") {
+                throw new Error("Invalid API response");
+            }
+
+            let prescription = data.data;
+
+            // Show sections only if data exists
+            if (prescription.finding_category) {
+                document.getElementById('findingCategory').textContent = prescription.finding_category;
+                document.getElementById('findingCategory').parentElement.style.display = "block";
+            }
+            if (prescription.finding_list) {
+                document.getElementById('findingList').textContent = prescription.finding_list;
+                document.getElementById('findingList').parentElement.style.display = "block";
+            }
+            if (prescription.finding_description) {
+                document.getElementById('findingDescription').textContent = prescription.finding_description;
+                document.getElementById('findingDescription').parentElement.style.display = "block";
+            }
+            if (prescription.pathology) {
+                document.getElementById('pathology').textContent = prescription.pathology;
+                document.getElementById('pathology').parentElement.style.display = "block";
+            }
+            if (prescription.radiology) {
+                document.getElementById('radiology').textContent = prescription.radiology;
+                document.getElementById('radiology').parentElement.style.display = "block";
+            }
+
+            let medicinesHTML = "";
+            if (Array.isArray(prescription.medicines) && prescription.medicines.length > 0) {
+                medicinesHTML = prescription.medicines.map(med => `
+                    <tr>
+                        <td>${med.medicine || "N/A"}</td>
+                        <td>${med.dose || "N/A"}</td>
+                        <td>${med.interval || "N/A"}</td>
+                        <td>${med.duration || "N/A"}</td>
+                        <td>${med.instruction || "N/A"}</td>
+                    </tr>
+                `).join("");
+
+                medicinesContainer.innerHTML = medicinesHTML;
+                medicinesTable.style.display = "table"; // Show table if medicines exist
+            }
+        })
+        .catch(error => {
+            console.error("Error fetching prescription details:", error);
+        })
+        .finally(() => {
+            modal.show();
+        });
+}
+
+
+function printPrescription() {
+    var opdNo = document.getElementById("modalOPDNo").innerText;
+    var appointmentDate = document.getElementById("modalDate").innerText;
+    var patientName = document.getElementById("modalPatientName").innerText;
+    var age = document.getElementById("modalAge").innerText;
+    var gender = document.getElementById("modalGender").innerText;
+    var doctor = document.getElementById("modalDoctor").innerText;
+    var address = document.getElementById("modalAddress").innerText;
+    var bloodGroup = document.getElementById("modalBloodGroup").innerText;
+    var allergies = document.getElementById("modalAllergies").innerText.trim();
+
+    var findingCategory = document.getElementById("findingCategory").innerText.trim();
+    var findingList = document.getElementById("findingList").innerText.trim();
+    var findingDescription = document.getElementById("findingDescription").innerText.trim();
+    var pathology = document.getElementById("pathology").innerText.trim();
+    var radiology = document.getElementById("radiology").innerText.trim();
+
+    var logoImg = document.querySelector("img.img-fluid");
+    var logoSrc = logoImg ? logoImg.src : "";
+
+    var medicinesTable = document.getElementById("medicinesList");
+    var medicinesHTML = medicinesTable.innerHTML.trim();
+
+    var findingsSection = (findingCategory || findingList || findingDescription) ? `
+        <div class="row">
+            ${findingCategory ? `<div class="col"><p><strong>Finding Category:</strong> ${findingCategory}</p></div>` : ''}
+            ${findingList ? `<div class="col"><p><strong>Finding List:</strong> ${findingList}</p></div>` : ''}
+            ${findingDescription ? `<div class="col"><p><strong>Description:</strong> ${findingDescription}</p></div>` : ''}
+        </div>
+    ` : '';
+
+    var pathologySection = pathology ? `<p><strong>Pathology:</strong> ${pathology}</p>` : '';
+    var radiologySection = radiology ? `<p><strong>Radiology:</strong> ${radiology}</p>` : '';
+
+    var medicinesSection = medicinesHTML ? `
+        <h5>Prescribed Medicines</h5>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Medicine</th>
+                    <th>Dose</th>
+                    <th>Interval</th>
+                    <th>Duration</th>
+                    <th>Instructions</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${medicinesHTML}
+            </tbody>
+        </table>
+    ` : '';
+
+    var printContent = `
+    <html>
+    <head>
+        <title>Print Prescription</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+        <style>
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            .text-center { text-align: center; }
+            .bold { font-weight: bold; }
+            .container { max-width: 900px; margin: auto; }
+            .header { background-color: #007bff; color: white; padding: 10px; text-align: center; font-size: 20px; font-weight: bold; }
+            .section { margin-bottom: 15px; }
+            hr { border-top: 1px solid #000; }
+
+            .logo-container {position:relative; text-align: center; margin-bottom: 10px; }
+            .hospital-logo { width: 100%; max-height: 160px; }
+
+           @media print {
+                @page {
+                    size: A4;
+                    margin: 15mm;
+                }
+                body {
+                    margin: 0;
+                    padding: 0;
+                    background: white !important;
+                }
+                .image-label {
+                    position: absolute;
+                    top: 85%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background-color: rgba(0, 0, 0, 0.85);
+                    color: white;
+                    -webkit-print-color-adjust: exact;
+                    print-color-adjust: exact;
+                    padding: 4px 10px;
+                    font-weight: bold;
+                    font-size: 16px;
+                    text-align: center;
+                    width: 100%;
+                }
+                table {
+                    page-break-inside: auto;
+                }
+                tr {
+                    page-break-inside: avoid;
+                    page-break-after: auto;
+                }
+            }
+
+            .row { display: flex; justify-content: space-between; }
+            .col { width: 32%; }
+            .footer-text { text-align: center; font-style: italic; margin-top: 20px; color: #777; }
+            
+            .table-bordered { border: 1px solid black; border-collapse: collapse; width: 100%; }
+            .table-bordered th, .table-bordered td { border: 1px solid black; padding: 8px; text-align: left; }
+            .table-bordered th { background-color: #f8f9fa; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="logo-container">
+                ${logoSrc ? `<img src="${logoSrc}" alt="Hospital Logo" class="hospital-logo">` : `<p class="text-muted">No hospital logo available</p>`}
+                <div class="image-label">OPD Prescription</div>
+            </div>
+            <hr>
+            <div class="d-flex justify-content-between section">
+                <p><strong>OPD No:</strong> ${opdNo}</p>
+                <p><strong>Appointment Date:</strong> ${appointmentDate}</p>
+            </div>
+            <div class="row">
+                <div class="col section">
+                    <p><strong>Patient Name:</strong> ${patientName}</p>
+                    <p><strong>Consultant Doctor:</strong> ${doctor}</p>
+                    <p><strong>Known Allergies:</strong> ${allergies || "N/A"}</p>
+                </div>
+                <div class="col section">
+                    <p><strong>Age:</strong> ${age}</p>
+                    <p><strong>Address:</strong> ${address}</p>
+                    ${pathologySection}
+                </div>
+                <div class="col section">
+                    <p><strong>Gender:</strong> ${gender}</p>
+                    <p><strong>Blood Group:</strong> ${bloodGroup}</p>
+                    ${radiologySection}
+                </div>
+            </div>
+            ${findingsSection}
+            ${medicinesSection}
+            <p class="footer-text">This prescription is printed electronically, so no signature is required.</p>
+        </div>
+    </body>
+    </html>`;
+
+    // Open a new window for printing (Fixes Mobile Issues)
+    let printWindow = window.open("", "_blank");
+    let doc = printWindow.document;
+
+    doc.open();
+    doc.write(printContent);
+    doc.close();
+
+    // **🚀 Ensure content fully loads before printing**
+    printWindow.onload = () => {
+        printWindow.focus();
+        printWindow.print();
+        setTimeout(() => {
+            printWindow.close();
+        }, 1000);
+    };
+}
+
+
+
+    </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.21/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- opd bill print -->
+<script>
+   function printOPDDetails(opdId, appointmentNo, checkupId, appointmentDate, patientName, age, gender, bloodGroup, knownAllergies, address, doctor, medicalIssues, charge, tax, discount, total, paidAmount, balanceAmount) {
+    // Fetch department and header image dynamically
+    fetch(`/get_opd_print_data/?doctor_name=${encodeURIComponent(doctor)}`)
+        .then(response => response.json())
+        .then(data => {
+            console.log("Fetched Data:", data); // Debugging Log
+            let department = data.department || "Not Assigned";
+            let headerImage = data.header_image 
+                ? `<img src="${data.header_image}" alt="Header Image" style="width: 100%; max-height: 160px;">` 
+                : "";
+
+            // Create a new window for printing (fixes mobile issue)
+            let printWindow = window.open("", "_blank");
+            let doc = printWindow.document;
+
+            doc.open();
+            doc.write(`
+                <html>
+                <head>
+                    <title>OPD Bill</title>
+                    <meta name="viewport" content="width=device-width, initial-scale=1">
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 20px; margin: 0; }
+                        .header { position: relative; width: 100%; text-align: center; margin-bottom: 10px; }
+                        .image-label {
+                            text-align: center;
+                            font-weight: bold;
+                            font-size: 16px;
+                            padding: 5px;
+                            background: rgba(0, 0, 0, 0.85);
+                            color: white;
+                            width: 100%;
+                        }
+                        .divider { border-bottom: 3px solid black; margin: 10px 0; }
+                        table { width: 100%; border-collapse: collapse; }
+                        td, th { padding: 8px; text-align: left; }
+                        .no-border td { border: none; }
+                        .align-right { text-align: right; }
+                        .bold { font-weight: bold; }
+                        .payment-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+                        .payment-table td, .payment-table th { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+
+                        /* Mobile Styles */
+                        @media only screen and (max-width: 600px) {
+                            body { padding: 10px; font-size: 14px; }
+                            table { font-size: 12px; }
+                            .image-label { font-size: 14px; }
+                        }
+
+                        /* Force Print Only OPD Bill (Mobile Fix) */
+                        @media print {
+                            @page {
+                                size: A4;
+                                margin: 20mm;
+                            }
+                            body {
+                                margin: 0;
+                                padding: 0;
+                                background: white !important; /* Prevent any theme changes */
+                            }
+                            .image-label {
+                                position: absolute;
+                                top: 85%;
+                                left: 50%;
+                                transform: translate(-50%, -50%);
+                                -webkit-print-color-adjust: exact;
+                                print-color-adjust: exact;
+                            }
+                            table {
+                                page-break-inside: auto;
+                            }
+                            tr {
+                                page-break-inside: avoid;
+                                page-break-after: auto;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        ${headerImage}
+                        <div class="image-label">OPD Bill</div> 
+                    </div>
+
+                    <table class="no-border">
+                        <tr>
+                            <td><strong>OPD ID:</strong> ${opdId}</td>
+                            <td></td>
+                            <td><strong>Appointment Date:</strong> ${appointmentDate}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Patient Name:</strong> ${patientName}</td>
+                            <td><strong>Gender:</strong> ${gender}</td>
+                            <td><strong>Previous Medical Issue:</strong> ${medicalIssues}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Age:</strong> ${age}</td>
+                            <td><strong>Blood Group:</strong> ${bloodGroup}</td>
+                            <td><strong>Known Allergies:</strong> ${knownAllergies}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Address:</strong> ${address}</td>
+                            <td><strong>Consultant Doctor:</strong> ${doctor}</td>
+                            <td><strong>Department:</strong> ${department}</td>
+                        </tr>
+                    </table>
+
+                    <h2>Payment Details</h2>
+                    <table class="payment-table">
+                        <tr>
+                            <th>#</th>
+                            <th>Description</th>
+                            <th>Tax (%)</th>
+                            <th>Amount ($)</th>
+                        </tr>
+                        <tr>
+                            <td>1</td>
+                            <td>Appointment Fees<br>${doctor}</td>
+                            <td>${(charge * tax / 100).toFixed(2)} (${tax}%)</td>
+                            <td>${charge}</td>
+                        </tr>
+                    </table>
+
+                    <table class="no-border">
+                        <tr>
+                            <td class="align-right bold">Net Amount:</td>
+                            <td class="align-right">${charge}</td>
+                        </tr>
+                        <tr>
+                            <td class="align-right bold">Discount:</td>
+                            <td class="align-right">${discount} (0.00%)</td>
+                        </tr>
+                        <tr>
+                            <td class="align-right bold">Tax:</td>
+                            <td class="align-right">${(charge * tax / 100).toFixed(2)} (${tax}%)</td>
+                        </tr>
+                        <tr>
+                            <td class="align-right bold">Total:</td>
+                            <td class="align-right">${total}</td>
+                        </tr>
+                        <tr>
+                            <td class="align-right bold">Paid Amount:</td>
+                            <td class="align-right">${paidAmount}</td>
+                        </tr>
+                        <tr>
+                            <td class="align-right bold">Balance Amount:</td>
+                            <td class="align-right">${balanceAmount}</td>
+                        </tr>
+                    </table>
+                </body>
+                </html>
+            `);
+
+            doc.close();
+
+            // **🚀 Ensure new window fully loads before printing**
+            printWindow.onload = () => {
+                printWindow.focus();
+                printWindow.print();
+                setTimeout(() => {
+                    printWindow.close();
+                }, 1000);
+            };
+        })
+        .catch(error => {
+            console.error("Fetch Error:", error);
+            alert("Error fetching department or header image.");
+        });
+}
+
+
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        let doc = new jsPDF();
+        // Center-align the heading
+        let title = "OPD Patient List";
+        let pageWidth = doc.internal.pageSize.getWidth(); // Get PDF page width
+        let textWidth = doc.getTextWidth(title);
+        let xPos = (pageWidth - textWidth) / 2; // Calculate center position
+
+        doc.text(title, xPos, 10); // Place text at the center
+
+        let table = document.getElementById("opdTable");
+        let rows = [];
+        let headers = [];
+
+        // Extract headers excluding "Action"
+        table.querySelectorAll("thead tr th").forEach((th, index) => {
+            if (index !== table.querySelectorAll("thead tr th").length - 1) { // Skip last column (Action)
+                headers.push(th.textContent.trim());
+            }
+        });
+
+        // Extract row data excluding "Action"
+        table.querySelectorAll("tbody tr").forEach(row => {
+            let rowData = [];
+            row.querySelectorAll("td").forEach((td, index) => {
+                if (index !== row.querySelectorAll("td").length - 1) { // Skip last column
+                    rowData.push(td.textContent.trim());
+                }
+            });
+            rows.push(rowData);
+        });
+
+        // Add table to PDF
+        doc.autoTable({
+            head: [headers],
+            body: rows,
+            startY: 20
+        });
+
+        doc.save("OPD_patient_list.pdf");
+    }
+
+    function downloadExcel() {
+    let table = document.getElementById("opdTable");
+    let ws = XLSX.utils.table_to_sheet(table);
+
+    // Remove the last column (Action)
+    let range = XLSX.utils.decode_range(ws["!ref"]);
+    range.e.c -= 1; // Exclude last column
+    ws["!ref"] = XLSX.utils.encode_range(range);
+
+    // Fix date formatting issue
+    let rowIndex = 1; // Start from row 1 (excluding headers)
+    for (let row = range.s.r + 1; row <= range.e.r; row++) {  
+        let cellAddress = XLSX.utils.encode_cell({ r: row, c: 3 }); // 3rd column (Appointment Date)
+        if (ws[cellAddress] && ws[cellAddress].v) {
+            ws[cellAddress].t = 'd'; // Set type as date
+            ws[cellAddress].z = "yyyy-mm-dd"; // Format date properly
+        }
+    }
+
+    let wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "OPD Data");
+
+    // Auto-adjust column width to prevent # issue
+    let wscols = [];
+    for (let i = range.s.c; i <= range.e.c; i++) {
+        wscols.push({ wch: 15 }); // Set column width (adjust as needed)
+    }
+    ws["!cols"] = wscols;
+
+    XLSX.writeFile(wb, "OPD_Patient_list.xlsx");
+}
+
+
+function printTable() {
+    let table = document.getElementById("opdTable").cloneNode(true);
+
+    // Remove the last column (Action) from each row
+    table.querySelectorAll("tr").forEach(row => {
+        if (row.children.length > 1) {
+            row.removeChild(row.lastElementChild);
+        }
+    });
+
+    // Create a hidden iframe for printing
+    let printFrame = document.createElement('iframe');
+    printFrame.style.position = 'absolute';
+    printFrame.style.width = '0px';
+    printFrame.style.height = '0px';
+    printFrame.style.border = 'none';
+    document.body.appendChild(printFrame);
+
+    let doc = printFrame.contentWindow.document;
+
+    // Write the table content into the iframe document
+    doc.open();
+    doc.write(`
+        <html>
+        <head>
+            <title>Print Table</title>
+            <style>
+                @media print {
+                    body {
+                        visibility: visible;
+                        margin: 0;
+                        padding: 20px;
+                    }
+                    h2 {
+                        text-align: center;
+                        font-size: 20px;
+                        margin-bottom: 15px;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: auto;
+                    }
+                    th, td {
+                        padding: 10px;
+                        text-align: left;
+                        border: 1px solid #000;
+                        font-size: 14px;
+                    }
+                    th {
+                        background-color: #f2f2f2;
+                        font-weight: bold;
+                    }
+                    @page {
+                        size: A4;
+                        margin: 20mm;
+                    }
+                }
+            </style>
+        </head>
+        <body>
+            <h2>OPD Patient List</h2>
+            ${table.outerHTML}
+        </body>
+        </html>
+    `);
+    doc.close();
+
+    // Wait for content to load, then print and remove iframe
+    printFrame.onload = function () {
+        let printWindow = printFrame.contentWindow;
+        printWindow.focus();
+        printWindow.print();
+        setTimeout(() => {
+            document.body.removeChild(printFrame);
+        }, 1000);
+    };
+}
+
+
+    // Attach functions to icons
+    document.querySelector(".fa-file-pdf").parentElement.addEventListener("click", downloadPDF);
+    document.querySelector(".fa-file-excel").parentElement.addEventListener("click", downloadExcel);
+    document.querySelector(".fa-print").parentElement.addEventListener("click", printTable);
+});
+</script>
+
+
+<!-- filter -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const perPageSelect = document.getElementById("perPageSelect");
+        const tableBody = document.getElementById("tableBody");
+        let rows = Array.from(tableBody.getElementsByTagName("tr"));
+    
+        function updateTable() {
+            let selectedValue = perPageSelect.value;
+            let totalRows = rows.length;
+    
+            // Sort rows by OPD ID (latest first)
+            rows.sort((a, b) => {
+                let idA = parseInt(a.cells[0].textContent.replace("OPDN0", ""));
+                let idB = parseInt(b.cells[0].textContent.replace("OPDN0", ""));
+                return idB - idA; // Descending order (latest first)
+            });
+    
+            // Determine how many rows to show
+            let limit = selectedValue === "all" ? totalRows : parseInt(selectedValue);
+    
+            // Hide all rows initially
+            rows.forEach(row => (row.style.display = "none"));
+    
+            // Show only the latest 'limit' rows
+            rows.slice(0, limit).forEach(row => (row.style.display = ""));
+        }
+    
+        // Event listener for dropdown selection
+        perPageSelect.addEventListener("change", updateTable);
+    
+        // Initial load
+        updateTable();
+    });
+    </script>
+
+<!-- search -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("source-search");
+        const tableBody = document.getElementById("tableBody");
+        const rows = tableBody.getElementsByTagName("tr");
+    
+        searchInput.addEventListener("keyup", function () {
+            let filter = searchInput.value.toLowerCase();
+    
+            for (let row of rows) {
+                let opdNumber = row.cells[0].textContent.toLowerCase();  // OPD ID (First Column)
+                let patientName = row.cells[1].textContent.toLowerCase();  // Patient Name (Second Column)
+    
+                // Show row if OPD Number or Patient Name matches search input
+                if (opdNumber.includes(filter) || patientName.includes(filter)) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            }
+        });
+    });
+    </script>
+
+    <!-- sort -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const table = document.getElementById("opdTable");
+        const headers = table.querySelectorAll("th");
+        const tbody = table.querySelector("tbody");
+    
+        headers.forEach((header, index) => {
+            const icon = header.querySelector("i");
+            if (icon) {
+                icon.style.cursor = "pointer"; // Make icon clickable
+                icon.addEventListener("click", function () {
+                    sortTable(index);
+                });
+            }
+        });
+    
+        function sortTable(columnIndex) {
+            let rows = Array.from(tbody.querySelectorAll("tr"));
+            let ascending = headers[columnIndex].classList.toggle("asc"); // Toggle sorting direction
+    
+            rows.sort((rowA, rowB) => {
+                let cellA = rowA.cells[columnIndex].textContent.trim();
+                let cellB = rowB.cells[columnIndex].textContent.trim();
+    
+                // Custom sorting logic for Case ID (extract numbers)
+                if (columnIndex === 2) {  // Assuming Case ID is in the 3rd column (index 2)
+                    let numA = extractNumber(cellA);
+                    let numB = extractNumber(cellB);
+                    return ascending ? numA - numB : numB - numA;
+                }
+    
+                // Check if sorting numeric values
+                let isNumeric = !isNaN(cellA) && !isNaN(cellB);
+                if (isNumeric) {
+                    return ascending ? cellA - cellB : cellB - cellA;
+                }
+    
+                return ascending ? cellA.localeCompare(cellB) : cellB.localeCompare(cellA);
+            });
+    
+            tbody.innerHTML = ""; // Clear table body
+            rows.forEach(row => tbody.appendChild(row)); // Append sorted rows
+        }
+    
+        // Function to extract numbers from strings (e.g., "CASE123" -> 123)
+        function extractNumber(str) {
+            let num = str.match(/\d+/); // Extract digits
+            return num ? parseInt(num[0]) : 0;
+        }
+    });
+    </script>
+<script>
+    document.querySelectorAll(".header h4 a").forEach(link => {
+        if (link.href === window.location.href) {
+            link.classList.add("active");
+        }
+    });
+
+
+    document.addEventListener("DOMContentLoaded", function() {
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    });
+
+    function closeLoginErrorModal() {
+        const loginErrorModal = document.getElementById("loginErrorModal");
+        if (loginErrorModal) {
+            loginErrorModal.style.display = "none";
+        }
+    }
+</script>
+
+{% endblock %}

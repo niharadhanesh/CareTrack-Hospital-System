@@ -1,0 +1,535 @@
+{% extends template_name %}
+{% load custom_filters %}
+
+{% block content %}
+
+<head>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.1/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docxtemplater/3.22.0/docxtemplater.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+
+    <style>
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .container {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+
+        .header h4 {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: white;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .form-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-select,
+        .form-control {
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .form-check-label {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            /* Match the sample for collapsed borders */
+            font-size: 14px;
+        }
+
+        .table th,
+        .table td {
+            padding: 10px;
+            text-align: left;
+            /* Match the sample alignment */
+            white-space: nowrap;
+            /* Ensure text does not wrap */
+        }
+
+        .table th {
+            background-color: #f7f7f7;
+            color: #555;
+            /* Retain your color */
+            font-weight: bold;
+        }
+
+        .table td {
+            background-color: #fff;
+            color: #555;
+            /* Retain your color */
+        }
+
+        /* Adjustments for smaller screens */
+        @media (max-width: 768px) {
+
+            .table th,
+            .table td {
+                font-size: 12px;
+                /* Match the sample */
+                padding: 8px;
+                /* Match the sample */
+            }
+
+            .table {
+                width: 100%;
+                /* Ensure table stretches fully on smaller screens */
+            }
+        }
+
+        /* Further adjustments for very small screens */
+        @media (max-width: 480px) {
+
+            .table th,
+            .table td {
+                font-size: 10px;
+                /* Match the sample */
+                padding: 6px;
+                /* Match the sample */
+            }
+        }
+
+
+        .btn {
+            border-radius: 5px;
+            padding: 8px 15px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            border: none;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .save-attendance {
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+
+            .form-label,
+            .form-check-label {
+                font-size: 12px;
+            }
+
+            .save-attendance {
+                color: white;
+                margin-left: 10px;
+            }
+
+
+        }
+
+        #attendance-section {
+            display: none;
+        }
+    </style>
+</head>
+
+<div class="container mb-5">
+    {% if messages %}
+    <div class="alert alert-danger">
+        {% for message in messages %}
+        <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="header d-flex justify-content-between align-items-center" style="margin-bottom: -20px;">
+        <div></div>
+        <a href="{% url 'hr_staff' %}"><button type="button" class="btn-close" aria-label="Close"></button></a>
+    </div>
+
+
+    <div class="header">
+        <h4>Staff Attendance</h4>
+    </div>
+    <div>
+        <form id="attendanceForm" method="POST" action="{% url 'staff_attendance' %}">
+            {% csrf_token %}
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="role" class="form-label">Role</label>
+                    <select class="form-select" id="role" name="role" required>
+                        <option value="" disabled selected>Select</option>
+                        <option value="admin">Admin</option>
+                        <option value="manager">Manager</option>
+                        <option value="accountant">Accountant</option>
+                        <option value="doctor">Doctor</option>
+                        <option value="pharmacist">Pharmacist</option>
+                        <option value="pathologist">Pathologist</option>
+                        <option value="radiologist">Radiologist</option>
+                        <option value="superadmin">Super Admin</option>
+                        <option value="receptionist">Receptionist</option>
+                        <option value="headnurse">Head Nurse</option>
+                        <option value="nurse">Nurse</option>
+                        <option value="billing">Billing</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="attendance_date" class="form-label">Attendance Date</label>
+                    <input type="date" id="attendance_date" name="attendance_date" class="form-control" required>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                    <button type="button" class="btn text-light bg-primary d-flex align-items-center" onclick="showAttendanceSection()">
+                        <i class="fas fa-search me-1" style="font-size: 14px;"></i> Search
+                    </button>
+                
+                </div>
+            </div>
+            <hr style="margin-top: -15px;">
+
+            <div id="attendance-section" style="display: none;">
+                
+                <div class="row mb-2 align-items-center">
+                    <div class="col d-flex justify-content-between">
+                        <label class="form-label mb-0">Set Attendance For All Staff As</label>
+                        <button type="submit" class="btn d-flex text-light bg-primary save-attendance">
+                            <i class="fas fa-save me-2" style="font-size: 14px;"></i> Save Attendance
+                        </button>
+                    </div>
+                </div>
+                <div class="row mb-5">
+                    <div class="col">
+                        <div class="d-flex flex-wrap">
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="radio" name="allAttendance" id="present"
+                                    value="present">
+                                <label class="form-check-label" for="present">Present (P)</label>
+                            </div>
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="radio" name="allAttendance" id="late"
+                                    value="late">
+                                <label class="form-check-label" for="late">Late (L)</label>
+                            </div>
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="radio" name="allAttendance" id="absent"
+                                    value="absent">
+                                <label class="form-check-label" for="absent">Absent (A)</label>
+                            </div>
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="radio" name="allAttendance" id="halfday"
+                                    value="halfday">
+                                <label class="form-check-label" for="halfday">Half Day (F)</label>
+                            </div>
+                            <div class="form-check me-3">
+                                <input class="form-check-input" type="radio" name="allAttendance" id="holiday"
+                                    value="holiday">
+                                <label class="form-check-label" for="holiday">Holiday (H)</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="allAttendance"
+                                    id="halfday-second-shift" value="halfday-second-shift">
+                                <label class="form-check-label" for="halfday-second-shift">Half Day Second Shift
+                                    (SH)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Staff ID</th>
+                                <th>Name</th>
+                                <th>Role</th>
+                                <th>Staff Attendance</th>
+                                <th>Entry Time</th>
+                                <th>Exit Time</th>
+                                <th>Note</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for staff in staff_list %}
+                            {% with attendance=attendance_records|get_item:staff.id %}
+                            <tr class="staff-row">
+                                <td class="align-middle">{{ forloop.counter }}</td>
+                                <td class="align-middle">{{ staff.staff_id }}</td>
+                                <td class="align-middle">{{ staff.first_name }} {{ staff.last_name }}</td>
+                                <td class="align-middle">{{ staff.role }}</td>
+                                <td class="align-middle">
+                                    <div class="d-flex flex-wrap justify-content-center">
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="present"
+                                                {% if attendance and attendance.status == "present" %}checked{% endif %}>
+                                            <label class="form-check-label">Present</label>
+                                        </div>
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="late"
+                                                {% if attendance and attendance.status == "late" %}checked{% endif %}>
+                                            <label class="form-check-label">Late</label>
+                                        </div>
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="absent"
+                                                {% if attendance and attendance.status == "absent" %}checked{% endif %}>
+                                            <label class="form-check-label">Absent</label>
+                                        </div>
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="halfday"
+                                                {% if attendance and attendance.status == "halfday" %}checked{% endif %}>
+                                            <label class="form-check-label">Half Day</label>
+                                        </div>
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="holiday"
+                                                {% if attendance and attendance.status == "holiday" %}checked{% endif %}>
+                                            <label class="form-check-label">Holiday</label>
+                                        </div>
+                                        <div class="form-check me-2">
+                                            <input class="form-check-input attendance-radio" type="radio"
+                                                name="attendance_{{ staff.id }}" value="halfday-second-shift"
+                                                {% if attendance and attendance.status == "halfday-second-shift" %}checked{% endif %}>
+                                            <label class="form-check-label">Half Day Second Shift</label>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="align-middle">
+                                    <input type="time" class="form-control entry-time" name="entry_time_{{ staff.id }}"
+                                        value="{% if attendance and attendance.entry_time %}{{ attendance.entry_time|time:"H:i" }}{% endif %}">
+                                </td>
+                                <td class="align-middle">
+                                    <input type="time" class="form-control exit-time" name="exit_time_{{ staff.id }}"
+                                        value="{% if attendance and attendance.exit_time %}{{ attendance.exit_time|time:"H:i" }}{% endif %}">
+                                </td>
+                                <td class="align-middle">
+                                    <input type="text" class="form-control" name="reason_{{ staff.id }}" autocomplete="off"
+                                        value="{% if attendance and attendance.reason %}{{ attendance.reason }}{% endif %}">
+                                </td>
+                            </tr>
+                            {% endwith %}
+                            {% empty %}
+                            <tr>
+                                <td colspan="8" class="text-center text-muted">No staff available</td>
+                            </tr>
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Set the attendance date to today
+        document.getElementById("attendance_date").value = new Date().toISOString().split("T")[0];
+
+        // Show a JavaScript alert if a success message exists
+        var successMessage = "{{ success_message }}";
+        if (successMessage) {
+            alert(successMessage);
+        }
+    });
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Attach event listener to form submission
+    document.getElementById("attendanceForm").addEventListener("submit", validateAttendanceForm);
+
+    // Attach event listeners to enable/disable required fields based on attendance status
+    document.querySelectorAll(".attendance-radio").forEach(radio => {
+        radio.addEventListener("change", function () {
+            let staffId = this.name.split("_")[1];
+            let entryTime = document.querySelector(`input[name="entry_time_${staffId}"]`);
+            let exitTime = document.querySelector(`input[name="exit_time_${staffId}"]`);
+
+            // Enable required fields only if attendance is not "Absent" or "Holiday"
+            if (this.checked && this.value !== "absent" && this.value !== "holiday") {
+                entryTime.setAttribute("required", true);
+                exitTime.setAttribute("required", true);
+            } else {
+                entryTime.removeAttribute("required");
+                exitTime.removeAttribute("required");
+            }
+        });
+    });
+
+    // Attach event listener to "Set Attendance For All Staff As" radio buttons
+    document.querySelectorAll('input[name="allAttendance"]').forEach(radio => {
+        radio.addEventListener("change", applyAttendanceToAll);
+    });
+});
+
+// Function to show the attendance section and filter rows based on role
+function showAttendanceSection() {
+    var selectedRole = document.getElementById('role').value;
+    var attendanceDate = document.getElementById('attendance_date').value;
+
+    // Make an AJAX request to fetch filtered data
+    fetch(`?role=${selectedRole}&attendance_date=${attendanceDate}`, {
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest' // Identify the request as AJAX
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Clear the existing table rows
+        var tbody = document.querySelector('.table tbody');
+        tbody.innerHTML = '';
+
+        // Populate the table with the new data
+        data.staff_data.forEach((staff, index) => {
+            var row = document.createElement('tr');
+            row.className = 'staff-row';
+
+            row.innerHTML = `
+                <td class="align-middle">${index + 1}</td>
+                <td class="align-middle">${staff.staff_id}</td>
+                <td class="align-middle">${staff.name}</td>
+                <td class="align-middle">${staff.role}</td>
+                <td class="align-middle">
+                    <div class="d-flex flex-wrap justify-content-center">
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="present" ${staff.attendance.status === 'present' ? 'checked' : ''}>
+                            <label class="form-check-label">Present</label>
+                        </div>
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="late" ${staff.attendance.status === 'late' ? 'checked' : ''}>
+                            <label class="form-check-label">Late</label>
+                        </div>
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="absent" ${staff.attendance.status === 'absent' ? 'checked' : ''}>
+                            <label class="form-check-label">Absent</label>
+                        </div>
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="halfday" ${staff.attendance.status === 'halfday' ? 'checked' : ''}>
+                            <label class="form-check-label">Half Day</label>
+                        </div>
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="holiday" ${staff.attendance.status === 'holiday' ? 'checked' : ''}>
+                            <label class="form-check-label">Holiday</label>
+                        </div>
+                        <div class="form-check me-2">
+                            <input class="form-check-input attendance-radio" type="radio" name="attendance_${staff.id}" value="halfday-second-shift" ${staff.attendance.status === 'halfday-second-shift' ? 'checked' : ''}>
+                            <label class="form-check-label">Half Day Second Shift</label>
+                        </div>
+                        
+                    </div>
+                </td>
+                <td class="align-middle">
+                    <input type="time" class="form-control entry-time" name="entry_time_${staff.id}" value="${staff.attendance.entry_time || ''}">
+                </td>
+                <td class="align-middle">
+                    <input type="time" class="form-control exit-time" name="exit_time_${staff.id}" value="${staff.attendance.exit_time || ''}">
+                </td>
+                <td class="align-middle">
+                    <input type="text" class="form-control" name="reason_${staff.id}" autocomplete="off" value="${staff.attendance.reason || ''}">
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+        // Show the attendance section
+        document.getElementById('attendance-section').style.display = 'block';
+    })
+    .catch(error => {
+        console.error('Error fetching attendance data:', error);
+    });
+}
+// Function to apply the selected attendance option to all visible staff
+function applyAttendanceToAll() {
+    var selectedValue = document.querySelector('input[name="allAttendance"]:checked')?.value;
+    if (selectedValue) {
+        var visibleRows = document.querySelectorAll('.table tbody tr:not([style*="display: none"])');
+
+        visibleRows.forEach(row => {
+            var staffAttendanceInputs = row.querySelectorAll(`input[name^="attendance_"]`);
+            staffAttendanceInputs.forEach(input => {
+                if (input.value === selectedValue) {
+                    input.checked = true;
+                    // Trigger the change event to enable/disable required fields
+                    input.dispatchEvent(new Event('change'));
+                }
+            });
+        });
+    }
+}
+
+// Validate attendance form before submission
+function validateAttendanceForm(event) {
+    let checkedRadios = document.querySelectorAll('.attendance-radio:checked');
+    
+    if (checkedRadios.length === 0) {
+        event.preventDefault();
+        alert("Please mark attendance for at least one staff member.");
+        return false;
+    }
+
+    // Ensure that for each marked staff, entry and exit times are filled (if required)
+    let isValid = true;
+    checkedRadios.forEach(radio => {
+        let staffId = radio.name.split("_")[1];
+        let entryTime = document.querySelector(`input[name="entry_time_${staffId}"]`);
+        let exitTime = document.querySelector(`input[name="exit_time_${staffId}"]`);
+
+        // Skip validation if attendance is "Absent" or "Holiday"
+        if (radio.value !== "absent" && radio.value !== "holiday") {
+            if (!entryTime.value || !exitTime.value) {
+                isValid = false;
+            }
+        }
+    });
+
+    if (!isValid) {
+        event.preventDefault();
+        alert("Please fill in the entry and exit times for all marked staff members (except for Absent or Holiday).");
+        return false;
+    }
+}
+</script>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var today = new Date().toISOString().split("T")[0]; 
+        document.getElementById("attendance_date").value = today;
+    });
+</script>
+
+
+{% endblock %}

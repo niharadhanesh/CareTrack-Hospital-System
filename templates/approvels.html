@@ -1,0 +1,131 @@
+{% extends "dashboard_admin.html" %}
+{% load custom_filters %}
+
+{% block content %}
+<style>
+    h1, h3 {
+        text-align: center;
+        padding: 3%;
+    }
+
+    .pagination {
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+    }
+    .pagination a {
+        margin: 0 5px;
+        padding: 10px 15px;
+        text-decoration: none;
+        color: #333;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+    }
+    .pagination a:hover {
+        background-color: #f0f0f0;
+    }
+    .pagination .active {
+        background-color: #178066;
+        color: white;
+        font-weight: bold;
+    }
+    .pagination .disabled {
+        color: #aaa;
+        pointer-events: none;
+    }
+
+    table {
+        width: 100%;
+        min-width: 1000px;
+    }
+    
+    table th,
+    table td {
+        padding: 20px 0;
+        border-bottom: 1px solid var(--border-color);
+        text-align:center;
+    }
+</style>
+
+<div class="main-content">
+    {% if requests %}
+        <h1>Requests</h1>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Firstname</th>
+                        <th>Lastname</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Contact</th>
+                        <th>Type</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTable">
+                    {% for request in requests %}
+                        <tr>
+                            <td>{{ start_index|add:forloop.counter0 }}</td>
+                            <td>{{ request.first_name }}</td>
+                            <td>{{ request.last_name }}</td>
+                            <td>{{ request.username }}</td>
+                            <td>{{ request.email }}</td>
+                            <td>+91&nbsp;{{ request.phone_number }}</td>
+                            <td>{{ request.request_type }}</td>
+                            <td style="text-align: center;">
+                                {% if request.request_type == "Doctor" %}
+                                    <a href="{% url 'approve_request' request.id 'doctor' %}" 
+                                       class="btn btn-sm btn-success" role="button" 
+                                       style="display: inline-block; margin-right: 5px; color: white; background-color: #178066;">
+                                       Approve
+                                    </a>
+                                    <a href="{% url 'reject_request' request.id 'doctor' %}" 
+                                       class="btn btn-sm btn-danger" role="button" 
+                                       style="display: inline-block; color: white; background-color: red;">
+                                       Reject
+                                    </a>
+                                {% elif request.request_type == "Accountant" %}
+                                    <a href="{% url 'approve_request' request.id 'accountant' %}" 
+                                       class="btn btn-sm btn-success" role="button" 
+                                       style="display: inline-block; margin-right: 5px; color: white; background-color: #178066;">
+                                       Approve
+                                    </a>
+                                    <a href="{% url 'reject_request' request.id 'accountant' %}" 
+                                       class="btn btn-sm btn-danger" role="button" 
+                                       style="display: inline-block; color: white; background-color: red;">
+                                       Reject
+                                    </a>
+                                {% endif %}
+                            </td>
+                                                                                    
+                                                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if requests.has_other_pages %}
+            <div class="pagination" id="paginationControls">
+                {% if requests.has_previous %}
+                    <a href="?page={{ requests.previous_page_number }}" class="prev">Prev</a>
+                {% endif %}
+
+                {% for page_num in requests.paginator.page_range %}
+                    <a href="?page={{ page_num }}" class="page {% if requests.number == page_num %} active {% endif %}">
+                        {{ page_num }}
+                    </a>
+                {% endfor %}
+
+                {% if requests.has_next %}
+                    <a href="?page={{ requests.next_page_number }}" class="next">Next</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    {% else %}
+        <h3>No requests</h3>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,1189 @@
+{% extends base_template %}
+{% block content %}
+{% load static %}
+
+
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    .main-container {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap; /* Ensures children wrap on smaller screens */    
+    overflow-x: hidden;
+    color: black;
+    }
+
+    .dosage {
+        width: 200px;
+        height: 100%; /* Adjust the width as needed */
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.3);
+        overflow-y: auto;
+        margin:20px 10px 20px 15px;
+        flex-shrink: 0;
+        background-color: white;
+        border-radius: 8px;
+    }
+
+    .dosage ul {
+        list-style: none; /* Remove bullet points */
+        padding: 0;
+        margin: 0;
+    }
+
+    .dosage li {
+        border-bottom: 1px solid #ddd; /* Add a divider between items */
+        text-align: left; /* Align text to the left */
+    }
+
+    .dosage li:last-child {
+        border-bottom: none; /* Remove the bottom border from the last item */
+    }
+
+    .dosage li a {
+        display: block; /* Make the link fill the list item */
+        padding: 12px 15px; /* Add spacing inside each item */
+        text-decoration: none; /* Remove underline from links */
+        color: #333; /* Default text color */
+        font-size: 16px; /* Font size */
+    }
+
+    .dosage li.selected a {
+        color: #007bff; /* Blue text for the selected item */
+        font-weight: bold; /* Bold text for selected item */
+    }
+
+
+
+    .main-card {
+    padding: 14px;
+    height: auto;
+    width: calc(100% - 300px);
+    margin: 20px 15px 20px 5px ;
+    box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.5);
+    min-width: 0;
+    background-color: white;
+    flex-grow: 1; /* Allows the card to take the remaining space */    
+    overflow-x: hidden;
+    border-radius: 8px;
+    }
+
+    .card-head{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .add-btn{
+        
+        align-items: center;
+        padding: 10px 15px;
+        font-size: 15px;
+        color: white;
+        background-color: #007bff; /* Blue color */
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+    .add-btn:hover {
+    background-color: #0056b3; /* Darker blue on hover */
+    }
+
+
+    /* Close Button */
+    .close {
+        color: #ffffff;
+        float:inline-end;
+        font-size: 22px;
+        font-weight: bold;
+        cursor: pointer;
+        background-color:  #208cff;;
+        align-items: center;
+        border: none;
+    }
+
+    .close:hover,
+    .close:focus {
+        color: rgb(195, 195, 195);
+        text-decoration: none;
+    }
+    
+    /* Container for horizontal scrolling on smaller screens */
+
+
+/* Buttons in the table */
+.edit-btn,
+.delete-btn {
+    padding: 6px 12px;
+    font-size: 14px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.edit-btn {
+    background-color: #007bff;
+    color: white;
+}
+
+.edit-btn:hover {
+    background-color: #0056b3;
+}
+
+.delete-btn {
+    background-color: #dc3545;
+    color: white;
+}
+
+.delete-btn:hover {
+    background-color: #a71d2a;
+}
+
+
+.table-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 400px; /* Ensures a minimum width for better readability */
+}
+
+.responsive-table th, .responsive-table td {
+    padding: 14px 8px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid rgb(223, 223, 223);
+}
+
+.responsive-table th {
+    background-color: #f4f4f4;
+    border-bottom: 2px solid rgb(218, 218, 218);
+}
+
+
+.btn-edit{
+    color: #007bff;
+    margin-right: 15px;
+}
+.btn-delete{
+    color: #df3535;
+}
+
+
+.pagination1 {
+    display: flex;
+    justify-content: right;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    font-size: 16px;
+}
+
+.page-item1 {
+    border-radius: 5px;
+    background-color: #ffffff;
+}
+
+.page-item1.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.page-item1 a {
+    padding: 8px 8px;
+    color: #4d4d4d;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.page-item1 a:focus {
+    outline: none;
+}
+
+.page-item1 i {
+    font-size: 18px;
+}
+
+/* Remove dots */
+.page-item1 .bi {
+    display: inline-block;
+    margin: 0;
+}
+.card-mid {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    background-color: #f8f9fa;
+    margin-bottom: 30px;
+    margin-top: 20px;
+    border-radius: 5px;
+    box-shadow: 2px 0px 4px rgba(0, 0, 0, 0.2);
+    gap: 10px; /* Optional for spacing between items */
+}
+.search-form {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* Ensures items are pushed apart */
+    width: 100%;
+}
+#searchInput {
+    flex: 1; /* Takes up available space */
+    max-width: 650px; /* Sets a maximum width */
+    min-width: 140px; /* Sets a minimum width */
+    border-radius: 5px;
+    font-size: 14px;
+    height: 36px;
+    padding: 2px 8px;
+    background-color: white;
+}
+
+.action-icons {
+    display: flex;
+    align-items: center;
+    gap: 30px; /* Space between icons */
+    margin-right: 15px;
+}
+.hidden-for-print {
+    display: none !important;
+}
+.icon-large {
+    font-size: 24px; /* Adjust size as needed */
+}
+#sortIcon{
+    color: #a5a5a5;
+}
+.modal-dialog {
+    max-width: 95%; /* Adjust percentage as needed */
+    width: 800px /* Set a fixed width if required */
+}
+
+.modal-content {
+    background-color: #ffffff;
+    margin: 0; /* Remove the default margin */
+    width: 95%;
+    max-width: 800px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+.modal-title {
+    font-weight: bold ;
+    font-size: 20px;
+}
+
+    /* Close Button */
+
+    .modal-head{
+        font-size: 20px;
+        font-weight: bold;
+        background-color: #208cff;;
+        padding: 10px 10px;
+        border-top-left-radius: 8px;
+        border-top-right-radius: 8px;
+        color: white;
+    }
+    .modal-body{
+        padding: 20px;
+    }
+    .form-label{
+        font-weight: bold;
+    }
+    /* Container for horizontal scrolling on smaller screens */
+    .page-number{
+        background-color: #848484;
+        color: white;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }
+    .page-numbers{
+        color: black;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        border-radius: 3px;
+    }    
+    /* Add space gap between category and dose/unit input fields */
+    .input-group.category-group {
+        margin-bottom: 20px; /* Adjust this value as needed */
+    }
+
+    /* Reduce space gap between dose input, error message, and add button */
+    .input-group.dose-unit-group {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1px; /* Adjust this value as needed */
+    }
+    .input-group.dose-unit-group .col-md-5,
+.input-group.dose-unit-group .col-md-6 {
+    flex: 1;
+    margin-right: 10px; /* Adjust spacing between fields */
+    
+}
+
+.input-group.dose-unit-group .col-md-6 {
+    flex: 1.2; /* Adjust flex value to ensure full length */
+}
+
+.input-group.dose-unit-group .form-control {
+    width: 100%; /* Ensure input fields take full width */
+}
+
+
+    /* Reduce space gap between newly added input groups */
+    .input-group.dose-unit-group.new-group {
+        margin-bottom: 3px; /* Adjust this value as needed */
+    }
+
+    /* Ensure no gap between error message and add button */
+    .dosage-error {
+        margin-top: 2px; /* Adjust this value as needed */
+    }
+
+    /* Style for the remove button */
+    .remove-input {
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: red;
+        font-size: 16px;
+    }
+    
+    @media (max-width: 1314px) { /* Adjust the max-width value as needed */
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+
+    .action-icons {
+        display: flex;
+        align-items: center;
+        gap: 15px; /* Adjust space between icons */
+    }
+}
+@media (max-width: 768px) { /* Adjust the max-width value as needed */
+    .main-container {
+        flex-direction: column; /* Stack contents vertically on smaller screens */
+    }
+    .main-card {
+        width: 100%; /* Take full width */
+        margin: 0; /* Remove side margins */
+    }
+    .search-form {
+        flex-direction: row; /* Keep it in a row */
+        align-items: center;
+        gap: 10px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        flex: 1;
+        max-width: 100%;
+        margin-right: 10px; /* Adds space between search and icons */
+    }
+}
+@media (max-width: 568px) {
+    .dosage {
+        width: 90%; /* Take up most of the viewport width */
+        max-width: none; /* Remove hard cap on width */
+    }
+    .search-form {
+        flex-direction: column; /* Stack items */
+        align-items: stretch;
+        gap: 8px; /* Small gap between search bar and icons */
+    }
+
+    #searchInput {
+        width: 100%; /* Full width for better alignment */
+        margin-right: 0; /* Remove right margin */
+    }
+
+    .action-icons {
+        justify-content: center;
+        gap: 12px; /* Reduce gap for smaller screens */
+    }
+}
+.custom-dropdown {
+    position: absolute;
+    width: 90%;
+    background: white;
+    border: 1px solid #ccc;
+    border-radius:10px;
+    max-height: 160px;
+    overflow-y: auto;
+    display: none; /* Keep hidden initially */
+    z-index: 1000;
+    box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.custom-dropdown .dropdown-item {
+    padding: 2px 12px;
+    cursor: pointer;
+}
+
+.custom-dropdown .dropdown-item:hover {
+    background-color: #0056b3;
+    color: white;
+}
+
+
+
+</style>
+
+<div class="main-container">
+    
+        <div class="dosage">
+            <ul>
+                <li>
+                    <a href="{% url 'pharmacy_category' %}">Medicine Category</a>
+                </li>
+                <li >
+                    <a href="{% url 'pharmacy_supplier' %}">Supplier</a>
+                </li>
+                <li class="selected">
+                    <a href="{% url 'pharmacy_dosage' %}">Medicine Dosage</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_interval' %}">Dose Interval</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_duration' %}">Dose Duration</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_unit' %}">Unit</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_company' %}">Company</a>
+                </li>
+                <li>
+                    <a href="{% url 'pharmacy_group' %}">Medicine Group</a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="main-card">
+            <div class="card-head">
+                <h5 >Medicine Dosage List</h5>
+                <button class="add-btn" data-bs-toggle="modal" data-bs-target="#addDosageModal">
+                    <i class="fas fa-plus"></i> Add Medicine Dosage
+                </button>
+            </div>
+        
+            <!-- Add Dosage Modal -->                       
+            <div class="modal fade" id="addDosageModal" tabindex="-1" aria-labelledby="addDosageModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-head">
+                            <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                            <h5 class="modal-title" id="addDosageModalLabel">Add Medicine Dosage</h5>
+                        </div>
+                        <div class="modal-body">
+                            <form id="addDosageForm" method="POST" action="{% url 'pharmacy_dosage' %}">
+                                {% csrf_token %}
+                                <div id="inputContainer">
+                                    <!-- Category Input Group (Only once at the top) -->
+                                    <div class="row input-group category-group">
+                                        <div class="col-md-12 position-relative">
+                                            <label for="Category" class="form-label">Category <span style="color: red;">*</span></label>
+                                            <input type="text" class="form-control Category" name="category_name" placeholder="Select Category" autocomplete="off" required>
+                                            <input type="hidden" name="category" class="category-id">
+                                            <div class="custom-dropdown category-dropdown">
+                                                {% for c in categ %}
+                                                <div class="dropdown-item" data-value="{{ c.medicine_category }}" data-id="{{ c.id }}">{{ c.medicine_category }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- Dose and Unit Input Group -->
+                                    <div class="row input-group dose-unit-group mt-2">
+                                        <div class="col-md-5">
+                                            <label class="form-label">Dose <span style="color: red;">*</span></label>
+                                            <input type="text" class="form-control dosage-input" name="dosage[]" placeholder="Dose" required>
+                                        </div>
+                                        <div class="col-md-6 position-relative">
+                                            <label class="form-label">Unit <span style="color: red;">*</span></label>
+                                            <input type="text" class="form-control Unit" name="unit_name" placeholder="Select Unit" autocomplete="off" required>
+                                            <input type="hidden" name="unit[]" class="UnitId" id="unit-id" required>
+                                            <div class="custom-dropdown unit-dropdown">
+                                                {% for u in unt %}
+                                                <div class="dropdown-item" data-value="{{ u.unit_name }}" data-id="{{ u.id }}" onchange="sample()">{{ u.unit_name }}</div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-1 text-right">
+                                            <button type="button" class="btn text-danger remove-input"><b></b></button>
+                                        </div>
+                                        <small class="text-danger dosage-error" style="display: none;"></small>
+                                    </div>
+                                </div>
+            
+                                <!-- Add Button -->
+                                <button type="button" id="addInput" class="add-btn mt-2">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+            
+                                <!-- Save Button -->
+                                <div class="text-end mt-3">
+                                    <button type="submit" form="addDosageForm" class="add-btn px-4 py-2">
+                                        <i class="bi bi-check-circle-fill"></i> Save
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="card-mid">
+                <form class="search-form" method="GET" style="display: flex; align-items: center; justify-content: space-between; width: 100%;">
+                    <!-- Search Input -->
+                    <input type="text" name="search" id="searchInput" class="form-control mt-2" placeholder="Search..." value="{{ srch }}">
+                    
+                    <!-- Action Icons -->
+                    <div class="action-icons">
+                        <a href="#" id="exportPdf">
+                            <i class="fa fa-file-pdf icon-large"></i>
+                        </a>
+                        <a href="#" id="exportExcel">
+                            <i class="fa fa-file-excel icon-large"></i>
+                        </a>
+                        <a href="#" id="printTable">
+                            <i class="fa fa-print icon-large"></i>
+                        </a>
+                    </div>
+                </form>
+            </div>
+            
+
+            <div class="table-container table-responsive">
+                <table class="responsive-table" >
+                    <thead>
+                        <tr>
+                            <th>Category 
+                                <a href="?sort=medicine_category&order={% if sort_column == 'medicine_category' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                                class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                    <i class="bi {% if sort_column == 'medicine_category' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                                </a>
+
+                            </th>
+                            <th>Dose 
+                              <a href="?sort=dose&order={% if sort_column == 'dose' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'dose' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th>Unit
+                              <a href="?sort=unit&order={% if sort_column == 'unit' and sort_order == 'asc' %}desc{% else %}asc{% endif %}" 
+                              class="text-decoration-none p-0" style="background: none; border: none; cursor: pointer;">
+                                  <i class="bi {% if sort_column == 'unit' and sort_order == 'asc' %}bi-caret-up-fill{% else %}bi-caret-down-fill{% endif %} text-secondary"></i>
+                              </a>
+                            </th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                      {% if page_obj.object_list %}
+                      {% for i in page_obj.object_list %}
+                        <tr>
+                            <td>{{ i.medicine_category.medicine_category }}</td>
+                            <td>{{ i.dose }}</td>
+                            <td>{{ i.unit.unit_name }}</td>
+                            <td style="display:flex; justify-content:right ;" >
+                                <button class="btn-edit" data-bs-toggle="modal" data-bs-target="#editDosageModal" onclick="populateEditModal('{{ i.id }}', '{{ i.medicine_category.id }}', '{{ i.dose }}', '{{ i.unit.id }}')"
+                                      style="border: none;background-color: white;">
+                                      <i class="fa fa-edit"></i>
+                                    </button>
+
+                               <!-- Edit Dosage Modal -->
+                                <div class="modal fade" id="editDosageModal" tabindex="-1" aria-labelledby="editDosageModalLabel" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-head">
+                                                <span class="close" data-bs-dismiss="modal" aria-label="Close">&times;</span>
+                                                <h5 class="modal-title" id="editDosageModalLabel">Edit Medicine Dosage</h5>
+                                            </div>
+                                            <div class="modal-body">
+                                                <form id="editDosageForm" method="POST" action="{% url 'edit_pharmacy_dosage' %}">
+                                                    {% csrf_token %}
+                                                    <div id="inputContainer">
+                                                        <input type="hidden" id="editDosageId" name="dosage_id">
+                                                        <div class="row input-group mb-3">
+                                                            <div class="col-md-12 position-relative">
+                                                                <label for="editCategory" class="form-label">Category <span style="color: red;">*</span></label>
+                                                                <input type="text" class="form-control editCategory" id="editCategory" name="category_name" placeholder="Select Category" autocomplete="off" required>
+                                                                <input type="hidden" id="editCategoryId" name="category" class="category-id">
+                                                                <div class="custom-dropdown category-dropdown">
+                                                                    {% for c in categ %}
+                                                                    <div class="dropdown-item" data-value="{{ c.medicine_category }}" data-id="{{ c.id }}">{{ c.medicine_category }}</div>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+
+                                                            <div class="col-md-5">
+                                                                <label for="editDosageName" class="form-label">Dose <span style="color: red;">*</span></label>
+                                                                <input type="text" class="form-control" id="editDosageName" name="dosage" required>
+                                                            </div>
+
+                                                            <div class="col-md-6 position-relative">
+                                                                <label for="editUnit" class="form-label">Unit <span style="color: red;">*</span></label>
+                                                                <input type="text" class="form-control editUnit" id="editUnit" name="unit_name" placeholder="Select Unit" autocomplete="off" required>
+                                                                <input type="hidden" id="editUnitId" name="unit" required style="display:none;">
+                                                                <div class="custom-dropdown unit-dropdown">
+                                                                    {% for u in unt %}
+                                                                    <div class="dropdown-item" data-value="{{ u.unit_name }}" data-id="{{ u.id }}">{{ u.unit_name }}</div>
+                                                                    {% endfor %}
+                                                                </div>
+                                                            </div>
+
+                                                            <small class="text-danger edit-dosage-error" style="display: none;"></small>
+                                                        </div>
+                                                    </div>
+                                                    <div style="text-align: right; margin-top: 20px;">
+                                                        <button type="submit" form="editDosageForm" class="add-btn" style="padding: 10px 30px;">
+                                                            <i class="bi bi-check-circle-fill"></i> Save changes
+                                                        </button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a href="{% url 'delete_pharmacy_dosage' i.id %}" class="btn-delete" onclick="return confirm('Are you sure you want to delete this Medicine Dosage');" ><i class="fa-solid fa-trash-can"></i></a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                            {% else %}
+                        <td colspan="2" style="text-align: center;">No data Available</td>
+                        {% endif %}
+                    </tbody>
+                </table> 
+            </div>
+            
+            <div class="pagination-controls">
+                <nav>
+                    <div class="pagination1">
+                        {% if page_obj.has_previous %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Previous">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-left-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+        
+                        <div class="page-number">
+                            <span style="margin: 0px 10px;">{{ page_obj.number }}</span>
+                        </div>
+        
+                        {% if page_obj.has_next %}
+                        <div class="page-item1">
+                            <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Next">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% else %}
+                        <div class="page-item1 disabled">
+                            <a class="page-link">
+                                <i class="bi bi-caret-right-fill"></i>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>
+            </div>
+    </div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+<!-- add Dosage -->
+<script>
+    $(document).ready(function () {
+        const inputContainer = $("#inputContainer");
+        const addInputButton = $("#addInput");
+
+        // Reload page when modal closes
+        $('#addDosageModal').on('hidden.bs.modal', function () {
+            location.reload();
+        });
+
+        // Add new input group dynamically
+        addInputButton.on("click", function () {
+            inputContainer.append(`
+                <div class="row input-group dose-unit-group new-group mt-2">
+                    <div class="col-md-5">
+                        <input type="text" class="form-control dosage-input" name="dosage[]" placeholder="Dose" required>
+                    </div>
+                    <div class="col-md-6 position-relative">
+                        <input type="text" class="form-control Unit" name="unit_name" placeholder="Select Unit" autocomplete="off" required>
+                        <input type="hidden" name="unit[]" class="UnitId" required>
+                        <div class="custom-dropdown unit-dropdown">
+                            {% for u in unt %}
+                            <div class="dropdown-item" data-value="{{ u.unit_name }}" data-id="{{ u.id }}">{{ u.unit_name }}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-md-1 text-right">
+                        <button type="button" class="btn text-danger remove-input"><b>✖</b></button>
+                    </div>                    
+                    <small class="text-danger dosage-error" style="display: none;"></small>
+                </div>
+            `);
+        });
+
+        // Remove input group
+        inputContainer.on("click", ".remove-input", function () {
+            $(this).closest(".input-group").remove();
+            revalidateAllInputs(); // Revalidate after removal
+        });
+
+        // Category dropdown logic
+        $(document).on("click", ".Category", function (e) {
+            e.stopPropagation();
+            $(".category-dropdown").not($(this).siblings(".category-dropdown")).hide();
+            $(this).siblings(".category-dropdown").toggle();
+        });
+
+        $(document).on("click", ".category-dropdown .dropdown-item", function () {
+            const value = $(this).data("value");
+            const id = $(this).data("id");
+            const input = $(this).closest(".position-relative").find(".Category");
+            const hiddenInput = input.siblings(".category-id");
+
+            input.val(value);
+            hiddenInput.val(id).trigger("change"); // Trigger change event
+            $(this).parent().hide();
+            revalidateAllInputs(); // Revalidate on category change
+        });
+
+        // Unit dropdown logic
+        $(document).on("click", ".Unit", function (e) {
+            e.stopPropagation();
+            $(".unit-dropdown").not($(this).siblings(".unit-dropdown")).hide();
+            $(this).siblings(".unit-dropdown").toggle();
+        });
+
+        $(document).on("click", ".unit-dropdown .dropdown-item", function () {
+            const value = $(this).data("value");
+            const id = $(this).data("id");
+            const input = $(this).closest(".position-relative").find(".Unit");
+            const hiddenInput = input.siblings(".UnitId");
+
+            input.val(value);
+            hiddenInput.val(id).trigger("change"); // Trigger change event
+            $(this).parent().hide();
+            revalidateAllInputs();
+        });
+
+        // Close dropdowns when clicking outside
+        $(document).on("click", function () {
+            $(".custom-dropdown").hide();
+        });
+
+        // Global revalidation function
+        function revalidateAllInputs() {
+            let combinations = {};
+            let categoryId = $(".category-id").val();
+
+            $(".dose-unit-group").each(function () {
+                let dosageInput = $(this).find(".dosage-input");
+                let dosageValue = dosageInput.val().trim().toLowerCase();
+                let unitId = $(this).find(".UnitId").val();
+                let errorField = $(this).find(".dosage-error");
+                let key = `${categoryId}-${dosageValue}-${unitId}`;
+
+                if (!categoryId || !dosageValue || !unitId) {
+                    errorField.text("").hide();
+                    dosageInput.removeClass("is-invalid");
+                    return;
+                }
+
+                if (combinations[key]) {
+                    errorField.text("This combination is already entered!").show();
+                    dosageInput.addClass("is-invalid");
+                } else {
+                    combinations[key] = true;
+                    // AJAX check for database duplicates
+                    $.ajax({
+                        url: "{% url 'check_dosage_exists' %}",
+                        data: {
+                            category: categoryId,
+                            dosage: dosageValue,
+                            unit: unitId,
+                        },
+                        dataType: "json",
+                        success: function (response) {
+                            if (response.exists) {
+                                errorField.text("This combination already exists!").show();
+                                dosageInput.addClass("is-invalid");
+                            } else {
+                                errorField.text("").hide();
+                                dosageInput.removeClass("is-invalid");
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error("Error validating dosage combination:", error);
+                        }
+                    });
+                }
+            });
+        }
+
+        // Revalidate on input change
+        inputContainer.on("input change", ".dosage-input, .UnitId", function () {
+            revalidateAllInputs();
+        });
+
+        // Prevent form submission if there are duplicate errors
+        $("#addDosageForm").on("submit", function (e) {
+            let hasError = false;
+
+            $(".dose-unit-group").each(function () {
+                if ($(this).find(".dosage-input").hasClass("is-invalid")) {
+                    hasError = true;
+                }
+            });
+
+            if (hasError) {
+                e.preventDefault();
+                alert("Please remove duplicate category-dose-unit combinations before saving.");
+            }
+        });
+    });
+</script>
+
+
+
+<!-- edit Dosage -->
+<script>
+    $(document).ready(function () {
+    let originalDosageId = '', originalCategoryId = '', originalDosage = '', originalUnitId = '';
+
+    window.populateEditModal = function (dosageId, categoryId, dosage, unitId) {
+        $(".edit-dosage-error").hide();
+        $("#editDosageName").removeClass("is-invalid");
+
+        originalDosageId = String(dosageId);
+        originalCategoryId = String(categoryId);
+        originalDosage = dosage.trim().toLowerCase();
+        originalUnitId = String(unitId);
+
+        $("#editDosageId").val(dosageId);
+
+        const categoryName = $(".category-dropdown .dropdown-item[data-id='" + categoryId + "']").data("value");
+        $("#editCategory").val(categoryName);
+        $("#editCategoryId").val(categoryId);
+
+        $("#editDosageName").val(dosage);
+
+        const unitName = $(".unit-dropdown .dropdown-item[data-id='" + unitId + "']").data("value");
+        $("#editUnit").val(unitName);
+        $("#editUnitId").val(unitId);
+    };
+
+    // Category dropdown logic
+    $(document).on("click", ".editCategory", function (e) {
+        e.stopPropagation();
+        $(".category-dropdown").not($(this).siblings(".category-dropdown")).hide();
+        $(this).siblings(".category-dropdown").toggle();
+    });
+
+    $(document).on("click", ".category-dropdown .dropdown-item", function () {
+        const value = $(this).data("value");
+        const id = $(this).data("id");
+        $("#editCategory").val(value);
+        $("#editCategoryId").val(id);
+        $(this).parent().hide();
+        triggerValidation();
+    });
+
+    // Unit dropdown logic
+    $(document).on("click", ".editUnit", function (e) {
+        e.stopPropagation();
+        $(".unit-dropdown").not($(this).siblings(".unit-dropdown")).hide();
+        $(this).siblings(".unit-dropdown").toggle();
+    });
+
+    $(document).on("click", ".unit-dropdown .dropdown-item", function () {
+        const value = $(this).data("value");
+        const id = $(this).data("id");
+        $("#editUnit").val(value);
+        $("#editUnitId").val(id);
+        $(this).parent().hide();
+        triggerValidation();
+    });
+
+    $(document).on("click", function () {
+        $(".custom-dropdown").hide();
+    });
+
+    function triggerValidation() {
+        const categoryId = $("#editCategoryId").val();
+        const dosage = $("#editDosageName").val().trim();
+        const unitId = $("#editUnitId").val();
+        const errorField = $(".edit-dosage-error");
+
+        if (categoryId && dosage && unitId) {
+            $.ajax({
+                url: "{% url 'check_dosage_exists' %}",
+                data: {
+                    category: categoryId,
+                    dosage: dosage,
+                    unit: unitId,
+                },
+                dataType: "json",
+                success: function (response) {
+                    const isSameAsOriginal =
+                        categoryId === originalCategoryId &&
+                        dosage.toLowerCase() === originalDosage &&
+                        unitId === originalUnitId;
+
+                    if (response.exists && !isSameAsOriginal) {
+                        errorField.text("This combination already exists!").show();
+                        $("#editDosageName").addClass("is-invalid");
+                    } else {
+                        errorField.hide();
+                        $("#editDosageName").removeClass("is-invalid");
+                    }
+                },
+                error: function () {
+                    console.error("Error validating dosage combination");
+                }
+            });
+        } else {
+            errorField.hide();
+            $("#editDosageName").removeClass("is-invalid");
+        }
+    }
+
+    $("#editCategory, #editDosageName, #editUnit").on("change input", triggerValidation);
+
+    $("#editDosageForm").on("submit", function (e) {
+        if ($("#editDosageName").hasClass("is-invalid")) {
+            e.preventDefault();
+            alert("Please fix the errors before saving.");
+        }
+    });
+
+    $("#editDosageModal").on("hidden.bs.modal", function () {
+        $("#editDosageForm")[0].reset();
+        $(".edit-dosage-error").hide();
+        $("#editDosageName").removeClass("is-invalid");
+        originalDosageId = '';
+        originalCategoryId = '';
+        originalDosage = '';
+        originalUnitId = '';
+    });
+});
+
+    </script>   
+    
+    
+
+<!-- count records -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const recordInfo = document.getElementById('recordInfo');
+  const tableBody = document.querySelector('table tbody');
+
+  function updateRecordInfo() {
+    const totalRecords = tableBody.rows.length;
+    recordInfo.textContent = `Records: 1 to ${totalRecords} of ${totalRecords}`;
+  }
+
+  // Update the record count after adding or removing rows dynamically
+  const addDosageForm = document.getElementById('addDosageForm');
+  addDosageForm.addEventListener('submit', function (e) {
+    setTimeout(updateRecordInfo, 500); // Adjust timeout as per form submission
+  });
+
+  // Call the function on page load
+  updateRecordInfo();
+});
+</script>
+
+<!-- print table,pdf,excel -->
+<script>
+  document.getElementById('exportExcel').addEventListener('click', function exportToExcel() {
+      const table = document.querySelector('table');
+      const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+      const headers = ['Category', 'Dosage', 'Unit'];
+
+      const filteredRows = rows.map(row => {
+          const columns = row.querySelectorAll('td');
+          return [
+              columns[0].textContent.trim(),
+              columns[1].textContent.trim(),
+              columns[2].textContent.trim()
+          ];
+      });
+
+      const data = [['Medicine Dosage List'], [], headers, ...filteredRows];
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(data);
+
+      ws['!cols'] = [
+          { wch: 30 },
+          { wch: 30 },
+          { wch: 40 },
+      ];
+
+      XLSX.utils.book_append_sheet(wb, ws, "Medicine Dosage List");
+
+      XLSX.writeFile(wb, "MedicineDosage_list.xlsx");
+
+      document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+  });
+
+  document.getElementById('exportPdf').addEventListener('click', function exportToPdf() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+
+      doc.setFontSize(16);
+      doc.text("Medicine Dosage List", doc.internal.pageSize.getWidth() / 2, 10, { align: 'center' });
+
+      const headers = [['Category', 'Dosage', 'Unit']];
+
+      const table = document.querySelector('table');
+      const filteredTable = table.cloneNode(true);
+
+      const thead = filteredTable.querySelector('thead');
+      const tbody = filteredTable.querySelector('tbody');
+
+      const headerCells = thead.querySelectorAll('th');
+      if (headerCells.length > 3) {
+          headerCells[3].remove();
+      }
+
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach(row => {
+          const cells = row.querySelectorAll('td');
+          if (cells.length > 3) {
+              cells[3].remove();
+          }
+      });
+
+      const tableData = Array.from(tbody.querySelectorAll('tr')).map(row =>
+          Array.from(row.querySelectorAll('td')).map(td => td.textContent.trim())
+      );
+
+      doc.autoTable({
+          head: headers,
+          body: tableData,
+          startY: 25,
+          styles: {
+              fontSize: 10,
+              textColor: [0, 0, 0],
+              lineColor: [0, 0, 0],
+              lineWidth: 0.4,
+          },
+          columnStyles: {
+              0: { cellWidth: 50 },
+              1: { cellWidth: 50 },
+              2: { cellWidth: 80 },
+          },
+          margin: {
+              left: (doc.internal.pageSize.getWidth() - 180) / 2,
+              right: (doc.internal.pageSize.getWidth() - 180) / 2,
+          },
+      });
+
+      doc.save("MedicineDosage_list.pdf");
+
+      document.getElementById('exportPdf').addEventListener('click', exportToPdf);
+  });
+
+  document.getElementById('printTable').addEventListener('click', function () {
+        const table = document.querySelector('table');
+        const filteredTable = table.cloneNode(true);
+
+        // Remove unnecessary columns, keeping only the first two columns
+        const rows = filteredTable.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td, th');
+            if (cells.length > 3) {
+                for (let i = cells.length - 1; i >= 3; i--) {
+                    cells[i].remove();
+                }
+            }
+        });
+
+        // Create a hidden iframe for printing (Better for Mobile)
+        const printFrame = document.createElement('iframe');
+        printFrame.style.position = 'absolute';
+        printFrame.style.width = '0';
+        printFrame.style.height = '0';
+        printFrame.style.border = 'none';
+        document.body.appendChild(printFrame);
+
+        const doc = printFrame.contentWindow.document;
+        doc.open();
+        doc.write(`
+            <html>
+            <head>
+                <title>Print Table</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 10px; margin: 0; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { padding: 12px; border: 1px solid black; text-align: left; font-size: 18px; }
+                    h2 { text-align: center; margin-bottom: 20px; font-size: 22px; }
+                    @media print {
+                        body { margin: 0; }
+                        table { width: 100%; }
+                    }
+                </style>
+            </head>
+            <body>
+                <h2>Medicine Dosage List</h2>
+                ${filteredTable.outerHTML}
+            </body>
+            </html>
+        `);
+        doc.close();
+
+        // Trigger print after ensuring content is loaded
+        printFrame.contentWindow.focus();
+        setTimeout(() => {
+            printFrame.contentWindow.print();
+            setTimeout(() => {
+                document.body.removeChild(printFrame);
+            }, 1000);
+        }, 500);
+    });
+
+</script>
+
+
+{% endblock %}
+

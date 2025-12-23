@@ -1,0 +1,991 @@
+{% extends template_name %}
+
+{% block content %}
+
+<head><meta name="csrf-token" content="{{ csrf_token }}"></head>
+
+<style>
+    body {
+        overflow-x: hidden;
+    }
+
+    .container-fluid {
+        padding: 0 15px;
+    }
+
+    .row {
+        margin-right: -15px;
+        margin-left: -15px;
+    }
+
+    .card-header h5 {
+        font-size: 1.25rem;
+        margin-bottom: 0;
+    }
+
+    .search{
+        margin: 0 2px;
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .pagination-controls {
+        margin-top: 10px;
+        margin-right: 20px;
+    }
+
+    .pagination {
+        justify-content: center;
+        font-size: 0.8rem;
+        padding: 0;
+    }
+
+    .pagination .page-item {
+        margin: 0 2px;
+    }
+
+    .pagination .page-link {
+        padding: 4px 8px;
+        font-size: 0.9rem;
+        color: #333;
+        background-color: transparent;
+        border: 1px solid transparent;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .page-item.active .page-link {
+        background-color:#848484;
+        border-color:#848484;
+        color: white;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+
+    .page-item.disabled .page-link {
+        color: #aaa;
+        pointer-events: none;
+        background-color: transparent;
+        border: 1px solid transparent;
+    }
+
+    .page-number {
+        margin-left: 15px;
+        font-size: 0.9rem;
+    }
+
+
+    .btn-success, .btn-primary {
+        font-size: 1.1rem;
+    }
+
+    .btn-primary{
+        border: 1px solid;
+        background-color: #0d6efd;
+        color: white;
+    }
+
+    .error-modal {
+        position: absolute;
+        top: 25%;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 2000;
+        width: 100%;
+        max-width: 400px;
+        padding: 10px;
+    }
+
+    .error-modal-content.card {
+        background-color: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        padding: 20px;
+        text-align: center;
+    }
+
+    .btn-close-messages {
+        background-color: #178066;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        margin-top: 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .btn-close-messages:hover {
+        background-color: #145f52;
+    }
+
+    .edit, .delete {
+        color: #0d6efd;
+    }
+
+    #exportExcel, #exportPdf, #printTable {
+        color:#333;
+    }
+
+    .list-group-item.active {
+        background-color: white;
+        color: #007bff;
+        font-weight: bold;
+    }
+
+    .list-group-item.active a {
+        color: #007bff;
+        text-decoration: none;
+    }
+
+    .arrow-head {
+        font-size: 9px;
+        color: #333;
+        vertical-align: middle;
+        line-height: 1;
+        margin: 0;
+        padding: 0
+    }
+
+    .arrow-head.active {
+        color: #007bff;
+    }
+
+    th .d-flex {
+        white-space: nowrap;
+        gap: 2px;
+    }
+
+    th .flex-column {
+        margin-left: 2px;
+    }
+
+    th .flex-column a {
+        margin: 0;
+        padding: 0;
+        line-height: 0.5;
+    }
+
+    td{
+        height: 10px;
+    }
+
+    td .d-flex{
+        margin-top: 0;
+    }
+
+    .small-btn {
+        font-size: 1rem;
+        padding: 3px 7px;
+    }
+
+    .list-group-item.active {
+        border-color: #dee2e6 !important;
+    }
+
+    @media (max-width: 768px) {
+        .col-md-2 {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .col-md-10 {
+            width: 100%;
+        }
+
+        .card-header h5 {
+            font-size: 1rem;
+        }
+
+        .form-control {
+            margin-bottom: 10px;
+        }
+
+        .d-flex {
+            flex-direction: row !important;
+        }
+
+        .d-flex .me-2 {
+            margin-right: 0;
+            margin-bottom: 5px;
+        }
+
+        .d-flex button {
+            width: auto;
+        }
+
+        .pagination-controls {
+            margin-top: 15px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .table th, .table td {
+            padding: 10px;
+        }
+
+        .table th {
+            font-size: 0.9rem;
+        }
+
+        .table td {
+            font-size: 0.85rem;
+        }
+
+        .pagination .page-item {
+            font-size: 0.75rem;
+        }
+
+        .pagination .page-link {
+            padding: 6px 10px;
+        }
+    }
+
+    @media (max-width: 992px) {
+        .modal-dialog {
+            max-width: 80%;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .modal-dialog {
+            max-width: 90%;
+        }
+    }
+    .custom-close {
+    color: #ffffff; /* Ensure text is white */
+    float: inline-end;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #0d6efd;
+    align-items: center;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+.custom-close:hover,
+.custom-close:focus {
+    color: rgb(195, 195, 195); /* Light gray on hover/focus */
+    text-decoration: none;
+    background-color: #0d6efd;
+}
+.btn-edit{
+    color: #007bff;
+}
+.btn-delete{
+    color: #df3535;
+}
+.sortIcon{
+    color: #a5a5a5;
+    font-size: large;
+
+}
+/* Add this to your existing CSS */
+.pagination .page-link:focus,
+.pagination .page-link:active,
+.pagination .page-item:not(.active) .page-link:focus {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-color: transparent !important;
+}
+
+/* Make sure right/left arrows never show background */
+.page-item:not(.active) .page-link {
+    background-color: transparent !important;
+    border-color: transparent !important;
+}
+#exportPdf, #exportExcel, #printTable {
+    background-color: transparent !important;
+    border: none !important;
+}
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-2">
+            <div class="card mt-5">
+                <ul class="list-group">
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'bed-status' %}active{% endif %}">
+                        <a href="{% url 'bed-status' %}">Bed Status</a>
+                    </li>
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'bed' %}active{% endif %}">
+                        <a href="{% url 'bed' %}">Bed</a>
+                    </li>
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'bed-type' %}active{% endif %}">
+                        <a href="{% url 'bed-type' %}">Bed Type</a>
+                    </li>
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'bed-group' %}active{% endif %}">
+                        <a href="{% url 'bed-group' %}">Bed Group</a>
+                    </li>
+                    <li class="list-group-item {% if request.resolver_match.url_name == 'floor-list' %}active{% endif %}">
+                        <a href="{% url 'floor-list' %}">Floor</a>
+                    </li>
+                </ul>
+            </div>            
+        </div>
+        <div class="col-md-10">
+            <div class="card mt-5">
+                <div class="card-header d-flex justify-content-between align-items-center" style="border-bottom: none;background-color: white;">
+                    <h5 class="mb-0">Floor List</h5>
+                    <button class="btn btn-sm btn-primary d-flex small-btn" data-bs-toggle="modal" data-bs-target="#addFloorModal">
+                        <i class="bi bi-plus"></i>Add Floor
+                    </button>
+                </div>
+                <div class="card-header" style="border-bottom: none;background-color: white;">
+                    <div class="row align-items-center search" style="background-color: #f4f4f4;">
+                        <div class="col-8 d-flex">
+                            <input type="text" class="form-control mt-2" id="searchBar" placeholder="Search..." value="{{ query }}">
+                            <button class="btn btn-outline-secondary" type="button" id="clearSearch" style="display: none;">×</button>
+                            <button class="btn btn-sm" id="searchButton" style="display: none;">Search</button>
+                        </div>
+                        <div class="col-4 text-end d-flex justify-content-end mt-3 mt-md-0">
+                            <button class="btn btn-sm btn-secondary me-2" id="exportPdf">
+                                <i class="fa fa-file-pdf icon-large" ></i>
+                            </button>
+                            <button class="btn btn-sm btn-secondary me-2" id="exportExcel">
+                                <i class="fa fa-file-excel icon-large"></i>
+                            </button>
+                            <button class="btn btn-sm btn-secondary" id="printTable">
+                                <i class="fa fa-print icon-large"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-responsive p-3">
+                    <table class="table" style="border: none;border-bottom: 1px solid #dee2e6;">
+                        <thead>
+                            <tr>
+                                <th style="width: 250px;border: none;background-color: #f4f4f4;border-bottom: 1px solid #dee2e6;">
+                                    <div class="d-flex align-items-center">
+                                        <span>Name</span>
+                                        <span class="ms-1 d-flex flex-column align-items-center">
+                                            <a href="javascript:void(0)" class="text-decoration-none p-0" onclick="toggleSorting('name')">
+                                                <i id="sortIconName" class="bi bi-caret-down-fill sortIcon"></i>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th style="width: 700px;border: none;background-color: #f4f4f4;border-bottom: 1px solid #dee2e6;">
+                                    <div class="d-flex align-items-center">
+                                        <span>Description</span>
+                                        <span class="ms-1 d-flex flex-column align-items-center">
+                                            <a href="javascript:void(0)" class="text-decoration-none p-0" onclick="toggleSorting('description')">
+                                                <i id="sortIconDescription" class="bi bi-caret-down-fill sortIcon"></i>
+                                            </a>
+                                        </span>
+                                    </div>
+                                </th>
+                                <th style="width: 150px;border: none;background-color: #f4f4f4;border-bottom: 1px solid #dee2e6;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="itemsContainer"> <!-- Add ID here -->
+                            {% for floor in floors %}
+                            <tr style="border: none;border-bottom: 1px solid #dee2e6;">
+                                <td style="border: none;">{{ floor.name }}</td>
+                                <td style="border: none;">{{ floor.description }}</td>
+                                <td class="d-flex" style="border: none;">
+                                    <button class="edit px-2 py-3 d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#editFloorModal" 
+                                        data-id="{{ floor.id }}" data-name="{{ floor.name }}" data-description="{{ floor.description }}" style="border: none;background-color: white; font-size: large;">
+                                        <i class="fa fa-edit btn-edit"></i>
+                                    </button>
+                                    <button class="delete px-2 py-3 d-flex align-items-center ms-1" 
+                                        onclick="deleteFloor({{ floor.id }})"
+                                        style="color: rgb(180, 82, 82); background-color: white; border: none; font-size: large;">
+                                        <i class="fa-solid fa-trash-can btn-delete" ></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-center">No floors available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="page-number">
+                        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                    </div>
+
+                    <div class="pagination-controls">
+                        <nav>
+                            <ul class="pagination">
+                                {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Previous">
+                                        <i class="bi bi-caret-left-fill"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#" aria-label="Previous">
+                                        <i class="bi bi-caret-left-fill"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                    
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">{{ page_obj.number }}</a>
+                                </li>
+                    
+                                {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&sort={{ sort_order }}&query={{ query }}" aria-label="Next">
+                                        <i class="bi bi-caret-right-fill"></i>
+                                    </a>
+                                </li>
+                                {% else %}
+                                <li class="page-item disabled">
+                                    <a class="page-link" href="#" aria-label="Next">
+                                        <i class="bi bi-caret-right-fill"></i>
+                                    </a>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if messages %}
+<div id="loginErrorModal" class="error-modal">
+  <div class="error-modal-content card">
+    <div class="error-messages">
+      {% for message in messages %}
+      <p>{{ message }}</p>
+      {% endfor %}
+    </div>
+    <button class="btn-close-messages" onclick="closeLoginErrorModal()">Close</button>
+  </div>
+</div>
+{% endif %}
+
+<script>
+function deleteFloor(id) {
+    if (confirm('Are you sure you want to delete this floor?')) {
+        const csrfToken = document.querySelector('[name="csrf-token"]').content;
+
+        fetch('/delete-floor/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': csrfToken
+            },
+            body: JSON.stringify({ id: id })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const row = document.getElementById(`floor-row-${id}`);
+                if (row) {
+                    row.remove();
+                } else {
+                    window.location.reload();
+                }
+            } else {
+                alert(data.error || "Error deleting floor");
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert("An error occurred while deleting the floor.");
+        });
+    }
+}
+</script>
+
+<div class="modal fade" id="addFloorModal" tabindex="-1" aria-labelledby="addFloorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="addFloorModalLabel">Add Floor</h5>
+                <button type="button" class="custom-close" data-bs-dismiss="modal" aria-label="Close">×</button>            </div>
+
+            
+            <div class="modal-body">
+                <form id="addFloorForm" method="post" action="{% url 'add-floor' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="floorName" class="form-label text-black"><strong>Floor Name</strong> <span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="floorName" name="name" title="Floor name must contain only letters and spaces.">
+                        <div class="text-danger mt-1" id="floorNameError" style="display: none;">Floor Name is required.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="floorDescription" class="form-label text-black"><strong>Description</strong><span style="color: red;">*</span></label>
+                        <textarea class="form-control" id="floorDescription" name="description" rows="3"></textarea>
+                        <div class="text-danger mt-1" id="floorDescriptionError" style="display: none;">Description is required.</div>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary d-flex align-items-center">
+                            <span class="d-inline-flex justify-content-center align-items-center rounded-circle bg-white text-primary me-2" style="width: 20px; height: 20px;">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            Save
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("addFloorForm");
+        const floorNameInput = document.getElementById("floorName");
+        const floorNameError = document.getElementById("floorNameError");
+        const floorDescriptionInput = document.getElementById("floorDescription");
+        const floorDescriptionError = document.getElementById("floorDescriptionError");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            let hasErrors = false;
+
+            if (floorNameInput.value.trim() === "") {
+                floorNameError.style.display = "block";
+                hasErrors = true;
+            } else {
+                floorNameError.style.display = "none";
+            }
+
+            if (floorDescriptionInput.value.trim() === "") {
+                floorDescriptionError.style.display = "block";
+                hasErrors = true;
+            } else {
+                floorDescriptionError.style.display = "none";
+            }
+
+            if (!hasErrors) {
+                form.submit();
+            }
+        });
+
+        floorNameInput.addEventListener("input", function () {
+            if (floorNameInput.value.trim() !== "") {
+                floorNameError.style.display = "none";
+            }
+        });
+
+        floorDescriptionInput.addEventListener("input", function () {
+            if (floorDescriptionInput.value.trim() !== "") {
+                floorDescriptionError.style.display = "none";
+            }
+        });
+    });
+</script>
+
+<div class="modal fade" id="editFloorModal" tabindex="-1" aria-labelledby="editFloorModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editFloorModalLabel">Edit Floor</h5>
+                <button type="button" class="custom-close" data-bs-dismiss="modal" aria-label="Close">×</button>       
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'edit-floor' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="id" id="editFloorId">
+                    <div class="mb-3">
+                        <label for="editFloorName" class="form-label text-black"><strong> Floor Name</strong><span style="color: red;">*</span></label>
+                        <input type="text" class="form-control" id="editFloorName" name="name">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editFloorDescription" class="form-label text-black"><strong>Description</strong><span style="color: red;">*</span></label>
+                        <textarea class="form-control" id="editFloorDescription" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary d-flex align-items-center">
+                            <span class="d-inline-flex justify-content-center align-items-center rounded-circle bg-white text-primary me-2" style="width: 20px; height: 20px;">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            Save changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const editModal = document.getElementById('editFloorModal');
+    editModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const name = button.getAttribute('data-name');
+        const description = button.getAttribute('data-description');
+
+        document.getElementById('editFloorId').value = id;
+        document.getElementById('editFloorName').value = name;
+        document.getElementById('editFloorDescription').value = description;
+    });
+</script>
+
+<script>
+    document.getElementById('exportExcel').addEventListener('click', function exportToExcel() {
+        const table = document.querySelector('table');
+        const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+        const headers = ['Name', 'Description'];
+
+        const filteredRows = rows.map(row => {
+            const columns = row.querySelectorAll('td');
+            return [
+                columns[0].textContent.trim(),
+                columns[1].textContent.trim()
+            ];
+        });
+
+        const data = [['Floor List'], [], headers, ...filteredRows];
+
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(data);
+
+        ws['!cols'] = [
+            { wch: 30 },
+            { wch: 40 }
+        ];
+
+        XLSX.utils.book_append_sheet(wb, ws, "Floor List");
+
+        XLSX.writeFile(wb, "floor_list.xlsx");
+
+        document.getElementById('exportExcel').addEventListener('click', exportToExcel);
+    });
+
+    document.getElementById('exportPdf').addEventListener('click', function exportToPdf() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(16);
+        doc.text("Floor List", doc.internal.pageSize.getWidth() / 2, 10, { align: 'center' });
+
+        const headers = [['Name', 'Description']];
+
+        const table = document.querySelector('table');
+        const filteredTable = table.cloneNode(true);
+
+        const thead = filteredTable.querySelector('thead');
+        const tbody = filteredTable.querySelector('tbody');
+
+        const headerCells = thead.querySelectorAll('th');
+        if (headerCells.length > 2) {
+            headerCells[2].remove();
+        }
+
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length > 2) {
+                cells[2].remove();
+            }
+        });
+
+        const tableData = Array.from(tbody.querySelectorAll('tr')).map(row =>
+            Array.from(row.querySelectorAll('td')).map(td => td.textContent.trim())
+        );
+
+        doc.autoTable({
+            head: headers,
+            body: tableData,
+            startY: 25,
+            styles: {
+                fontSize: 10,
+                textColor: [0, 0, 0],
+                lineColor: [0, 0, 0],
+                lineWidth: 0.4,
+            },
+            columnStyles: {
+                0: { cellWidth: 50 },
+                1: { cellWidth: 80 },
+            },
+            margin: {
+                left: (doc.internal.pageSize.getWidth() - 130) / 2,
+                right: (doc.internal.pageSize.getWidth() - 130) / 2,
+            },
+        });
+
+        doc.save("floor_list.pdf");
+
+        document.getElementById('exportPdf').addEventListener('click', exportToPdf);
+    });
+
+    document.getElementById('printTable').addEventListener('click', function () {
+        const table = document.querySelector('table');
+        const filteredTable = table.cloneNode(true);
+
+        const tbody = filteredTable.querySelector('tbody');
+
+        if (filteredTable.querySelector('thead')) {
+            filteredTable.querySelector('thead').remove();
+        }
+
+        const theadHTML = `
+            <thead>
+                <tr>
+                    <th style="border: 1px solid black;">Name</th>
+                    <th style="border: 1px solid black;">Description</th>
+                </tr>
+            </thead>
+        `;
+
+        filteredTable.insertAdjacentHTML('afterbegin', theadHTML);
+
+        const rows = tbody.querySelectorAll('tr');
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length > 2) {
+                cells[2].remove();
+            }
+
+            cells.forEach(cell => {
+                cell.style.border = "1px solid black";
+            });
+        });
+
+        const originalContents = document.body.innerHTML;
+
+        document.body.innerHTML = `
+            <html>
+            <head>
+                <title>Print Table</title>
+                <style>
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { padding: 8px; border: 1px solid black; text-align: left; }
+                    h1 { text-align: center; margin-bottom: 20px; }
+                </style>
+            </head>
+            <body>
+                <h1>Floor List</h1>
+                ${filteredTable.outerHTML}
+            </body>
+            </html>
+        `;
+
+        window.print();
+
+        document.body.innerHTML = originalContents;
+
+        document.getElementById('printTable').addEventListener('click', arguments.callee);
+    });
+
+</script>
+
+<script>
+document.getElementById('searchButton').addEventListener('click', function () {
+    const searchTerm = document.getElementById('searchBar').value.toLowerCase().trim();
+    const tableRows = document.querySelectorAll('tbody tr');
+
+    tableRows.forEach(row => {
+        const nameCell = row.querySelector('td:first-child');
+        const descriptionCell = row.querySelector('td:nth-child(2)');
+        const nameText = nameCell ? nameCell.textContent.toLowerCase() : '';
+        const descriptionText = descriptionCell ? descriptionCell.textContent.toLowerCase() : '';
+
+        if (nameText.includes(searchTerm) || descriptionText.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.set('query', searchTerm);
+    window.history.pushState({}, '', currentUrl);
+});
+
+
+document.getElementById('searchBar').addEventListener('input', function () {
+    const searchTerm = this.value.toLowerCase().trim();
+    const tableRows = document.querySelectorAll('tbody tr');
+    const clearSearchButton = document.getElementById('clearSearch');
+
+    tableRows.forEach(row => {
+        const nameCell = row.querySelector('td:first-child');
+        const descriptionCell = row.querySelector('td:nth-child(2)');
+        const nameText = nameCell ? nameCell.textContent.toLowerCase() : '';
+        const descriptionText = descriptionCell ? descriptionCell.textContent.toLowerCase() : '';
+
+        if (nameText.includes(searchTerm) || descriptionText.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    if (searchTerm === '') {
+        clearSearchButton.style.display = 'none';
+
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete('query');
+        window.history.pushState({}, '', currentUrl);
+    } else {
+        clearSearchButton.style.display = 'inline';
+
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('query', searchTerm);
+        window.history.pushState({}, '', currentUrl);
+    }
+});
+
+document.getElementById('clearSearch').addEventListener('click', function () {
+    const searchBar = document.getElementById('searchBar');
+    searchBar.value = '';
+    this.style.display = 'none';
+
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => (row.style.display = ''));
+
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete('query');
+    window.history.pushState({}, '', currentUrl);
+});
+
+document.getElementById('searchBar').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') {
+        document.getElementById('searchButton').click();
+    }
+});
+
+window.addEventListener('load', function () {
+    const urlParams = new URLSearchParams(window.location.search);
+    const query = urlParams.get('query');
+    const clearSearchButton = document.getElementById('clearSearch');
+
+    if (query) {
+        document.getElementById('searchBar').value = query;
+
+        document.getElementById('searchButton').click();
+
+        clearSearchButton.style.display = 'inline';
+    } else {
+        clearSearchButton.style.display = 'none';
+    }
+});
+
+document.querySelectorAll('a.page-link').forEach(function(link) {
+    link.addEventListener('click', function(event) {
+        const searchTerm = document.getElementById('searchBar').value.trim();
+        const currentUrl = new URL(window.location.href);
+
+        const pageNumber = new URL(link.href).searchParams.get('page');
+        if (pageNumber) {
+            currentUrl.searchParams.set('page', pageNumber);
+        }
+
+        if (searchTerm) {
+            currentUrl.searchParams.set('query', searchTerm);
+        }
+
+        
+        window.location.href = currentUrl.toString(); 
+        event.preventDefault();
+    });
+});
+</script>
+
+<script>
+    let currentSortOrder = "desc"; // Default sorting order
+    let currentSortBy = "name"; // Default sorting column
+    
+    function toggleSorting(sortBy) {
+        const sortIconName = document.getElementById("sortIconName");
+        const sortIconDescription = document.getElementById("sortIconDescription");
+    
+        // If clicking the same column, toggle the sorting order
+        if (currentSortBy === sortBy) {
+            currentSortOrder = currentSortOrder === "asc" ? "desc" : "asc";
+        } else {
+            // If clicking a different column, reset to ascending order
+            currentSortBy = sortBy;
+            currentSortOrder = "asc";
+        }
+    
+        // Update the icons
+        if (currentSortBy === "name") {
+            sortIconName.classList.remove("bi-caret-down-fill", "bi-caret-up-fill");
+            sortIconName.classList.add(currentSortOrder === "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill");
+            sortIconDescription.classList.remove("bi-caret-up-fill", "bi-caret-down-fill");
+            sortIconDescription.classList.add("bi-caret-down-fill");
+        } else {
+            sortIconDescription.classList.remove("bi-caret-down-fill", "bi-caret-up-fill");
+            sortIconDescription.classList.add(currentSortOrder === "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill");
+            sortIconName.classList.remove("bi-caret-up-fill", "bi-caret-down-fill");
+            sortIconName.classList.add("bi-caret-down-fill");
+        }
+    
+        // Apply the sorting logic
+        applySorting(currentSortOrder, currentSortBy);
+    }
+    
+    function applySorting(sortOrder, sortBy) {
+        const itemsContainer = document.getElementById("itemsContainer");
+        if (!itemsContainer) return; // Exit if the container doesn't exist
+    
+        // Convert the list of rows into an array for sorting
+        const rows = Array.from(itemsContainer.querySelectorAll("tr"));
+    
+        // Sort the rows based on the selected column
+        rows.sort((a, b) => {
+            const aValue = a.querySelector(`td:nth-child(${sortBy === "name" ? 1 : 2})`).textContent.trim().toLowerCase();
+            const bValue = b.querySelector(`td:nth-child(${sortBy === "name" ? 1 : 2})`).textContent.trim().toLowerCase();
+    
+            if (sortOrder === "asc") {
+                return aValue.localeCompare(bValue); // Sort A-Z
+            } else {
+                return bValue.localeCompare(aValue); // Sort Z-A
+            }
+        });
+    
+        // Clear the container and re-append the sorted rows
+        itemsContainer.innerHTML = ""; // Clear existing rows
+        rows.forEach(row => itemsContainer.appendChild(row)); // Add sorted rows
+    }
+    
+    // Initialize the icons on page load
+    document.addEventListener("DOMContentLoaded", function () {
+        const sortIconName = document.getElementById("sortIconName");
+        const sortIconDescription = document.getElementById("sortIconDescription");
+    
+        if (currentSortBy === "name") {
+            sortIconName.classList.remove("bi-caret-down-fill");
+            sortIconName.classList.add(currentSortOrder === "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill");
+            sortIconDescription.classList.remove("bi-caret-up-fill");
+            sortIconDescription.classList.add("bi-caret-down-fill");
+        } else {
+            sortIconDescription.classList.remove("bi-caret-down-fill");
+            sortIconDescription.classList.add(currentSortOrder === "asc" ? "bi-caret-up-fill" : "bi-caret-down-fill");
+            sortIconName.classList.remove("bi-caret-up-fill");
+            sortIconName.classList.add("bi-caret-down-fill");
+        }
+    });
+    
+    </script>
+    <script>
+
+
+        function closeLoginErrorModal() {
+            const loginErrorModal = document.getElementById("loginErrorModal");
+            if (loginErrorModal) {
+                loginErrorModal.style.display = "none";
+            }
+        }
+    </script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.2/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+
+{% endblock %}
